@@ -16,9 +16,42 @@ and everyday text work.
 经典字符串算法、编译期字符串概念、Excel（.xlsx）工作簿、文本处理等
 一系列独立模块。
 
-当前版本：`7.6.0`（新增 `excel` 表格处理模块）。
-Current release: **7.6.0** — new `excel` module for .xlsx workbooks.
+当前版本：`7.6.1`（excel 及整体缺陷修复）。
+Current release: **7.6.1** — bug-fix release for the excel module and friends.
 
+> **7.6.1** — bug-fix release (no new files or modules):
+> - `excel::parse_ref` no longer leaks `std::out_of_range` on absurd row
+>   numbers and now enforces the sheet limits (max row 1048576, max column
+>   XFD); `excel::column_index` gained the symmetric 16384-column check.
+> - `excel::Workbook::parse` now validates the CRC-32 recorded in the ZIP
+>   central directory, so corrupt entries fail with `Invalid_Format`
+>   instead of returning silent damage.
+> - `excel` inflate gained a decompression-size cap taken from the ZIP
+>   entry metadata (decompression-bomb guard).
+> - Attribute and element lookup in the minimal XML layer are now
+>   boundary-checked: looking up attribute `m` no longer matches `cm=`,
+>   `<v` no longer matches `<value`, and self-closing tags such as
+>   `<f t="shared"/>` no longer scan past their element for a close tag.
+> - Numeric cells and shared-string indices parse through classic-locale
+>   helpers, independent of the global locale; empty `<v>` values no
+>   longer silently read as 0 / shared-string index 0.
+> 11 new assertions (1423 total).
+>
+> **7.6.1**：缺陷修复版本（不新增文件或模块）：
+> - `excel::parse_ref` 不再让荒谬行号泄漏 `std::out_of_range`，并强制
+>   工作表上限（最大行 1048576、最大列 XFD）；`excel::column_index`
+>   补上对称的 16384 列上限检查。
+> - `excel::Workbook::parse` 现在校验 ZIP 中央目录记录的 CRC-32，损坏
+>   条目会抛 `Invalid_Format`，不再静默返回坏数据。
+> - `excel` 的 inflate 增加基于 ZIP 条目元数据的解压大小上限
+>   （解压炸弹防护）。
+> - 精简 XML 层的属性/元素查找加入边界检查：查属性 `m` 不再误中
+>   `cm=`，`<v` 不再误中 `<value`，`<f t="shared"/>` 等自闭合标签
+>   也不再越过元素边界寻找闭合标签。
+> - 数字单元格与共享字符串索引改用 classic locale 辅助解析，不再受
+>   全局 locale 影响；空 `<v>` 不再静默读作 0 / 共享字符串索引 0。
+> 新增 11 项断言（共 1423 项）。
+>
 > **7.6.0** — adds `excel.h` / `excel.cpp` (`cppstr::excel`): a
 > dependency-free Excel `.xlsx` module. Reads OOXML packages through an
 > in-house ZIP reader (stored + DEFLATE, central directory) and a minimal XML
@@ -923,7 +956,7 @@ An overlay / upstream port can use `vcpkg_cmake_config_fixup`:
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Xiaosunhub/cppString
-    REF v7.6.0
+    REF v7.6.1
     SHA512 <sha512 of the release tarball>
 )
 vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
@@ -938,7 +971,7 @@ about licensing and provenance — see [ORIGINALITY.md](ORIGINALITY.md).
 
 构建需要 C++23 编译器与 CMake 3.20+，无第三方依赖；安装后用
 `#include <cppString/xxx.h>`，链接 `cppString::cppString`。
-1412 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
+1423 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
 （不入库），由本地 `release.bat` 门禁脚本在每次发布前编译运行。
 
 ## Repository layout
@@ -1007,7 +1040,7 @@ the same split.
 └── .gitignore
 ```
 
-The 1412-assertion test suite (`testCppString.cpp`) is used by the local build
+The 1423-assertion test suite (`testCppString.cpp`) is used by the local build
 gate but is intentionally kept out of the published repository.
 
 ## License / 许可

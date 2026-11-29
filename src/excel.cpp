@@ -9,8 +9,7 @@
 #include <algorithm>
 #include <array>
 #include <cctype>
-#include <cstdlib>
-#include <limits>
+#include <locale>
 #include <sstream>
 
 namespace cppstr::excel
@@ -170,11 +169,20 @@ namespace cppstr::excel
 			0, 0, 0, 0, 1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6,
 			6, 7, 7, 8, 8, 9, 9, 10, 10, 11, 11, 12, 12, 13, 13 };
 
-		Bytes inflate(const Bytes& input)
+		Bytes inflate(const Bytes& input, std::size_t max_bytes = SIZE_MAX)
 		{
 			BitReader reader(input);
 			Bytes out;
 			bool last_block = false;
+
+			// Cap the output so a hostile archive cannot make inflate
+			// allocate unbounded memory (decompression-bomb guard).
+			const auto append = [&out, max_bytes](char ch)
+			{
+				require(out.size() < max_bytes,
+					"excel: decompressed data exceeds the entry size");
+				out.push_back(ch);
+			};
 
 			do
 			{
@@ -190,7 +198,7 @@ namespace cppstr::excel
 					require((len ^ 0xffffu) == nlen, "excel: bad stored block length");
 
 					for (unsigned i = 0; i < len; ++i)
-						out.push_back(static_cast<char>(reader.read(8)));
+						append(static_cast<char>(reader.read(8)));
 				}
 				else if (type == 1 || type == 2)
 				{
@@ -269,7 +277,7 @@ namespace cppstr::excel
 						const int symbol = literals.decode(reader);
 						if (symbol < 256)
 						{
-							out.push_back(static_cast<char>(symbol));
+							append(static_cast<char>(symbol));
 							continue;
 						}
 						if (symbol == 256)
@@ -293,7 +301,7 @@ namespace cppstr::excel
 							"excel: deflate distance out of range");
 
 						for (int i = 0; i < length; ++i)
-							out.push_back(out[out.size() - static_cast<std::size_t>(distance)]);
+							append(out[out.size() - static_cast<std::size_t>(distance)]);
 					}
 				}
 				else
@@ -311,6 +319,7 @@ namespace cppstr::excel
 		{
 			Bytes name{};
 			unsigned method = 0;
+			std::uint32_t crc = 0;
 			std::size_t compressed_size = 0;
 			std::size_t uncompressed_size = 0;
 			std::size_t local_offset = 0;
@@ -345,6 +354,7 @@ namespace cppstr::excel
 					"excel: bad ZIP central directory");
 				ZipEntry entry;
 				entry.method = get16(data, at + 10);
+				entry.crc = get32(data, at + 16);
 				entry.compressed_size = get32(data, at + 20);
 				entry.uncompressed_size = get32(data, at + 24);
 				const std::size_t name_length = get16(data, at + 28);
@@ -375,18 +385,23 @@ namespace cppstr::excel
 
 			const Bytes raw = data.substr(start, entry.compressed_size);
 
+			Bytes result;
 			if (entry.method == 0)
-				return raw;
-
-			if (entry.method == 8)
+				result = raw;
+			else if (entry.method == 8)
 			{
-				Bytes result = inflate(raw);
+				result = inflate(raw, entry.uncompressed_size);
 				require(result.size() == entry.uncompressed_size,
 					"excel: deflate size mismatch");
-				return result;
 			}
+			else
+				throw Invalid_Format("excel: unsupported ZIP compression method");
 
-			throw Invalid_Format("excel: unsupported ZIP compression method");
+			// Verify the recorded CRC-32 so corrupt entries fail loudly
+			// instead of silently returning damaged content.
+			require(checksum::crc32(cppString(result)) == entry.crc,
+				"excel: ZIP entry CRC mismatch");
+			return result;
 		}
 
 		void zip_write_entry(Bytes& out, const Bytes& name, const Bytes& payload,
@@ -602,6 +617,8 @@ namespace cppstr::excel
 		}
 
 		// Attribute value from the first start tag of an element fragment.
+		// The attribute name must start after whitespace, so looking up
+		// "m" cannot accidentally match "cm=" or "sheetId="-style names.
 		Bytes xml_attribute(const Bytes& element, const Bytes& name)
 		{
 			const std::size_t gt = element.find('>');
@@ -611,6 +628,11 @@ namespace cppstr::excel
 			const Bytes head = element.substr(0, gt);
 			const Bytes needle = name + "=";
 			std::size_t at = head.find(needle);
+			while (at != Bytes::npos && at != 0 &&
+				!std::isspace(static_cast<unsigned char>(head[at - 1])))
+			{
+				at = head.find(needle, at + 1);
+			}
 			if (at == Bytes::npos)
 				return {};
 
@@ -632,23 +654,43 @@ namespace cppstr::excel
 		}
 
 		// Text between the first matching start tag and its close tag.
+		// The tag name is boundary-checked (so "<v" cannot match "<value")
+		// and self-closing tags such as <f t="shared"/> yield no text.
 		Bytes xml_text(const Bytes& element, const Bytes& tag)
 		{
 			const Bytes open = "<" + tag;
 			const Bytes close = "</" + tag + ">";
-			const std::size_t start = element.find(open);
-			if (start == Bytes::npos)
-				return {};
+			std::size_t at = 0;
 
-			const std::size_t gt = element.find('>', start);
-			if (gt == Bytes::npos)
-				return {};
+			while ((at = element.find(open, at)) != Bytes::npos)
+			{
+				const std::size_t after_name = at + open.size();
+				if (after_name < element.size() &&
+					element[after_name] != '>' &&
+					element[after_name] != ' ' &&
+					element[after_name] != '/' &&
+					element[after_name] != '\t' &&
+					element[after_name] != '\r' &&
+					element[after_name] != '\n')
+				{
+					++at;
+					continue;
+				}
 
-			const std::size_t end = element.find(close, gt);
-			if (end == Bytes::npos)
-				return {};
+				const std::size_t gt = element.find('>', after_name);
+				if (gt == Bytes::npos)
+					return {};
 
-			return xml_unescape(element.substr(gt + 1, end - gt - 1));
+				if (gt > after_name && element[gt - 1] == '/')
+					return {};   // self-closing: no text
+
+				const std::size_t end = element.find(close, gt);
+				if (end == Bytes::npos)
+					return {};
+
+				return xml_unescape(element.substr(gt + 1, end - gt - 1));
+			}
+			return {};
 		}
 
 		Bytes number_to_text(double value)
@@ -658,6 +700,38 @@ namespace cppstr::excel
 			stream.precision(15);
 			stream << value;
 			return stream.str();
+		}
+
+		// Locale-independent double parsing: strtod would honour the global
+		// locale (a comma decimal separator would silently truncate values).
+		double parse_number(const Bytes& text)
+		{
+			require(!text.empty(), "excel: empty numeric value");
+
+			std::istringstream stream{ std::string(text) };
+			stream.imbue(std::locale::classic());
+			double value = 0.0;
+			stream >> value;
+			require(!stream.fail(), "excel: invalid numeric value");
+			return value;
+		}
+
+		// Locale-independent non-negative integer parsing; rejects anything
+		// that is not pure digits (strtoull("") == 0 would silently accept
+		// an empty <v> as shared-string index 0).
+		std::size_t parse_index(const Bytes& text)
+		{
+			require(!text.empty() && text.size() <= 20,
+				"excel: invalid numeric value");
+			for (const char ch : text)
+				require(ch >= '0' && ch <= '9',
+					"excel: invalid numeric value");
+
+			std::size_t value = 0;
+			for (const char ch : text)
+				value = value * 10 +
+					static_cast<std::size_t>(ch - '0');
+			return value;
 		}
 	}
 
@@ -696,6 +770,12 @@ namespace cppstr::excel
 				std::toupper(static_cast<unsigned char>(ch)));
 			result = result * 26 + static_cast<std::size_t>(upper - 'A') + 1;
 		}
+
+		// A spreadsheet holds at most 16384 columns ("XFD"); keep
+		// column_index symmetric with column_name's range check.
+		if (result > 16384)
+			throw Invalid_Argument("excel: column out of range");
+
 		return result - 1;
 	}
 
@@ -719,8 +799,18 @@ namespace cppstr::excel
 		if (at != value.size() || at == digits_start)
 			throw Invalid_Argument("excel: reference has no row");
 
-		const std::size_t row = static_cast<std::size_t>(
-			std::stoull(value.substr(digits_start, at - digits_start)));
+		// Manual digit parsing: std::stoull would leak std::out_of_range on
+		// absurd inputs, and a spreadsheet has at most 1048576 rows.
+		if (at - digits_start > 7)
+			throw Invalid_Argument("excel: row number out of range");
+
+		std::size_t row = 0;
+		for (std::size_t i = digits_start; i < at; ++i)
+		{
+			row = row * 10 + static_cast<std::size_t>(value[i] - '0');
+			if (row > 1048576)
+				throw Invalid_Argument("excel: row number out of range");
+		}
 		if (row == 0)
 			throw Invalid_Argument("excel: row must be positive");
 
@@ -1024,7 +1114,9 @@ namespace cppstr::excel
 					Cell cell;
 					if (!formula_text.empty())
 					{
-						const double cached = std::strtod(raw_value.c_str(), nullptr);
+						const double cached = raw_value.empty()
+							? 0.0
+							: parse_number(raw_value);
 						cell = Cell::formula_cell(cppString(formula_text), cached);
 					}
 					else if (type == "inlineStr")
@@ -1041,11 +1133,11 @@ namespace cppstr::excel
 					}
 					else if (type == "s")
 					{
-						const std::size_t index = static_cast<std::size_t>(
-							std::strtoull(raw_value.c_str(), nullptr, 10));
-						if (index >= shared.size())
+						const std::size_t shared_index =
+							parse_index(raw_value);
+						if (shared_index >= shared.size())
 							throw Invalid_Format("excel: shared string index out of range");
-						cell = Cell::string(shared[index]);
+						cell = Cell::string(shared[shared_index]);
 					}
 					else if (type == "b")
 					{
@@ -1057,7 +1149,7 @@ namespace cppstr::excel
 					}
 					else if (!raw_value.empty())
 					{
-						cell = Cell::numeric(std::strtod(raw_value.c_str(), nullptr));
+						cell = Cell::numeric(parse_number(raw_value));
 					}
 
 					sheet.set(cell_ref, std::move(cell));

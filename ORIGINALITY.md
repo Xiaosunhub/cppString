@@ -257,6 +257,14 @@ only the C++23 standard library and this project's own headers (`checksum.h`,
 `csv.h`, `file.h`). The published source total is now 71 files (38 new
 runtime assertions in the local suite, 1412 in total).
 
+7.6.1 is a bug-fix release that touches only `excel.cpp` (no new files,
+libraries or downloads): stricter `parse_ref` / `column_index` range checks,
+CRC-32 validation of ZIP entries on read, a decompression-size cap in the
+in-house inflate, boundary-checked attribute/element lookup in the minimal
+XML layer, and classic-locale numeric parsing. All fixes were written from
+scratch against the RFC 1951 / PKWARE APPNOTE / OOXML specifications; 11 new
+runtime assertions were added (1423 in total).
+
 7.4.0 在 `include/cppString/langcvt/` 下新增四个编译型语言适配器——
 `ccvt.h` / `cppcvt.h` / `rustcvt.h` / `c#cvt.h` 与实现 `ccvt.cpp`、
 `cppcvt.cpp`、`rustcvt.cpp`、`csharpcvt.cpp`——并在 `langcvt.h` / `langcvt.cpp`
@@ -281,6 +289,12 @@ ZIP 条目 + 本项目 `checksum.h` 的 CRC-32 写出的 OOXML 生成器。**没
 下载、内嵌或链接任何 ZIP / XML / 表格库源码**，仅使用 C++23 标准库与本项目
 自身头文件（`checksum.h`、`csv.h`、`file.h`）。发布源文件总数现为 71 个
 （本地套件新增 38 项运行期断言，共 1412 项）。
+
+7.6.1 是缺陷修复版本，只改动 `excel.cpp`（不新增文件、库或下载内容）：
+更严格的 `parse_ref` / `column_index` 范围检查、ZIP 条目读取时的 CRC-32
+校验、自研 inflate 的解压大小上限、精简 XML 层的属性/元素边界检查以及
+classic locale 数值解析。所有修复均依照 RFC 1951 / PKWARE APPNOTE /
+OOXML 规范独立编写；本地套件新增 11 项运行期断言（共 1423 项）。
 
 The 7.2.0 release promotes the previous `7.2.0-snapshot` to an official
 release. It only finalizes version metadata: `CPPSTRING_VERSION` is the plain

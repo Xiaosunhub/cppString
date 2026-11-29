@@ -38,8 +38,8 @@
 
 #define CPPSTRING_VERSION_MAJOR 7
 #define CPPSTRING_VERSION_MINOR 6
-#define CPPSTRING_VERSION_PATCH 0
-#define CPPSTRING_VERSION "7.6.0"
+#define CPPSTRING_VERSION_PATCH 1
+#define CPPSTRING_VERSION "7.6.1"
 
 // Export control. A static library (the vcpkg default) needs no decoration;
 // shared builds opt in with CPPSTRING_BUILD_SHARED / CPPSTRING_EXPORTS.
