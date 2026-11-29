@@ -6,18 +6,43 @@ encoding, data exchange (JSON / CSV / INI / TOML / URI), HTTP web reading, inter
 validation, paths, checksums, versioning, formatting, terminal output,
 binary parsing, file system operations, regular expressions, date/time,
 external command execution, cross-language code execution, classic string
-algorithms, and everyday text work.
+algorithms, compile-time string concepts, and everyday text work.
 
 一个现代 C++23 字符串工具库：与 `std::string` 对齐的核心类 `cppstr::cppString`，
 外加 UTF-8、编解码、数据交换（JSON / CSV / INI / TOML / URI）、网页读取、国际化处理、
 校验、路径、哈希、语义化版本、格式化、终端输出、二进制解析、
 文件系统操作、正则表达式、日期时间、外部命令执行、跨语言代码执行、
-经典字符串算法、文本处理等一系列独立模块。
+经典字符串算法、编译期字符串概念、文本处理等一系列独立模块。
 
-当前版本：`7.4.0`（`langcvt` 新增 C / C++ / Rust / C# 编译型语言适配器）。
-Current release: **7.4.0** — `langcvt` gains compiled-language adapters for
-C, C++, Rust and C#.
+当前版本：`7.5.0`（新增 `strcct` 编译期字符串概念模块）。
+Current release: **7.5.0** — new `strcct` module with compile-time string concepts.
 
+> **7.5.0** — adds `strcct.h` / `strcct.cpp` (`cppstr::strcct`), the
+> "stringconcept" module: compile-time concepts describing string-like types
+> (`char_type`, `byte_char_type`, `byte_range`, `string_like`,
+> `string_object_like`, `string_view_like`, `appendable`, `stream_outputable`,
+> `stream_inputable`, `to_string_convertible`), matching variable templates
+> (`is_string_like_v`, `is_string_view_like_v`, ...) and the alias
+> `char_t`, plus generic runtime helpers constrained by them — `concat`
+> (join any number of `string_like` parts), `join` (with a separator),
+> `to_view` (read-only `std::string_view`, trailing NUL of a literal dropped)
+> and `byte_size`. Works with `std::string`, `std::string_view`,
+> `cppString`, `std::vector<char>`, `std::array<char, N>` and string
+> literals; `std::wstring` / wide characters are deliberately outside the
+> byte-oriented domain. 63 new assertions (1419 total).
+>
+> **7.5.0**：新增 `strcct.h` / `strcct.cpp`（`cppstr::strcct`），即
+> "stringconcept" 模块：描述字符串类类型的编译期概念（`char_type`、
+> `byte_char_type`、`byte_range`、`string_like`、`string_object_like`、
+> `string_view_like`、`appendable`、`stream_outputable`、`stream_inputable`、
+> `to_string_convertible`），配套的变量模板（`is_string_like_v`、
+> `is_string_view_like_v` 等）与别名 `char_t`，以及由概念约束的运行期
+> 泛型工具——`concat`（拼接任意多个 `string_like` 实参）、`join`（带分隔符）、
+> `to_view`（只读 `std::string_view`，字面量末尾 NUL 不计入）与 `byte_size`。
+> 支持 `std::string`、`std::string_view`、`cppString`、`std::vector<char>`、
+> `std::array<char, N>` 与字符串字面量；`std::wstring` 等宽字符类型刻意
+> 排除在字节域之外。新增 63 项断言（共 1419 项）。
+>
 > **7.4.0** — adds `<cppString/langcvt/ccvt.h>`, `<cppString/langcvt/cppcvt.h>`,
 > `<cppString/langcvt/rustcvt.h>` and `<cppString/langcvt/c#cvt.h>`
 > (`cppstr::ccvt`, `cppstr::cppcvt`, `cppstr::rustcvt`, `cppstr::csharpcvt`).
@@ -687,6 +712,34 @@ const auto hits = cppstr::algorithm::kmp_find_all("aabaab", "aab");
 // hits == { 0, 3 }
 ```
 
+### `strcct.h` — `cppstr::strcct`
+
+Compile-time concepts and traits describing string-like types, plus small
+generic helpers constrained by them (header-heavy; the `.cpp` only holds the
+shared slow paths):
+
+- Concepts: `char_type`, `byte_char_type`, `byte_range`, `string_like`
+  (containers, views and arrays of narrow bytes), `string_object_like`
+  (also provides `size()` / `data()`), `string_view_like` (trivially
+  copyable), `appendable`, `stream_outputable`, `stream_inputable` and
+  `to_string_convertible`.
+- Traits: `is_string_like_v`, `is_string_object_like_v`,
+  `is_string_view_like_v`, `is_byte_range_v`, `is_appendable_v`,
+  `is_stream_outputable_v`, `is_stream_inputable_v`,
+  `is_to_string_convertible_v` and `char_t`.
+- Helpers: `concat(parts...)`, `join(sep, parts...)`, `to_view(s)` and
+  `byte_size(s)` — all accept any `string_like` argument (`std::string`,
+  `std::string_view`, `cppString`, `std::vector<char>`, `std::array<char, N>`,
+  string literals); wide characters are outside the byte-oriented domain.
+
+```cpp
+#include <cppString/strcct.h>
+
+cppstr::cppString s = cppstr::strcct::join(", ", "a", std::string{"b"},
+    cppstr::cppString{"c"});
+// s == "a, b, c"
+```
+
 ## Quick start
 
 ```cpp
@@ -789,7 +842,7 @@ An overlay / upstream port can use `vcpkg_cmake_config_fixup`:
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Xiaosunhub/cppString
-    REF v7.4.0
+    REF v7.5.0
     SHA512 <sha512 of the release tarball>
 )
 vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
@@ -804,7 +857,7 @@ about licensing and provenance — see [ORIGINALITY.md](ORIGINALITY.md).
 
 构建需要 C++23 编译器与 CMake 3.20+，无第三方依赖；安装后用
 `#include <cppString/xxx.h>`，链接 `cppString::cppString`。
-1356 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
+1419 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
 （不入库），由本地 `release.bat` 门禁脚本在每次发布前编译运行。
 
 ## Repository layout
@@ -828,10 +881,11 @@ the same split.
 ├── CMakeLists.txt                  # build, install, package export
 ├── cmake/
 │   └── cppStringConfig.cmake.in
-├── include/cppString/             # public headers only (34 × .h, 8 in langcvt/)
+├── include/cppString/             # public headers only (35 × .h, 8 in langcvt/)
 │   ├── cppString.h                # core class, version macros, exceptions
 │   ├── utf8.h                     # UTF-8, display width, BOM helpers
 │   ├── algorithm.h                # KMP/Rabin-Karp search, LCS, permutations, RLE
+│   ├── strcct.h                   # compile-time string concepts, concat/join helpers
 │   ├── coding.h                   # base64/base32/base58/hex/radix, ciphers, morse
 │   ├── method.h                   # text utilities, diff, padding/repetition
 │   ├── path.h                     # path manipulation
@@ -864,14 +918,14 @@ the same split.
 │       ├── cppcvt.h               # C++ compile-and-run
 │       ├── rustcvt.h              # Rust compile-and-run
 │       └── c#cvt.h                # C# compile-and-run (namespace cppstr::csharpcvt)
-├── src/                           # 33 implementation files (never installed)
+├── src/                           # 34 implementation files (never installed)
 ├── ORIGINALITY.md                 # source provenance / 原创性声明
 ├── README.md
 ├── LICENSE
 └── .gitignore
 ```
 
-The 1356-assertion test suite (`testCppString.cpp`) is used by the local build
+The 1419-assertion test suite (`testCppString.cpp`) is used by the local build
 gate but is intentionally kept out of the published repository.
 
 ## License / 许可

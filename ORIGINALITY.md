@@ -1,14 +1,14 @@
 # Originality / 原创性声明
 
-**cppString** is an independently written library. All 67 published source
-files — 30 public headers in `include/cppString/` (8 of them in
-`include/cppString/langcvt/`) and 33 implementations in `src/` — were authored
+**cppString** is an independently written library. All 69 published source
+files — 35 public headers in `include/cppString/` (8 of them in
+`include/cppString/langcvt/`) and 34 implementations in `src/` — were authored
 for this project; every one of them carries an `SPDX-License-Identifier: MIT`
 line and the same copyright notice (`Copyright (c) 2025-2026 Ender_`). The
 project is distributed under the [MIT License](LICENSE).
 
-本项目的 67 个文件（30 个公开头文件位于 `include/cppString/`，其中 8 个位于
-`include/cppString/langcvt/`，33 个实现文件位于 `src/`）均为独立编写，统一带有 SPDX
+本项目的 69 个文件（35 个公开头文件位于 `include/cppString/`，其中 8 个位于
+`include/cppString/langcvt/`，34 个实现文件位于 `src/`）均为独立编写，统一带有 SPDX
 标识与版权声明，采用 MIT 许可。其中 `macro.h` 是 header-only 模块，没有对应的
 实现文件。**没有复制、移植或改写任何第三方库的源代码**，也没有任何
 第三方运行时依赖：实现只使用 C++23 标准库与系统 API（Windows 下 `file` 模块通过
@@ -236,6 +236,12 @@ Framework install locations); nothing is bundled, downloaded or embedded.
 The published source total is now 67 files, all with the same SPDX header
 and copyright notice.
 
+7.5.0 adds `strcct.h` / `strcct.cpp` (`cppstr::strcct`, the "stringconcept"
+module): compile-time concepts for string-like types, matching variable
+templates, the `char_t` alias and concept-constrained helpers `concat`,
+`join`, `to_view` and `byte_size`, implemented on top of the C++23 standard
+library only. The published source total is now 69 files.
+
 7.4.0 在 `include/cppString/langcvt/` 下新增四个编译型语言适配器——
 `ccvt.h` / `cppcvt.h` / `rustcvt.h` / `c#cvt.h` 与实现 `ccvt.cpp`、
 `cppcvt.cpp`、`rustcvt.cpp`、`csharpcvt.cpp`——并在 `langcvt.h` / `langcvt.cpp`
@@ -244,6 +250,11 @@ and copyright notice.
 （通过 PATH 以及 Windows 上文档化的 .NET Framework 安装路径查找），不捆绑、
 不下载、不内嵌任何工具链组件。发布源文件总数现为 67 个，全部保持统一的
 SPDX 头与版权声明。
+
+7.5.0 新增 `strcct.h` / `strcct.cpp`（`cppstr::strcct`，"stringconcept" 模块）：
+描述字符串类类型的编译期概念、配套变量模板、`char_t` 别名与概念约束的
+`concat` / `join` / `to_view` / `byte_size` 工具，仅基于 C++23 标准库实现。
+发布源文件总数现为 69 个，全部保持统一的 SPDX 头与版权声明。
 
 The 7.2.0 release promotes the previous `7.2.0-snapshot` to an official
 release. It only finalizes version metadata: `CPPSTRING_VERSION` is the plain
