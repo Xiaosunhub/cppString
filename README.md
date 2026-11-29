@@ -29,7 +29,8 @@ Current release: **7.5.0** — new `strcct` module with compile-time string conc
 > and `byte_size`. Works with `std::string`, `std::string_view`,
 > `cppString`, `std::vector<char>`, `std::array<char, N>` and string
 > literals; `std::wstring` / wide characters are deliberately outside the
-> byte-oriented domain. 63 new assertions (1419 total).
+> byte-oriented domain. 63 new checks: 49 compile-time `static_assert`s and
+> 14 runtime assertions (1369 runtime assertions total).
 >
 > **7.5.0**：新增 `strcct.h` / `strcct.cpp`（`cppstr::strcct`），即
 > "stringconcept" 模块：描述字符串类类型的编译期概念（`char_type`、
@@ -41,7 +42,8 @@ Current release: **7.5.0** — new `strcct` module with compile-time string conc
 > `to_view`（只读 `std::string_view`，字面量末尾 NUL 不计入）与 `byte_size`。
 > 支持 `std::string`、`std::string_view`、`cppString`、`std::vector<char>`、
 > `std::array<char, N>` 与字符串字面量；`std::wstring` 等宽字符类型刻意
-> 排除在字节域之外。新增 63 项断言（共 1419 项）。
+> 排除在字节域之外。新增 63 项检查：49 项编译期 `static_assert` 与 14 项运行期
+> 断言（运行期断言共 1369 项）。
 >
 > **7.4.0** — adds `<cppString/langcvt/ccvt.h>`, `<cppString/langcvt/cppcvt.h>`,
 > `<cppString/langcvt/rustcvt.h>` and `<cppString/langcvt/c#cvt.h>`
@@ -857,7 +859,7 @@ about licensing and provenance — see [ORIGINALITY.md](ORIGINALITY.md).
 
 构建需要 C++23 编译器与 CMake 3.20+，无第三方依赖；安装后用
 `#include <cppString/xxx.h>`，链接 `cppString::cppString`。
-1419 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
+1369 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
 （不入库），由本地 `release.bat` 门禁脚本在每次发布前编译运行。
 
 ## Repository layout
@@ -925,7 +927,7 @@ the same split.
 └── .gitignore
 ```
 
-The 1419-assertion test suite (`testCppString.cpp`) is used by the local build
+The 1369-assertion test suite (`testCppString.cpp`) is used by the local build
 gate but is intentionally kept out of the published repository.
 
 ## License / 许可
