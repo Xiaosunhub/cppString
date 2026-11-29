@@ -14,9 +14,31 @@ algorithms, compile-time string concepts, and everyday text work.
 文件系统操作、正则表达式、日期时间、外部命令执行、跨语言代码执行、
 经典字符串算法、编译期字符串概念、文本处理等一系列独立模块。
 
-当前版本：`7.5.0`（新增 `strcct` 编译期字符串概念模块）。
-Current release: **7.5.0** — new `strcct` module with compile-time string concepts.
+当前版本：`7.5.1`（`strcct` 扩充更多编译期概念）。
+Current release: **7.5.1** — `strcct` gains more compile-time concepts.
 
+> **7.5.1** — expands `cppstr::strcct` with 12 more concepts and matching
+> `is_*_v` traits (no new module or files): finer character classifications
+> (`wide_char_type`, `unicode_unit_type`, `plain_char_type`), container
+> protocols (`indexable_string`, `resizable_string`, `clearable_string`,
+> `substring_provider`, `findable_string`, `plus_assignable`) and ownership /
+> conversion semantics (`owning_string`, `c_string_like`,
+> `string_constructible_from<S, T>`), plus a constrained `is_empty(s)`
+> helper (constexpr for literals and views). `c_string_like` deliberately
+> accepts `cppString` through its explicit `operator const char*()`. 80 new
+> compile-time `static_assert`s and 5 runtime assertions (1374 runtime
+> assertions total).
+>
+> **7.5.1**：`cppstr::strcct` 扩充 12 个概念与配套 `is_*_v` 变量模板（不新增
+> 模块或文件）：更细的字符分类（`wide_char_type`、`unicode_unit_type`、
+> `plain_char_type`）、容器协议（`indexable_string`、`resizable_string`、
+> `clearable_string`、`substring_provider`、`findable_string`、
+> `plus_assignable`）与所有权/转换语义（`owning_string`、`c_string_like`、
+> `string_constructible_from<S, T>`），另加受约束的 `is_empty(s)` 工具
+> （字面量与视图可用于编译期）。`c_string_like` 刻意接受 `cppString` 的
+> 显式 `operator const char*()`。新增 80 项编译期 `static_assert` 与 5 项
+> 运行期断言（运行期断言共 1374 项）。
+>
 > **7.5.0** — adds `strcct.h` / `strcct.cpp` (`cppstr::strcct`), the
 > "stringconcept" module: compile-time concepts describing string-like types
 > (`char_type`, `byte_char_type`, `byte_range`, `string_like`,
@@ -728,11 +750,18 @@ shared slow paths):
 - Traits: `is_string_like_v`, `is_string_object_like_v`,
   `is_string_view_like_v`, `is_byte_range_v`, `is_appendable_v`,
   `is_stream_outputable_v`, `is_stream_inputable_v`,
-  `is_to_string_convertible_v` and `char_t`.
-- Helpers: `concat(parts...)`, `join(sep, parts...)`, `to_view(s)` and
-  `byte_size(s)` — all accept any `string_like` argument (`std::string`,
-  `std::string_view`, `cppString`, `std::vector<char>`, `std::array<char, N>`,
-  string literals); wide characters are outside the byte-oriented domain.
+  `is_to_string_convertible_v`, the 12 new `is_*_v` counterparts and `char_t`.
+- Finer concepts (7.5.1): `wide_char_type` / `unicode_unit_type` /
+  `plain_char_type` for character classification, `indexable_string`,
+  `resizable_string`, `clearable_string`, `substring_provider`,
+  `findable_string`, `plus_assignable` for container protocols, and
+  `owning_string`, `c_string_like`, `string_constructible_from<S, T>` for
+  ownership / conversion semantics.
+- Helpers: `concat(parts...)`, `join(sep, parts...)`, `to_view(s)`,
+  `byte_size(s)` and `is_empty(s)` — all accept any `string_like` argument
+  (`std::string`, `std::string_view`, `cppString`, `std::vector<char>`,
+  `std::array<char, N>`, string literals); wide characters are outside the
+  byte-oriented domain.
 
 ```cpp
 #include <cppString/strcct.h>
@@ -844,7 +873,7 @@ An overlay / upstream port can use `vcpkg_cmake_config_fixup`:
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Xiaosunhub/cppString
-    REF v7.5.0
+    REF v7.5.1
     SHA512 <sha512 of the release tarball>
 )
 vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
@@ -859,7 +888,7 @@ about licensing and provenance — see [ORIGINALITY.md](ORIGINALITY.md).
 
 构建需要 C++23 编译器与 CMake 3.20+，无第三方依赖；安装后用
 `#include <cppString/xxx.h>`，链接 `cppString::cppString`。
-1369 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
+1374 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
 （不入库），由本地 `release.bat` 门禁脚本在每次发布前编译运行。
 
 ## Repository layout
@@ -927,7 +956,7 @@ the same split.
 └── .gitignore
 ```
 
-The 1369-assertion test suite (`testCppString.cpp`) is used by the local build
+The 1374-assertion test suite (`testCppString.cpp`) is used by the local build
 gate but is intentionally kept out of the published repository.
 
 ## License / 许可

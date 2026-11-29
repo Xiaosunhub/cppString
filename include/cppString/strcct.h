@@ -47,6 +47,18 @@
 //   stream_outputable   writable to std::ostream via operator<<
 //   stream_inputable    readable from std::istream via operator>>
 //   to_string_convertible accepted by std::to_string
+//   wide_char_type      wchar_t / char16_t / char32_t (non-byte character)
+//   unicode_unit_type   UTF code unit: char8_t / char16_t / char32_t
+//   plain_char_type     exactly char (unlike byte_char_type, no signed/unsigned)
+//   indexable_string    byte-like operator[] result
+//   resizable_string    has resize(n)
+//   clearable_string    has clear()
+//   substring_provider  has substr(pos, count) returning string_like
+//   findable_string     has find(value)
+//   plus_assignable     has t += u returning T&
+//   owning_string       string_object_like without view semantics
+//   c_string_like       explicitly convertible to const char*
+//   string_constructible_from<S, T>  S can be constructed from T
 //
 // Runtime helpers (all constrained, all header-only):
 //   concat(parts...)    join any number of string_like parts, no separator
@@ -54,6 +66,7 @@
 //   to_view(s)          read-only std::string_view over s (trailing NUL of a
 //                       char[N] literal is dropped)
 //   byte_size(s)        number of bytes s would contribute
+//   is_empty(s)         true when s has no bytes (constexpr for literals/views)
 
 namespace cppstr::strcct
 {
@@ -142,6 +155,103 @@ namespace cppstr::strcct
 			{ std::to_string(value) } -> std::same_as<String>;
 		};
 
+	// ---- 7.5.1: finer character classifications ----
+
+	// Non-byte (wide / UTF-16 / UTF-32) character types.
+	template <class T>
+	concept wide_char_type =
+		std::same_as<T, wchar_t> ||
+		std::same_as<T, char16_t> ||
+		std::same_as<T, char32_t>;
+
+	// A UTF code unit: char8_t / char16_t / char32_t.
+	template <class T>
+	concept unicode_unit_type =
+		std::same_as<T, char8_t> ||
+		std::same_as<T, char16_t> ||
+		std::same_as<T, char32_t>;
+
+	// Exactly plain char; byte_char_type also accepts signed/unsigned char.
+	template <class T>
+	concept plain_char_type = std::same_as<T, char>;
+
+	// ---- 7.5.1: container protocols ----
+
+	// Byte-addressable through operator[]; references are stripped from the
+	// result so a const char& counts as a byte.
+	template <class T>
+	concept indexable_string =
+		string_like<T> &&
+		requires(const std::remove_cvref_t<T>& t)
+		{
+			requires byte_char_type<std::remove_cvref_t<decltype(t[std::size_t{0}])>>;
+		};
+
+	// Mutable container with resize(n).
+	template <class T>
+	concept resizable_string =
+		requires(std::remove_cvref_t<T>& t)
+		{
+			t.resize(std::size_t{0});
+		};
+
+	// Mutable container with clear().
+	template <class T>
+	concept clearable_string =
+		requires(std::remove_cvref_t<T>& t)
+		{
+			t.clear();
+		};
+
+	// Provides substr(pos, count) whose result is itself string_like.
+	template <class T>
+	concept substring_provider =
+		requires(const std::remove_cvref_t<T>& t)
+		{
+			{ t.substr(std::size_t{0}, std::size_t{0}) } -> string_like;
+		};
+
+	// Provides find(value) (std::string, std::string_view, cppString).
+	template <class T>
+	concept findable_string =
+		requires(const std::remove_cvref_t<T>& t)
+		{
+			t.find(t);
+		};
+
+	// Supports t += u returning a reference to t.
+	template <class T, class U>
+	concept plus_assignable =
+		requires(std::remove_cvref_t<T>& t, const U& u)
+		{
+			{ t += u } -> std::same_as<std::remove_cvref_t<T>&>;
+		};
+
+	// ---- 7.5.1: ownership / conversion semantics ----
+
+	// A string object that owns (or at least manages) its bytes rather than
+	// being a trivially copyable view.
+	template <class T>
+	concept owning_string =
+		string_object_like<T> && !string_view_like<T>;
+
+	// Explicitly convertible to const char*: char arrays, raw pointers and
+	// class types with an explicit operator const char*() (including cppString).
+	template <class T>
+	concept c_string_like =
+		requires(const std::remove_cvref_t<T>& t)
+		{
+			{ static_cast<const char*>(t) } -> std::same_as<const char*>;
+		};
+
+	// S can be constructed from a const T& (cppString from int, std::string, ...).
+	template <class S, class T>
+	concept string_constructible_from =
+		requires(const T& value)
+		{
+			S(value);
+		};
+
 	// ---- traits ----
 
 	// Element character type of a string_like.
@@ -164,6 +274,30 @@ namespace cppstr::strcct
 	inline constexpr bool is_stream_inputable_v  = stream_inputable<T>;
 	template <class T>
 	inline constexpr bool is_to_string_convertible_v = to_string_convertible<T>;
+	template <class T>
+	inline constexpr bool is_wide_char_type_v = wide_char_type<T>;
+	template <class T>
+	inline constexpr bool is_unicode_unit_type_v = unicode_unit_type<T>;
+	template <class T>
+	inline constexpr bool is_plain_char_type_v = plain_char_type<T>;
+	template <class T>
+	inline constexpr bool is_indexable_string_v = indexable_string<T>;
+	template <class T>
+	inline constexpr bool is_resizable_string_v = resizable_string<T>;
+	template <class T>
+	inline constexpr bool is_clearable_string_v = clearable_string<T>;
+	template <class T>
+	inline constexpr bool is_substring_provider_v = substring_provider<T>;
+	template <class T>
+	inline constexpr bool is_findable_string_v = findable_string<T>;
+	template <class T, class U>
+	inline constexpr bool is_plus_assignable_v = plus_assignable<T, U>;
+	template <class T>
+	inline constexpr bool is_owning_string_v = owning_string<T>;
+	template <class T>
+	inline constexpr bool is_c_string_like_v = c_string_like<T>;
+	template <class S, class T>
+	inline constexpr bool is_string_constructible_from_v = string_constructible_from<S, T>;
 
 	// ---- runtime helpers ----
 
@@ -207,6 +341,13 @@ namespace cppstr::strcct
 	constexpr std::size_t byte_size(const S& s) noexcept
 	{
 		return to_view(s).size();
+	}
+
+	// True when s contains no bytes.
+	template <string_like S>
+	constexpr bool is_empty(const S& s) noexcept
+	{
+		return to_view(s).empty();
 	}
 
 	// Concatenate any number of string_like parts, no separator.

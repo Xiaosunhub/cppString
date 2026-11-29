@@ -241,8 +241,11 @@ module): compile-time concepts for string-like types, matching variable
 templates, the `char_t` alias and concept-constrained helpers `concat`,
 `join`, `to_view` and `byte_size`, implemented on top of the C++23 standard
 library only (49 new compile-time `static_assert`s and 14 new runtime
-assertions in the local suite, 1369 runtime assertions in total). The
-published source total is now 69 files.
+assertions in the local suite). 7.5.1 adds 12 more concepts, their `is_*_v`
+counterparts and the `is_empty` helper to the same two files, with 80 new
+compile-time `static_assert`s and 5 runtime assertions (1374 runtime
+assertions in total). The published source total remains 69 files — no new
+module or files were added in 7.5.1.
 
 7.4.0 在 `include/cppString/langcvt/` 下新增四个编译型语言适配器——
 `ccvt.h` / `cppcvt.h` / `rustcvt.h` / `c#cvt.h` 与实现 `ccvt.cpp`、
@@ -256,8 +259,10 @@ SPDX 头与版权声明。
 7.5.0 新增 `strcct.h` / `strcct.cpp`（`cppstr::strcct`，"stringconcept" 模块）：
 描述字符串类类型的编译期概念、配套变量模板、`char_t` 别名与概念约束的
 `concat` / `join` / `to_view` / `byte_size` 工具，仅基于 C++23 标准库实现
-（本地套件新增 49 项编译期 `static_assert` 与 14 项运行期断言，运行期断言共
-1369 项）。发布源文件总数现为 69 个，全部保持统一的 SPDX 头与版权声明。
+（本地套件新增 49 项编译期 `static_assert` 与 14 项运行期断言）。7.5.1 在
+同两个文件中继续扩充 12 个概念、配套 `is_*_v` 与 `is_empty` 工具，新增 80 项
+编译期 `static_assert` 与 5 项运行期断言（运行期断言共 1374 项）。发布源文件
+总数仍为 69 个——7.5.1 未新增模块或文件，全部保持统一的 SPDX 头与版权声明。
 
 The 7.2.0 release promotes the previous `7.2.0-snapshot` to an official
 release. It only finalizes version metadata: `CPPSTRING_VERSION` is the plain
