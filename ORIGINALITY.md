@@ -1,14 +1,14 @@
 # Originality / 原创性声明
 
-**cppString** is an independently written library. All 69 published source
-files — 35 public headers in `include/cppString/` (8 of them in
-`include/cppString/langcvt/`) and 34 implementations in `src/` — were authored
+**cppString** is an independently written library. All 71 published source
+files — 36 public headers in `include/cppString/` (8 of them in
+`include/cppString/langcvt/`) and 35 implementations in `src/` — were authored
 for this project; every one of them carries an `SPDX-License-Identifier: MIT`
 line and the same copyright notice (`Copyright (c) 2025-2026 Ender_`). The
 project is distributed under the [MIT License](LICENSE).
 
-本项目的 69 个文件（35 个公开头文件位于 `include/cppString/`，其中 8 个位于
-`include/cppString/langcvt/`，34 个实现文件位于 `src/`）均为独立编写，统一带有 SPDX
+本项目的 71 个文件（36 个公开头文件位于 `include/cppString/`，其中 8 个位于
+`include/cppString/langcvt/`，35 个实现文件位于 `src/`）均为独立编写，统一带有 SPDX
 标识与版权声明，采用 MIT 许可。其中 `macro.h` 是 header-only 模块，没有对应的
 实现文件。**没有复制、移植或改写任何第三方库的源代码**，也没有任何
 第三方运行时依赖：实现只使用 C++23 标准库与系统 API（Windows 下 `file` 模块通过
@@ -247,6 +247,16 @@ compile-time `static_assert`s and 5 runtime assertions (1374 runtime
 assertions in total). The published source total remains 69 files — no new
 module or files were added in 7.5.1.
 
+7.6.0 adds `excel.h` / `excel.cpp` (`cppstr::excel`, .xlsx workbook support):
+an in-house ZIP reader (stored + RFC 1951 DEFLATE, central directory,
+Huffman decoding), a minimal OOXML XML layer (shared strings, inline strings,
+numbers, booleans, formulas) and an OOXML writer using stored ZIP entries
+with CRC-32 from the project's own `checksum.h`. No ZIP / XML / spreadsheet
+library source was copied, downloaded, embedded or linked — the module uses
+only the C++23 standard library and this project's own headers (`checksum.h`,
+`csv.h`, `file.h`). The published source total is now 71 files (38 new
+runtime assertions in the local suite, 1412 in total).
+
 7.4.0 在 `include/cppString/langcvt/` 下新增四个编译型语言适配器——
 `ccvt.h` / `cppcvt.h` / `rustcvt.h` / `c#cvt.h` 与实现 `ccvt.cpp`、
 `cppcvt.cpp`、`rustcvt.cpp`、`csharpcvt.cpp`——并在 `langcvt.h` / `langcvt.cpp`
@@ -263,6 +273,14 @@ SPDX 头与版权声明。
 同两个文件中继续扩充 12 个概念、配套 `is_*_v` 与 `is_empty` 工具，新增 80 项
 编译期 `static_assert` 与 5 项运行期断言（运行期断言共 1374 项）。发布源文件
 总数仍为 69 个——7.5.1 未新增模块或文件，全部保持统一的 SPDX 头与版权声明。
+
+7.6.0 新增 `excel.h` / `excel.cpp`（`cppstr::excel`，.xlsx 工作簿支持）：
+自研 ZIP 读取器（stored + RFC 1951 DEFLATE、中央目录、Huffman 解码）、精简
+OOXML XML 层（共享字符串、内联字符串、数字、布尔、公式）以及使用 stored
+ZIP 条目 + 本项目 `checksum.h` 的 CRC-32 写出的 OOXML 生成器。**没有复制、
+下载、内嵌或链接任何 ZIP / XML / 表格库源码**，仅使用 C++23 标准库与本项目
+自身头文件（`checksum.h`、`csv.h`、`file.h`）。发布源文件总数现为 71 个
+（本地套件新增 38 项运行期断言，共 1412 项）。
 
 The 7.2.0 release promotes the previous `7.2.0-snapshot` to an official
 release. It only finalizes version metadata: `CPPSTRING_VERSION` is the plain

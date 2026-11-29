@@ -6,17 +6,41 @@ encoding, data exchange (JSON / CSV / INI / TOML / URI), HTTP web reading, inter
 validation, paths, checksums, versioning, formatting, terminal output,
 binary parsing, file system operations, regular expressions, date/time,
 external command execution, cross-language code execution, classic string
-algorithms, compile-time string concepts, and everyday text work.
+algorithms, compile-time string concepts, Excel (.xlsx) workbooks,
+and everyday text work.
 
 一个现代 C++23 字符串工具库：与 `std::string` 对齐的核心类 `cppstr::cppString`，
 外加 UTF-8、编解码、数据交换（JSON / CSV / INI / TOML / URI）、网页读取、国际化处理、
 校验、路径、哈希、语义化版本、格式化、终端输出、二进制解析、
 文件系统操作、正则表达式、日期时间、外部命令执行、跨语言代码执行、
-经典字符串算法、编译期字符串概念、文本处理等一系列独立模块。
+经典字符串算法、编译期字符串概念、Excel（.xlsx）工作簿、文本处理等
+一系列独立模块。
 
-当前版本：`7.5.1`（`strcct` 扩充更多编译期概念）。
-Current release: **7.5.1** — `strcct` gains more compile-time concepts.
+当前版本：`7.6.0`（新增 `excel` 表格处理模块）。
+Current release: **7.6.0** — new `excel` module for .xlsx workbooks.
 
+> **7.6.0** — adds `excel.h` / `excel.cpp` (`cppstr::excel`): a
+> dependency-free Excel `.xlsx` module. Reads OOXML packages through an
+> in-house ZIP reader (stored + DEFLATE, central directory) and a minimal XML
+> layer — shared strings with rich-text runs, inline strings, numbers,
+> booleans, formula definitions and cached results. Writes minimal OOXML
+> packages (inline strings, stored ZIP entries with CRC-32 from `checksum.h`)
+> that open in Excel / LibreOffice. Provides a sparse `Sheet` / `Workbook`
+> model, A1 reference helpers (`column_name`, `column_index`, `parse_ref`,
+> `format_ref`), CSV import/export via `csv::parse_rows` / `write_rows`, and
+> `load` / `save` file wrappers. ZIP64 and encrypted packages are out of
+> scope. 38 new assertions (1412 total).
+>
+> **7.6.0**：新增 `excel.h` / `excel.cpp`（`cppstr::excel`）：无第三方依赖的
+> Excel `.xlsx` 模块。通过自研 ZIP 读取器（stored + DEFLATE、中央目录）与
+> 精简 XML 层读取 OOXML 包——共享字符串（含富文本片段）、内联字符串、数字、
+> 布尔、公式定义与缓存结果。写出最小 OOXML 包（内联字符串、stored ZIP
+> 条目 + 复用 `checksum.h` 的 CRC-32），Excel / LibreOffice 可直接打开。
+> 提供稀疏的 `Sheet` / `Workbook` 模型、A1 引用工具（`column_name`、
+> `column_index`、`parse_ref`、`format_ref`）、基于 `csv::parse_rows` /
+> `write_rows` 的 CSV 导入导出与 `load` / `save` 文件接口。不支持 ZIP64
+> 与加密包。新增 38 项断言（共 1412 项）。
+>
 > **7.5.1** — expands `cppstr::strcct` with 12 more concepts and matching
 > `is_*_v` traits (no new module or files): finer character classifications
 > (`wide_char_type`, `unicode_unit_type`, `plain_char_type`), container
@@ -771,6 +795,32 @@ cppstr::cppString s = cppstr::strcct::join(", ", "a", std::string{"b"},
 // s == "a, b, c"
 ```
 
+### `excel.h` — `cppstr::excel`
+
+Dependency-free Excel `.xlsx` support (OOXML core subset):
+
+- `Cell` / `Sheet` / `Workbook`: sparse cell storage, typed cells
+  (`Empty`, `String`, `Number`, `Boolean`, `Formula`), named sheets,
+  `load` / `save` and binary-safe `parse` / `dump`.
+- A1 references: `column_name` (0 -> "A"), `column_index`, `parse_ref`
+  (`"$B$12"` -> row 11, column 1), `format_ref`.
+- Reading: ZIP stored + DEFLATE entries, shared strings (including rich-text
+  runs), inline strings, numbers, booleans, formulas with cached values.
+- Writing: minimal OOXML parts, inline strings, stored ZIP entries; output
+  can be opened by Excel / LibreOffice and round-trips through `parse`.
+- CSV: `Sheet::to_csv` / `Sheet::from_csv` (RFC 4180, delimiter autodetect).
+- Out of scope: ZIP64, encrypted packages, charts and macros.
+
+```cpp
+#include <cppString/excel.h>
+
+cppstr::excel::Workbook wb;
+wb.add_sheet("Data");
+wb.sheet("Data").set("A1", cppstr::excel::Cell::string("name"));
+wb.sheet("Data").set("B1", cppstr::excel::Cell::numeric(42));
+wb.save("data.xlsx");
+```
+
 ## Quick start
 
 ```cpp
@@ -873,7 +923,7 @@ An overlay / upstream port can use `vcpkg_cmake_config_fixup`:
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Xiaosunhub/cppString
-    REF v7.5.1
+    REF v7.6.0
     SHA512 <sha512 of the release tarball>
 )
 vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
@@ -888,7 +938,7 @@ about licensing and provenance — see [ORIGINALITY.md](ORIGINALITY.md).
 
 构建需要 C++23 编译器与 CMake 3.20+，无第三方依赖；安装后用
 `#include <cppString/xxx.h>`，链接 `cppString::cppString`。
-1374 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
+1412 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
 （不入库），由本地 `release.bat` 门禁脚本在每次发布前编译运行。
 
 ## Repository layout
@@ -912,11 +962,12 @@ the same split.
 ├── CMakeLists.txt                  # build, install, package export
 ├── cmake/
 │   └── cppStringConfig.cmake.in
-├── include/cppString/             # public headers only (35 × .h, 8 in langcvt/)
+├── include/cppString/             # public headers only (36 × .h, 8 in langcvt/)
 │   ├── cppString.h                # core class, version macros, exceptions
 │   ├── utf8.h                     # UTF-8, display width, BOM helpers
 │   ├── algorithm.h                # KMP/Rabin-Karp search, LCS, permutations, RLE
 │   ├── strcct.h                   # compile-time string concepts, concat/join helpers
+│   ├── excel.h                    # .xlsx workbook read/write (ZIP + OOXML)
 │   ├── coding.h                   # base64/base32/base58/hex/radix, ciphers, morse
 │   ├── method.h                   # text utilities, diff, padding/repetition
 │   ├── path.h                     # path manipulation
@@ -949,14 +1000,14 @@ the same split.
 │       ├── cppcvt.h               # C++ compile-and-run
 │       ├── rustcvt.h              # Rust compile-and-run
 │       └── c#cvt.h                # C# compile-and-run (namespace cppstr::csharpcvt)
-├── src/                           # 34 implementation files (never installed)
+├── src/                           # 35 implementation files (never installed)
 ├── ORIGINALITY.md                 # source provenance / 原创性声明
 ├── README.md
 ├── LICENSE
 └── .gitignore
 ```
 
-The 1374-assertion test suite (`testCppString.cpp`) is used by the local build
+The 1412-assertion test suite (`testCppString.cpp`) is used by the local build
 gate but is intentionally kept out of the published repository.
 
 ## License / 许可
