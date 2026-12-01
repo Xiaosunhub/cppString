@@ -98,6 +98,9 @@ namespace cppstr::excel
 
 	class CPPSTRING_EXPORT Sheet
 	{
+		// Workbook::dump serializes the ordered cell map directly.
+		friend class Workbook;
+
 		cppString m_name{};
 		std::map<std::pair<std::size_t, std::size_t>, Cell> m_cells{};
 

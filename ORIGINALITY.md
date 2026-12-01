@@ -265,6 +265,15 @@ XML layer, and classic-locale numeric parsing. All fixes were written from
 scratch against the RFC 1951 / PKWARE APPNOTE / OOXML specifications; 11 new
 runtime assertions were added (1423 in total).
 
+7.6.2 is a performance-tuning release of the same `excel.cpp` (no new files,
+no external code): the worksheet serializer and CSV export walk the ordered
+cell map once instead of performing per-cell tree lookups, A1 references are
+written directly into the output buffer, `Sheet::set` uses
+`insert_or_assign`, and the XML attribute lookup avoids copying the start
+tag prefix. All changes were written from scratch and keep the previous
+behavior; the published source total remains 71 files (11 new runtime
+assertions, 1434 in total).
+
 7.4.0 在 `include/cppString/langcvt/` 下新增四个编译型语言适配器——
 `ccvt.h` / `cppcvt.h` / `rustcvt.h` / `c#cvt.h` 与实现 `ccvt.cpp`、
 `cppcvt.cpp`、`rustcvt.cpp`、`csharpcvt.cpp`——并在 `langcvt.h` / `langcvt.cpp`
@@ -295,6 +304,12 @@ ZIP 条目 + 本项目 `checksum.h` 的 CRC-32 写出的 OOXML 生成器。**没
 校验、自研 inflate 的解压大小上限、精简 XML 层的属性/元素边界检查以及
 classic locale 数值解析。所有修复均依照 RFC 1951 / PKWARE APPNOTE /
 OOXML 规范独立编写；本地套件新增 11 项运行期断言（共 1423 项）。
+
+7.6.2 是对同一 `excel.cpp` 的性能优化版本（不新增文件、无外部代码）：
+工作表序列化与 CSV 导出改为单遍有序映射遍历（不再逐格树查找）、A1 引用
+直接写入输出缓冲、`Sheet::set` 改用 `insert_or_assign`、XML 属性查找
+避免复制开始标签前缀。所有改动均独立编写且保持原有行为；发布源文件总数
+仍为 71 个（本地套件新增 11 项运行期断言，共 1434 项）。
 
 The 7.2.0 release promotes the previous `7.2.0-snapshot` to an official
 release. It only finalizes version metadata: `CPPSTRING_VERSION` is the plain

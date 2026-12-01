@@ -16,9 +16,35 @@ and everyday text work.
 经典字符串算法、编译期字符串概念、Excel（.xlsx）工作簿、文本处理等
 一系列独立模块。
 
-当前版本：`7.6.1`（excel 及整体缺陷修复）。
-Current release: **7.6.1** — bug-fix release for the excel module and friends.
+当前版本：`7.6.2`（excel 模块性能优化）。
+Current release: **7.6.2** — performance tuning for the excel module.
 
+> **7.6.2** — performance tuning release (no new files or modules; all
+> results are behavior-preserving and covered by the same test suite):
+> - `Workbook::dump` builds each worksheet by walking the ordered cell map
+>   once (the previous code performed a tree lookup for every populated
+>   position), writes A1 references directly into the output buffer and
+>   reserves the XML string up front.
+> - `Sheet::to_csv` fills its rows from one ordered map walk as well.
+> - `Sheet::set` uses a single-tree-descent `insert_or_assign` instead of
+>   default-constructing and then assigning.
+> - The XML attribute lookup no longer copies the start-tag prefix into a
+>   temporary buffer for every cell.
+> On a 3000x8 sparse sheet (min of 10 runs): dump 19 -> 8 ms, parse
+> 40 -> 17 ms, to_csv 15 -> 7 ms, from_csv 21 -> 11 ms — roughly 2x across
+> the board. 11 new assertions (1434 total).
+>
+> **7.6.2**：性能优化版本（不新增文件或模块；全部改动保持行为不变，由
+> 同一套测试覆盖）：
+> - `Workbook::dump` 按有序单元格映射单遍生成工作表（旧实现对每个已填充
+>   位置做一次树查找），A1 引用直接写入输出缓冲并预留 XML 容量。
+> - `Sheet::to_csv` 同样改为单遍有序映射填充。
+> - `Sheet::set` 用单次树下降的 `insert_or_assign` 替代先默认构造再赋值。
+> - XML 属性查找不再为每个单元格复制开始标签前缀到临时缓冲。
+> 在 3000x8 稀疏工作表上（10 次取最小值）：dump 19 -> 8 ms、parse
+> 40 -> 17 ms、to_csv 15 -> 7 ms、from_csv 21 -> 11 ms——整体约 2 倍。
+> 新增 11 项断言（共 1434 项）。
+>
 > **7.6.1** — bug-fix release (no new files or modules):
 > - `excel::parse_ref` no longer leaks `std::out_of_range` on absurd row
 >   numbers and now enforces the sheet limits (max row 1048576, max column
@@ -956,7 +982,7 @@ An overlay / upstream port can use `vcpkg_cmake_config_fixup`:
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Xiaosunhub/cppString
-    REF v7.6.1
+    REF v7.6.2
     SHA512 <sha512 of the release tarball>
 )
 vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
@@ -971,7 +997,7 @@ about licensing and provenance — see [ORIGINALITY.md](ORIGINALITY.md).
 
 构建需要 C++23 编译器与 CMake 3.20+，无第三方依赖；安装后用
 `#include <cppString/xxx.h>`，链接 `cppString::cppString`。
-1423 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
+1434 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
 （不入库），由本地 `release.bat` 门禁脚本在每次发布前编译运行。
 
 ## Repository layout
@@ -1040,7 +1066,7 @@ the same split.
 └── .gitignore
 ```
 
-The 1423-assertion test suite (`testCppString.cpp`) is used by the local build
+The 1434-assertion test suite (`testCppString.cpp`) is used by the local build
 gate but is intentionally kept out of the published repository.
 
 ## License / 许可

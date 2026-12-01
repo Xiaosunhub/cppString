@@ -619,38 +619,40 @@ namespace cppstr::excel
 		// Attribute value from the first start tag of an element fragment.
 		// The attribute name must start after whitespace, so looking up
 		// "m" cannot accidentally match "cm=" or "sheetId="-style names.
+		// Scanning stays inside the start tag (before the first '>'),
+		// without copying that prefix into a temporary buffer.
 		Bytes xml_attribute(const Bytes& element, const Bytes& name)
 		{
 			const std::size_t gt = element.find('>');
 			if (gt == Bytes::npos)
 				return {};
 
-			const Bytes head = element.substr(0, gt);
 			const Bytes needle = name + "=";
-			std::size_t at = head.find(needle);
-			while (at != Bytes::npos && at != 0 &&
-				!std::isspace(static_cast<unsigned char>(head[at - 1])))
+			std::size_t at = element.find(needle);
+			while (at != Bytes::npos &&
+				(at >= gt || (at != 0 && !std::isspace(
+					static_cast<unsigned char>(element[at - 1])))))
 			{
-				at = head.find(needle, at + 1);
+				at = element.find(needle, at + 1);
 			}
-			if (at == Bytes::npos)
+			if (at == Bytes::npos || at >= gt)
 				return {};
 
 			at += needle.size();
-			while (at < head.size() && std::isspace(
-				static_cast<unsigned char>(head[at]))) ++at;
-			if (at >= head.size())
+			while (at < gt && std::isspace(
+				static_cast<unsigned char>(element[at]))) ++at;
+			if (at >= gt)
 				return {};
 
-			const char quote = head[at];
+			const char quote = element[at];
 			if (quote != '"' && quote != '\'')
 				return {};
 
-			const std::size_t end = head.find(quote, at + 1);
-			if (end == Bytes::npos)
+			const std::size_t end = element.find(quote, at + 1);
+			if (end == Bytes::npos || end > gt)
 				return {};
 
-			return xml_unescape(head.substr(at + 1, end - at - 1));
+			return xml_unescape(element.substr(at + 1, end - at - 1));
 		}
 
 		// Text between the first matching start tag and its close tag.
@@ -902,7 +904,10 @@ namespace cppstr::excel
 
 	void Sheet::set(std::size_t row, std::size_t column, Cell cell)
 	{
-		m_cells[{ row, column }] = std::move(cell);
+		// Single tree descent; operator[] would default-construct a cell
+		// first and then move-assign over it.
+		m_cells.insert_or_assign(
+			std::make_pair(row, column), std::move(cell));
 	}
 
 	void Sheet::set(const CellRef& ref, Cell cell)
@@ -949,12 +954,18 @@ namespace cppstr::excel
 		std::vector<std::vector<cppString>> table;
 		table.reserve(rows);
 
+		// The cell map is ordered row-major, so one linear walk covers the
+		// populated rectangle without a per-cell lookup.
+		auto it = m_cells.begin();
 		for (std::size_t row = 0; row < rows; ++row)
 		{
-			std::vector<cppString> line;
-			line.reserve(columns);
-			for (std::size_t column = 0; column < columns; ++column)
-				line.push_back(get(row, column).display());
+			std::vector<cppString> line(columns);
+			while (it != m_cells.end() && it->first.first == row)
+			{
+				if (it->first.second < columns)
+					line[it->first.second] = it->second.display();
+				++it;
+			}
 			table.push_back(std::move(line));
 		}
 
@@ -1227,34 +1238,82 @@ namespace cppstr::excel
 
 			const std::size_t rows = sheet.row_count();
 			const std::size_t columns = sheet.column_count();
+			xml.reserve(xml.size() + 512 + sheet.m_cells.size() * 48);
+
+			// The cell map is ordered row-major: one linear walk instead of
+			// a per-cell tree lookup for every (row, column) position.
+			auto cell_it = sheet.m_cells.begin();
 			for (std::size_t row = 0; row < rows; ++row)
 			{
 				Bytes row_xml = "<row r=\"" + std::to_string(row + 1) + "\">";
-				for (std::size_t column = 0; column < columns; ++column)
+				row_xml.reserve(256);
+
+				cell_it = sheet.m_cells.lower_bound(
+					std::make_pair(row, std::size_t{ 0 }));
+				while (cell_it != sheet.m_cells.end() &&
+					cell_it->first.first == row)
 				{
-					const Cell cell = sheet.get(row, column);
-					if (cell.type == CellType::Empty)
+					const Cell& cell = cell_it->second;
+					const std::size_t column = cell_it->first.second;
+					++cell_it;
+					if (cell.type == CellType::Empty || column >= columns)
 						continue;
 
-					const Bytes ref = Bytes(cppString(format_ref(row, column)).s_str());
-					row_xml += "<c r=\"" + ref + "\"";
+					// Append style: build the A1 reference directly in the
+					// output buffer instead of composing temporary strings.
+					row_xml += "<c r=\"";
+					{
+						char letters[3];
+						std::size_t letter_count = 0;
+						std::size_t col = column;
+						do
+						{
+							letters[letter_count++] =
+								static_cast<char>('A' + col % 26);
+							if (col < 26)
+								break;
+							col = col / 26 - 1;
+						} while (letter_count < 3);
+						while (letter_count > 0)
+							row_xml.push_back(letters[--letter_count]);
+
+						char digits[8];
+						std::size_t digit_count = 0;
+						std::size_t value = row + 1;
+						do
+						{
+							digits[digit_count++] =
+								static_cast<char>('0' + value % 10);
+							value /= 10;
+						} while (value > 0);
+						while (digit_count > 0)
+							row_xml.push_back(digits[--digit_count]);
+					}
+					row_xml += "\"";
 
 					switch (cell.type)
 					{
 					case CellType::String:
-						row_xml += " t=\"inlineStr\"><is><t>" +
-							xml_escape(cell.text) + "</t></is>";
+						row_xml += " t=\"inlineStr\"><is><t>";
+						row_xml += xml_escape(cell.text);
+						row_xml += "</t></is>";
 						break;
 					case CellType::Number:
-						row_xml += "><v>" + number_to_text(cell.number) + "</v>";
+						row_xml += "><v>";
+						row_xml += number_to_text(cell.number);
+						row_xml += "</v>";
 						break;
 					case CellType::Boolean:
-						row_xml += " t=\"b\"><v>" +
-							Bytes(cell.boolean ? "1" : "0") + "</v>";
+						row_xml += " t=\"b\"><v>";
+						row_xml += Bytes(cell.boolean ? "1" : "0");
+						row_xml += "</v>";
 						break;
 					case CellType::Formula:
-						row_xml += "><f>" + xml_escape(cell.formula) +
-							"</f><v>" + number_to_text(cell.number) + "</v>";
+						row_xml += "><f>";
+						row_xml += xml_escape(cell.formula);
+						row_xml += "</f><v>";
+						row_xml += number_to_text(cell.number);
+						row_xml += "</v>";
 						break;
 					default:
 						break;
