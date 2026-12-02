@@ -17,8 +17,25 @@ and everyday text work.
 经典字符串算法、编译期字符串概念、Excel（.xlsx）工作簿、
 WPS 文字 / Word（.docx）文档解析、Markdown 读写、离线翻译、文本处理等一系列独立模块。
 
-当前版本：`7.9.0`（新增 translate 翻译模块）。
-Current release: **7.9.0** — adds the translate module.
+当前版本：`7.10.0`（新增 coloroutput 命令行彩色输出模块）。
+Current release: **7.10.0** — adds the coloroutput module.
+
+> **7.10.0** — adds `coloroutput.h` / `coloroutput.cpp`
+> (`cppstr::coloroutput`): high-level ANSI SGR output for console
+> applications. Named colours, backgrounds, styles, 256-colour and truecolor
+> RGB helpers wrap text with a trailing reset; `NO_COLOR` / `FORCE_COLOR`
+> and a runtime switch disable colour cleanly, and a Windows helper enables
+> virtual-terminal processing. It complements `ansi.h`, which handles
+> stripping, display width and padding of already-coloured text. 23 new
+> assertions (1569 total).
+>
+> **7.10.0**：新增 `coloroutput.h` / `coloroutput.cpp`
+> （`cppstr::coloroutput`），面向命令行程序的高层 ANSI SGR 彩色输出。
+> 命名颜色、背景、样式、256 色与真彩 RGB 帮助函数在文本两侧自动加上
+> SGR 前缀与复位；`NO_COLOR` / `FORCE_COLOR` 与运行时开关可干净地关闭
+> 颜色，Windows 下另有启用虚拟终端处理的辅助函数。它与负责剥离转义序列、
+> 计算显示宽度与对齐的 `ansi.h` 分工互补。新增 23 项断言（共 1569 项）。
+>
 
 > **7.9.0** — adds `translate.h` / `translate.cpp` (`cppstr::translate`): an
 > offline, dictionary-driven translator. A hand-written Chinese/English table
@@ -1000,6 +1017,27 @@ cppstr::translate::Translator tr;
 String en = static_cast<String>(tr.to_english("你好，世界！"));  // Hello, world!
 ```
 
+### `coloroutput.h` — `cppstr::coloroutput`
+
+ANSI SGR colour helpers for console output (`\033[...m`):
+
+- `red`, `green`, `yellow`, `blue`, `magenta`, `cyan`, `white`, `gray`,
+  `bold`, `underline` and `paint` wrap text and always append a reset.
+- `prefix`, `prefix_rgb`, `prefix256` return raw SGR sequences; component
+  values outside 0-255 are clamped.
+- `set_enabled(false)` or `NO_COLOR` turns colour helpers into plain text;
+  `FORCE_COLOR` overrides it. `enable_windows_virtual_terminal()` enables VT
+  processing on Windows consoles.
+- `ansi.h` remains the low-level counterpart for stripping codes, measuring
+  visible width and padding CJK-aware coloured text.
+
+```cpp
+#include <cppString/coloroutput.h>
+
+cppstr::coloroutput::enable_windows_virtual_terminal();
+std::cout << cppstr::coloroutput::red("error") << '\n';
+```
+
 ## Quick start
 
 ```cpp
@@ -1102,7 +1140,7 @@ An overlay / upstream port can use `vcpkg_cmake_config_fixup`:
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Xiaosunhub/cppString
-    REF v7.9.0
+    REF v7.10.0
     SHA512 <sha512 of the release tarball>
 )
 vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
@@ -1117,7 +1155,7 @@ about licensing and provenance — see [ORIGINALITY.md](ORIGINALITY.md).
 
 构建需要 C++23 编译器与 CMake 3.20+，无第三方依赖；安装后用
 `#include <cppString/xxx.h>`，链接 `cppString::cppString`。
-1546 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
+1569 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
 （不入库），由本地 `release.bat` 门禁脚本在每次发布前编译运行。
 
 ## Repository layout
@@ -1141,7 +1179,7 @@ the same split.
 ├── CMakeLists.txt                  # build, install, package export
 ├── cmake/
 │   └── cppStringConfig.cmake.in
-├── include/cppString/             # public headers only (39 × .h, 8 in langcvt/)
+├── include/cppString/             # public headers only (40 × .h, 8 in langcvt/)
 │   ├── cppString.h                # core class, version macros, exceptions
 │   ├── utf8.h                     # UTF-8, display width, BOM helpers
 │   ├── algorithm.h                # KMP/Rabin-Karp search, LCS, permutations, RLE
@@ -1150,6 +1188,7 @@ the same split.
 │   ├── wpsword.h                  # WPS Writer / Word .docx parser (ZIP + OOXML)
 │   ├── markdown.h                 # Markdown reader/writer, HTML renderer
 │   ├── translate.h                # offline dictionary translation (zh/en + custom)
+│   ├── coloroutput.h              # ANSI SGR console colours + Windows VT mode
 │   ├── coding.h                   # base64/base32/base58/hex/radix, ciphers, morse
 │   ├── method.h                   # text utilities, diff, padding/repetition
 │   ├── path.h                     # path manipulation
@@ -1182,14 +1221,14 @@ the same split.
 │       ├── cppcvt.h               # C++ compile-and-run
 │       ├── rustcvt.h              # Rust compile-and-run
 │       └── c#cvt.h                # C# compile-and-run (namespace cppstr::csharpcvt)
-├── src/                           # 38 implementation files (never installed)
+├── src/                           # 39 implementation files (never installed)
 ├── ORIGINALITY.md                 # source provenance / 原创性声明
 ├── README.md
 ├── LICENSE
 └── .gitignore
 ```
 
-The 1546-assertion test suite (`testCppString.cpp`) is used by the local build
+The 1569-assertion test suite (`testCppString.cpp`) is used by the local build
 gate but is intentionally kept out of the published repository.
 
 ## License / 许可
