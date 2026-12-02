@@ -7,17 +7,37 @@ validation, paths, checksums, versioning, formatting, terminal output,
 binary parsing, file system operations, regular expressions, date/time,
 external command execution, cross-language code execution, classic string
 algorithms, compile-time string concepts, Excel (.xlsx) workbooks,
-and everyday text work.
+WPS Writer / Word (.docx) document parsing, and everyday text work.
 
 一个现代 C++23 字符串工具库：与 `std::string` 对齐的核心类 `cppstr::cppString`，
 外加 UTF-8、编解码、数据交换（JSON / CSV / INI / TOML / URI）、网页读取、国际化处理、
 校验、路径、哈希、语义化版本、格式化、终端输出、二进制解析、
 文件系统操作、正则表达式、日期时间、外部命令执行、跨语言代码执行、
-经典字符串算法、编译期字符串概念、Excel（.xlsx）工作簿、文本处理等
-一系列独立模块。
+经典字符串算法、编译期字符串概念、Excel（.xlsx）工作簿、
+WPS 文字 / Word（.docx）文档解析、文本处理等一系列独立模块。
 
-当前版本：`7.6.2`（excel 模块性能优化）。
-Current release: **7.6.2** — performance tuning for the excel module.
+当前版本：`7.7.0`（新增 wpsword 文档解析模块）。
+Current release: **7.7.0** — adds the wpsword document input module.
+
+> **7.7.0** — adds `wpsword.h` / `wpsword.cpp` (`cppstr::wpsword`): read WPS
+> Writer / Word OOXML documents in memory or from disk. The reader handles the
+> ZIP central directory, stored and deflate entries, CRC-32 verification and
+> character entities; it extracts body paragraphs and tables in document
+> order with bold / italic / underline runs, heading / quote / list / code
+> styles, tabs and line breaks. `Document::to_text()` and `to_markdown()`
+> provide plain-text and GFM output, so WPS documents can be fed directly
+> into the rest of the library. Legacy binary `.doc` / `.wps` (OLE2) files
+> throw `Invalid_Format` with a descriptive message. 42 new assertions
+> (1476 total).
+>
+> **7.7.0**：新增 `wpsword.h` / `wpsword.cpp`（`cppstr::wpsword`），支持在内存
+> 或从磁盘读取 WPS 文字 / Word 的 OOXML 文档。读取器覆盖 ZIP 中央目录、stored
+> 与 deflate 条目、CRC-32 校验和字符实体；按文档顺序提取正文段落与表格，
+> 保留粗体 / 斜体 / 下划线文本片段、标题 / 引用 / 列表 / 代码样式、制表符
+> 和换行。`Document::to_text()` 与 `to_markdown()` 分别输出纯文本和 GFM
+> Markdown，便于把 WPS 文档直接接入其它模块。旧版二进制 `.doc` / `.wps`
+> （OLE2）会抛出带说明的 `Invalid_Format`。新增 42 项断言（共 1476 项）。
+>
 
 > **7.6.2** — performance tuning release (no new files or modules; all
 > results are behavior-preserving and covered by the same test suite):
@@ -880,6 +900,30 @@ wb.sheet("Data").set("B1", cppstr::excel::Cell::numeric(42));
 wb.save("data.xlsx");
 ```
 
+### `wpsword.h` — `cppstr::wpsword`
+
+Dependency-free input support for WPS Writer / Word documents (OOXML
+WordprocessingML core subset):
+
+- `Document::parse(bytes)` / `Document::load(path)` read `.docx` and OOXML
+  `.wps` packages: ZIP central directory, stored + DEFLATE entries, CRC-32
+  check, XML character references.
+- `Block` sequence preserves document order; paragraphs carry `Run` fragments
+  with bold / italic / underline marks and a normalized `ParagraphKind`
+  (headings 1-6, quote, bullet / numbered list, code), plus tabs and breaks.
+- Tables are exposed as rows of cells; `to_text()` produces plain text and
+  `to_markdown()` produces CommonMark with GFM tables.
+- Legacy binary `.doc` / `.wps` (OLE2) and encrypted packages are rejected
+  with `Invalid_Format`.
+
+```cpp
+#include <cppString/wpsword.h>
+
+auto doc = cppstr::wpsword::Document::load("notes.docx");
+String text = static_cast<String>(doc.to_text());
+String md = static_cast<String>(doc.to_markdown());
+```
+
 ## Quick start
 
 ```cpp
@@ -982,7 +1026,7 @@ An overlay / upstream port can use `vcpkg_cmake_config_fixup`:
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Xiaosunhub/cppString
-    REF v7.6.2
+    REF v7.7.0
     SHA512 <sha512 of the release tarball>
 )
 vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
@@ -997,7 +1041,7 @@ about licensing and provenance — see [ORIGINALITY.md](ORIGINALITY.md).
 
 构建需要 C++23 编译器与 CMake 3.20+，无第三方依赖；安装后用
 `#include <cppString/xxx.h>`，链接 `cppString::cppString`。
-1434 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
+1476 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
 （不入库），由本地 `release.bat` 门禁脚本在每次发布前编译运行。
 
 ## Repository layout
@@ -1027,6 +1071,7 @@ the same split.
 │   ├── algorithm.h                # KMP/Rabin-Karp search, LCS, permutations, RLE
 │   ├── strcct.h                   # compile-time string concepts, concat/join helpers
 │   ├── excel.h                    # .xlsx workbook read/write (ZIP + OOXML)
+│   ├── wpsword.h                  # WPS Writer / Word .docx parser (ZIP + OOXML)
 │   ├── coding.h                   # base64/base32/base58/hex/radix, ciphers, morse
 │   ├── method.h                   # text utilities, diff, padding/repetition
 │   ├── path.h                     # path manipulation
@@ -1059,14 +1104,14 @@ the same split.
 │       ├── cppcvt.h               # C++ compile-and-run
 │       ├── rustcvt.h              # Rust compile-and-run
 │       └── c#cvt.h                # C# compile-and-run (namespace cppstr::csharpcvt)
-├── src/                           # 35 implementation files (never installed)
+├── src/                           # 36 implementation files (never installed)
 ├── ORIGINALITY.md                 # source provenance / 原创性声明
 ├── README.md
 ├── LICENSE
 └── .gitignore
 ```
 
-The 1434-assertion test suite (`testCppString.cpp`) is used by the local build
+The 1476-assertion test suite (`testCppString.cpp`) is used by the local build
 gate but is intentionally kept out of the published repository.
 
 ## License / 许可

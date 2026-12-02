@@ -1,14 +1,14 @@
 # Originality / 原创性声明
 
-**cppString** is an independently written library. All 71 published source
-files — 36 public headers in `include/cppString/` (8 of them in
-`include/cppString/langcvt/`) and 35 implementations in `src/` — were authored
+**cppString** is an independently written library. All 73 published source
+files — 37 public headers in `include/cppString/` (8 of them in
+`include/cppString/langcvt/`) and 36 implementations in `src/` — were authored
 for this project; every one of them carries an `SPDX-License-Identifier: MIT`
 line and the same copyright notice (`Copyright (c) 2025-2026 Ender_`). The
 project is distributed under the [MIT License](LICENSE).
 
-本项目的 71 个文件（36 个公开头文件位于 `include/cppString/`，其中 8 个位于
-`include/cppString/langcvt/`，35 个实现文件位于 `src/`）均为独立编写，统一带有 SPDX
+本项目的 73 个文件（37 个公开头文件位于 `include/cppString/`，其中 8 个位于
+`include/cppString/langcvt/`，36 个实现文件位于 `src/`）均为独立编写，统一带有 SPDX
 标识与版权声明，采用 MIT 许可。其中 `macro.h` 是 header-only 模块，没有对应的
 实现文件。**没有复制、移植或改写任何第三方库的源代码**，也没有任何
 第三方运行时依赖：实现只使用 C++23 标准库与系统 API（Windows 下 `file` 模块通过
@@ -274,6 +274,16 @@ tag prefix. All changes were written from scratch and keep the previous
 behavior; the published source total remains 71 files (11 new runtime
 assertions, 1434 in total).
 
+7.7.0 adds `wpsword.h` / `wpsword.cpp` (`cppstr::wpsword`), two new files
+written from scratch against the public PKWARE APPNOTE, RFC 1951 and ECMA-376
+WordprocessingML specifications. The ZIP directory reader, inflate decoder,
+CRC check, XML scanner, entity decoder and document model are original code;
+the only project dependencies are this library's own `checksum.h` and
+`file.h`. No document-processing library, WPS / Microsoft source, sample
+document body or third-party code was copied or embedded; the offline test
+constructs its own minimal stored-ZIP sample. The published source total is
+73 files (42 new runtime assertions, 1476 in total).
+
 7.4.0 在 `include/cppString/langcvt/` 下新增四个编译型语言适配器——
 `ccvt.h` / `cppcvt.h` / `rustcvt.h` / `c#cvt.h` 与实现 `ccvt.cpp`、
 `cppcvt.cpp`、`rustcvt.cpp`、`csharpcvt.cpp`——并在 `langcvt.h` / `langcvt.cpp`
@@ -310,6 +320,13 @@ OOXML 规范独立编写；本地套件新增 11 项运行期断言（共 1423 �
 直接写入输出缓冲、`Sheet::set` 改用 `insert_or_assign`、XML 属性查找
 避免复制开始标签前缀。所有改动均独立编写且保持原有行为；发布源文件总数
 仍为 71 个（本地套件新增 11 项运行期断言，共 1434 项）。
+
+7.7.0 新增 `wpsword.h` / `wpsword.cpp`（`cppstr::wpsword`），两个文件均依照
+公开的 PKWARE APPNOTE、RFC 1951 与 ECMA-376 WordprocessingML 规范独立编写。
+ZIP 目录读取、inflate 解码、CRC 校验、XML 扫描、实体解码与文档模型均为原创代码；
+项目内仅依赖本库的 `checksum.h` 和 `file.h`。没有复制或嵌入任何文档处理库、
+WPS / 微软源码、示例文档正文或第三方代码；离线测试自行构造最小 stored-ZIP
+样本。发布源文件总数为 73 个（本地套件新增 42 项运行期断言，共 1476 项）。
 
 The 7.2.0 release promotes the previous `7.2.0-snapshot` to an official
 release. It only finalizes version metadata: `CPPSTRING_VERSION` is the plain
