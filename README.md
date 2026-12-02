@@ -17,8 +17,22 @@ and everyday text work.
 经典字符串算法、编译期字符串概念、Excel（.xlsx）工作簿、
 WPS 文字 / Word（.docx）文档解析、Markdown 读写、离线翻译、文本处理等一系列独立模块。
 
-当前版本：`7.10.0`（新增 coloroutput 命令行彩色输出模块）。
-Current release: **7.10.0** — adds the coloroutput module.
+当前版本：`7.10.1`（整体修 bug 补丁）。
+Current release: **7.10.1** — bug-fix patch.
+
+> **7.10.1** — fixes several edge cases found after 7.10.0: `Auto -> Auto`
+> translation now pivots through English for Japanese/Korean and other
+> non-Chinese scripts instead of doing nothing; dictionary entries containing
+> TSV separators are rejected so `dump_tsv` / `load_tsv` stay lossless;
+> inline punctuation no longer invents spaces inside unknown words; and the
+> colour module reads environment flags without MSVC unsafe warnings. 5 new
+> assertions (1574 total).
+>
+> **7.10.1**：修复 7.10.0 之后发现的若干边界问题：`Auto -> Auto` 翻译对日语、
+> 韩语等非中文文字改为经英文中转，不再无输出；含 TSV 分隔符的词条被拒绝，
+> 保证 `dump_tsv` / `load_tsv` 无损；未知单词中的内联标点不再被插入多余空格；
+> 彩色模块读取环境变量不再触发 MSVC 不安全警告。新增 5 项断言（共 1574 项）。
+>
 
 > **7.10.0** — adds `coloroutput.h` / `coloroutput.cpp`
 > (`cppstr::coloroutput`): high-level ANSI SGR output for console
@@ -1140,7 +1154,7 @@ An overlay / upstream port can use `vcpkg_cmake_config_fixup`:
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Xiaosunhub/cppString
-    REF v7.10.0
+    REF v7.10.1
     SHA512 <sha512 of the release tarball>
 )
 vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
@@ -1155,7 +1169,7 @@ about licensing and provenance — see [ORIGINALITY.md](ORIGINALITY.md).
 
 构建需要 C++23 编译器与 CMake 3.20+，无第三方依赖；安装后用
 `#include <cppString/xxx.h>`，链接 `cppString::cppString`。
-1569 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
+1574 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
 （不入库），由本地 `release.bat` 门禁脚本在每次发布前编译运行。
 
 ## Repository layout
@@ -1228,7 +1242,7 @@ the same split.
 └── .gitignore
 ```
 
-The 1569-assertion test suite (`testCppString.cpp`) is used by the local build
+The 1574-assertion test suite (`testCppString.cpp`) is used by the local build
 gate but is intentionally kept out of the published repository.
 
 ## License / 许可

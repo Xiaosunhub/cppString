@@ -43,8 +43,20 @@ namespace cppstr::coloroutput
 
 		bool env_flag(const char* name)
 		{
+#if defined(_WIN32)
+			// std::getenv triggers the MSVC unsafe warning in every consumer
+			// of this header; _dupenv_s is the warning-free equivalent.
+			char* buffer = nullptr;
+			std::size_t size = 0;
+			if (_dupenv_s(&buffer, &size, name) != 0 || buffer == nullptr)
+				return false;
+			const bool result = buffer[0] != '\0';
+			std::free(buffer);
+			return result;
+#else
 			const char* value = std::getenv(name);
 			return value != nullptr && value[0] != '\0';
+#endif
 		}
 
 		bool initial_enabled()

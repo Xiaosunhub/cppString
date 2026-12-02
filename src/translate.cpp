@@ -223,6 +223,7 @@ namespace cppstr::translate
 			Space,
 			Open,
 			Close,
+			Join,
 			Word,
 			CjkWord,
 			CjkPunct
@@ -233,10 +234,19 @@ namespace cppstr::translate
 			const unsigned char lead = static_cast<unsigned char>(s[at]);
 			if (lead < 0x80)
 			{
-				if (is_ascii_space(static_cast<char>(lead))) return Kind::Space;
-				if (is_ascii_open(static_cast<char>(lead))) return Kind::Open;
-				if (is_ascii_word_byte(lead)) return Kind::Word;
-				return Kind::Close;
+			if (is_ascii_space(static_cast<char>(lead))) return Kind::Space;
+			if (is_ascii_open(static_cast<char>(lead))) return Kind::Open;
+			if (is_ascii_word_byte(lead)) return Kind::Word;
+			// Inline punctuation must not invent spaces between the parts it
+			// joins ("a/b" must not become "a / b").
+			if (static_cast<char>(lead) == '.' ||
+				static_cast<char>(lead) == ',' ||
+				static_cast<char>(lead) == ':' ||
+				static_cast<char>(lead) == ';' ||
+				static_cast<char>(lead) == '\'' ||
+				static_cast<char>(lead) == '/')
+				return Kind::Join;
+			return Kind::Close;
 			}
 			return is_cjk_punctuation(s, at) ? Kind::CjkPunct : Kind::CjkWord;
 		}
@@ -255,7 +265,8 @@ namespace cppstr::translate
 			if (previous == Kind::None || previous == Kind::Space ||
 				previous == Kind::Open || next == Kind::Space ||
 				next == Kind::Close || next == Kind::Open ||
-				previous == Kind::CjkPunct || next == Kind::CjkPunct)
+				next == Kind::Join || previous == Kind::CjkPunct ||
+				next == Kind::CjkPunct)
 				return false;
 			if (previous == Kind::CjkWord && next == Kind::CjkWord)
 				return false;
@@ -315,8 +326,10 @@ namespace cppstr::translate
 
 		Language counterpart(Language language)
 		{
-			return language == Language::Chinese ? Language::English :
-				Language::Chinese;
+			// English is the pivot for every non-Chinese script. Returning
+			// Chinese for e.g. Japanese made Auto->Auto a no-op.
+			return language == Language::English ? Language::Chinese :
+				Language::English;
 		}
 
 		bool is_latin(Language language)
@@ -405,8 +418,16 @@ namespace cppstr::translate
 	bool Dictionary::add(cppString source, cppString target,
 		Language from, Language to)
 	{
-		if (static_cast<String>(source).empty() ||
-			static_cast<String>(target).empty() ||
+		const Bytes source_text = static_cast<String>(source);
+		const Bytes target_text = static_cast<String>(target);
+		// TSV dump/load must stay lossless, so entries cannot contain the
+		// field or record separators.
+		const auto has_separator = [](const Bytes& value)
+		{
+			return value.find_first_of("\t\r\n") != Bytes::npos;
+		};
+		if (source_text.empty() || target_text.empty() ||
+			has_separator(source_text) || has_separator(target_text) ||
 			from == Language::Auto || to == Language::Auto)
 			return false;
 		Entry entry;
@@ -606,7 +627,7 @@ namespace cppstr::translate
 				end = at + 1;
 				while (end < input.size() &&
 					(is_ascii_word_byte(static_cast<unsigned char>(input[end])) ||
-						input[end] == '\''))
+						input[end] == '\'' || input[end] == '/'))
 					++end;
 			}
 			append_piece(out, previous, input.substr(at, end - at));

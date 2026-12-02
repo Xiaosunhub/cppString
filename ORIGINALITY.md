@@ -310,6 +310,13 @@ headers; no terminal library, colour table or third-party source was copied
 or embedded. The published source total is 79 files (23 new runtime
 assertions, 1569 in total).
 
+7.10.1 is a bug-fix patch touching only `src/translate.cpp` and
+`src/coloroutput.cpp`. It corrects Auto-language pivoting, TSV separator
+validation and inline-punctuation spacing in the translator, and replaces the
+unsafe `getenv` call in the colour module with `_dupenv_s`. No source file was
+added or removed and no third-party code was introduced. The published source
+total remains 79 files (5 new runtime assertions, 1574 in total).
+
 7.4.0 在 `include/cppString/langcvt/` 下新增四个编译型语言适配器——
 `ccvt.h` / `cppcvt.h` / `rustcvt.h` / `c#cvt.h` 与实现 `ccvt.cpp`、
 `cppcvt.cpp`、`rustcvt.cpp`、`csharpcvt.cpp`——并在 `langcvt.h` / `langcvt.cpp`
@@ -372,6 +379,11 @@ WPS / 微软源码、示例文档正文或第三方代码；离线测试自行�
 处理与 Windows 虚拟终端设置均为原创实现，仅依赖 C++23 标准库与本库自身头文件；
 没有复制或嵌入任何终端库、颜色表或第三方源码。发布源文件总数为 79 个
 （本地套件新增 23 项运行期断言，共 1569 项）。
+
+7.10.1 是修 bug 补丁，只修改 `src/translate.cpp` 与 `src/coloroutput.cpp`：
+修正翻译模块的 Auto 语言中转、TSV 分隔符校验与内联标点空格规则，并把彩色
+模块中不安全的 `getenv` 调用换成 `_dupenv_s`。没有新增或删除源文件，也没有
+引入第三方代码。发布源文件总数仍为 79 个（新增 5 项运行期断言，共 1574 项）。
 
 The 7.2.0 release promotes the previous `7.2.0-snapshot` to an official
 release. It only finalizes version metadata: `CPPSTRING_VERSION` is the plain
