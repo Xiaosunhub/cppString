@@ -1,14 +1,14 @@
 # Originality / 原创性声明
 
-**cppString** is an independently written library. All 73 published source
-files — 37 public headers in `include/cppString/` (8 of them in
-`include/cppString/langcvt/`) and 36 implementations in `src/` — were authored
+**cppString** is an independently written library. All 75 published source
+files — 38 public headers in `include/cppString/` (8 of them in
+`include/cppString/langcvt/`) and 37 implementations in `src/` — were authored
 for this project; every one of them carries an `SPDX-License-Identifier: MIT`
 line and the same copyright notice (`Copyright (c) 2025-2026 Ender_`). The
 project is distributed under the [MIT License](LICENSE).
 
-本项目的 73 个文件（37 个公开头文件位于 `include/cppString/`，其中 8 个位于
-`include/cppString/langcvt/`，36 个实现文件位于 `src/`）均为独立编写，统一带有 SPDX
+本项目的 75 个文件（38 个公开头文件位于 `include/cppString/`，其中 8 个位于
+`include/cppString/langcvt/`，37 个实现文件位于 `src/`）均为独立编写，统一带有 SPDX
 标识与版权声明，采用 MIT 许可。其中 `macro.h` 是 header-only 模块，没有对应的
 实现文件。**没有复制、移植或改写任何第三方库的源代码**，也没有任何
 第三方运行时依赖：实现只使用 C++23 标准库与系统 API（Windows 下 `file` 模块通过
@@ -284,6 +284,14 @@ document body or third-party code was copied or embedded; the offline test
 constructs its own minimal stored-ZIP sample. The published source total is
 73 files (42 new runtime assertions, 1476 in total).
 
+7.8.0 adds `markdown.h` / `markdown.cpp` (`cppstr::markdown`), two more files
+written from scratch for this project. The block/inline parser, HTML and
+Markdown renderers and the optional `from_wpsword` bridge are original code
+built only on C++23 facilities and this library's own headers; no Markdown
+parser, renderer, grammar table or third-party source was copied, downloaded
+or embedded. The published source total is 75 files (36 new runtime
+assertions, 1512 in total).
+
 7.4.0 在 `include/cppString/langcvt/` 下新增四个编译型语言适配器——
 `ccvt.h` / `cppcvt.h` / `rustcvt.h` / `c#cvt.h` 与实现 `ccvt.cpp`、
 `cppcvt.cpp`、`rustcvt.cpp`、`csharpcvt.cpp`——并在 `langcvt.h` / `langcvt.cpp`
@@ -327,6 +335,12 @@ ZIP 目录读取、inflate 解码、CRC 校验、XML 扫描、实体解码与文
 项目内仅依赖本库的 `checksum.h` 和 `file.h`。没有复制或嵌入任何文档处理库、
 WPS / 微软源码、示例文档正文或第三方代码；离线测试自行构造最小 stored-ZIP
 样本。发布源文件总数为 73 个（本地套件新增 42 项运行期断言，共 1476 项）。
+
+7.8.0 新增 `markdown.h` / `markdown.cpp`（`cppstr::markdown`），同样为本项目
+独立编写。块级 / 行内解析器、HTML 与 Markdown 渲染器以及可选的 `from_wpsword`
+桥接均为原创实现，仅依赖 C++23 标准库与本库自身头文件；没有复制、下载或嵌入
+任何 Markdown 解析器、渲染器、语法表或第三方源码。发布源文件总数为 75 个
+（本地套件新增 36 项运行期断言，共 1512 项）。
 
 The 7.2.0 release promotes the previous `7.2.0-snapshot` to an official
 release. It only finalizes version metadata: `CPPSTRING_VERSION` is the plain

@@ -7,17 +7,35 @@ validation, paths, checksums, versioning, formatting, terminal output,
 binary parsing, file system operations, regular expressions, date/time,
 external command execution, cross-language code execution, classic string
 algorithms, compile-time string concepts, Excel (.xlsx) workbooks,
-WPS Writer / Word (.docx) document parsing, and everyday text work.
+WPS Writer / Word (.docx) document parsing, Markdown reading / rendering,
+and everyday text work.
 
 一个现代 C++23 字符串工具库：与 `std::string` 对齐的核心类 `cppstr::cppString`，
 外加 UTF-8、编解码、数据交换（JSON / CSV / INI / TOML / URI）、网页读取、国际化处理、
 校验、路径、哈希、语义化版本、格式化、终端输出、二进制解析、
 文件系统操作、正则表达式、日期时间、外部命令执行、跨语言代码执行、
 经典字符串算法、编译期字符串概念、Excel（.xlsx）工作簿、
-WPS 文字 / Word（.docx）文档解析、文本处理等一系列独立模块。
+WPS 文字 / Word（.docx）文档解析、Markdown 读写、文本处理等一系列独立模块。
 
-当前版本：`7.7.0`（新增 wpsword 文档解析模块）。
-Current release: **7.7.0** — adds the wpsword document input module.
+当前版本：`7.8.0`（新增 markdown 模块）。
+Current release: **7.8.0** — adds the markdown module.
+
+> **7.8.0** — adds `markdown.h` / `markdown.cpp` (`cppstr::markdown`): a
+> dependency-free CommonMark-flavoured reader and renderer. Blocks cover ATX
+> headings, paragraphs, fenced code, block quotes, bullet / ordered lists,
+> GFM pipe tables and horizontal rules; inlines cover emphasis, strong
+> emphasis, code spans, links, images, escapes and soft breaks. Documents
+> render to HTML, normalized Markdown or plain text. `from_wpsword` converts
+> a parsed WPS / Word document into the same block model, so document input
+> can flow straight into Markdown output. 36 new assertions (1512 total).
+>
+> **7.8.0**：新增 `markdown.h` / `markdown.cpp`（`cppstr::markdown`），无第三方
+> 依赖的 CommonMark 风格读写模块。块级支持 ATX 标题、段落、围栏代码、引用、
+> 无序 / 有序列表、GFM 管道表格与分隔线；行内支持强调、加粗、代码段、链接、
+> 图片、转义与软换行。文档可渲染为 HTML、规范化 Markdown 或纯文本。
+> `from_wpsword` 把已解析的 WPS / Word 文档转换为同一套块模型，文档输入可直接
+> 流向 Markdown 输出。新增 36 项断言（共 1512 项）。
+>
 
 > **7.7.0** — adds `wpsword.h` / `wpsword.cpp` (`cppstr::wpsword`): read WPS
 > Writer / Word OOXML documents in memory or from disk. The reader handles the
@@ -924,6 +942,26 @@ String text = static_cast<String>(doc.to_text());
 String md = static_cast<String>(doc.to_markdown());
 ```
 
+### `markdown.h` — `cppstr::markdown`
+
+Dependency-free Markdown reading and rendering (CommonMark-flavoured):
+
+- `Document::parse` builds an ordered block tree: headings, paragraphs,
+  fenced code, quotes, bullet / ordered lists, GFM tables and rules.
+- Inline parsing covers emphasis, strong emphasis, code spans, links,
+  images, backslash escapes and soft line breaks.
+- `Block` and `Inline` expose `plain()`, `html()` and `markdown()`; the
+  document offers `to_text()`, `to_html()` and `to_markdown()`.
+- `Document::from_wpsword` converts a `cppstr::wpsword::Document` into this
+  model, preserving headings, emphasis, lists, code and tables.
+
+```cpp
+#include <cppString/markdown.h>
+
+auto doc = cppstr::markdown::Document::parse(cppString("# Title\n\nText *em*."));
+String html = static_cast<String>(doc.to_html());
+```
+
 ## Quick start
 
 ```cpp
@@ -1026,7 +1064,7 @@ An overlay / upstream port can use `vcpkg_cmake_config_fixup`:
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Xiaosunhub/cppString
-    REF v7.7.0
+    REF v7.8.0
     SHA512 <sha512 of the release tarball>
 )
 vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
@@ -1041,7 +1079,7 @@ about licensing and provenance — see [ORIGINALITY.md](ORIGINALITY.md).
 
 构建需要 C++23 编译器与 CMake 3.20+，无第三方依赖；安装后用
 `#include <cppString/xxx.h>`，链接 `cppString::cppString`。
-1476 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
+1512 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
 （不入库），由本地 `release.bat` 门禁脚本在每次发布前编译运行。
 
 ## Repository layout
@@ -1072,6 +1110,7 @@ the same split.
 │   ├── strcct.h                   # compile-time string concepts, concat/join helpers
 │   ├── excel.h                    # .xlsx workbook read/write (ZIP + OOXML)
 │   ├── wpsword.h                  # WPS Writer / Word .docx parser (ZIP + OOXML)
+│   ├── markdown.h                 # Markdown reader/writer, HTML renderer
 │   ├── coding.h                   # base64/base32/base58/hex/radix, ciphers, morse
 │   ├── method.h                   # text utilities, diff, padding/repetition
 │   ├── path.h                     # path manipulation
@@ -1104,14 +1143,14 @@ the same split.
 │       ├── cppcvt.h               # C++ compile-and-run
 │       ├── rustcvt.h              # Rust compile-and-run
 │       └── c#cvt.h                # C# compile-and-run (namespace cppstr::csharpcvt)
-├── src/                           # 36 implementation files (never installed)
+├── src/                           # 37 implementation files (never installed)
 ├── ORIGINALITY.md                 # source provenance / 原创性声明
 ├── README.md
 ├── LICENSE
 └── .gitignore
 ```
 
-The 1476-assertion test suite (`testCppString.cpp`) is used by the local build
+The 1512-assertion test suite (`testCppString.cpp`) is used by the local build
 gate but is intentionally kept out of the published repository.
 
 ## License / 许可
