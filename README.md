@@ -15,10 +15,27 @@ and everyday text work.
 校验、路径、哈希、语义化版本、格式化、终端输出、二进制解析、
 文件系统操作、正则表达式、日期时间、外部命令执行、跨语言代码执行、
 经典字符串算法、编译期字符串概念、Excel（.xlsx）工作簿、
-WPS 文字 / Word（.docx）文档解析、Markdown 读写、文本处理等一系列独立模块。
+WPS 文字 / Word（.docx）文档解析、Markdown 读写、离线翻译、文本处理等一系列独立模块。
 
-当前版本：`7.8.0`（新增 markdown 模块）。
-Current release: **7.8.0** — adds the markdown module.
+当前版本：`7.9.0`（新增 translate 翻译模块）。
+Current release: **7.9.0** — adds the translate module.
+
+> **7.9.0** — adds `translate.h` / `translate.cpp` (`cppstr::translate`): an
+> offline, dictionary-driven translator. A hand-written Chinese/English table
+> (with the reverse direction derived from the same data) covers everyday
+> words, phrases and punctuation; longest-match segmentation, case-aware
+> Latin matching, language detection by script and sensible spacing keep the
+> output readable. Custom dictionaries add any other language pair, an
+> optional backend callback can delegate to an online service, and TSV
+> load/dump makes dictionaries easy to maintain. No network access is done by
+> the module itself. 34 new assertions (1546 total).
+>
+> **7.9.0**：新增 `translate.h` / `translate.cpp`（`cppstr::translate`），离线
+> 词典驱动的翻译模块。手写中英词表（反向词条由同一份数据生成）覆盖日常词汇、
+> 短语与标点；最长匹配分词、拉丁文大小写匹配、按文字系统检测语言与合理空格
+> 规则让输出自然可读。自定义词典可支持任意语言对，可选的后端回调能转交在线
+> 服务，TSV 读写方便维护词典。模块本身不联网。新增 34 项断言（共 1546 项）。
+>
 
 > **7.8.0** — adds `markdown.h` / `markdown.cpp` (`cppstr::markdown`): a
 > dependency-free CommonMark-flavoured reader and renderer. Blocks cover ATX
@@ -962,6 +979,27 @@ auto doc = cppstr::markdown::Document::parse(cppString("# Title\n\nText *em*."))
 String html = static_cast<String>(doc.to_html());
 ```
 
+### `translate.h` — `cppstr::translate`
+
+Offline dictionary translation with language detection and extensible pairs:
+
+- `Translator::to_english` / `to_chinese` / `translate` use the built-in
+  Chinese/English data; `Language::Auto` detects the source script and picks
+  the counterpart language.
+- Longest-match segmentation, ASCII word boundaries, case folding and
+  punctuation-aware spacing produce readable sentences.
+- `Dictionary` holds custom entries for any language pair, with `load_tsv`
+  / `dump_tsv` for plain-text maintenance; custom entries override built-ins.
+- `Translator::set_backend` delegates to an online service; an empty backend
+  result falls back to the dictionary, so the module stays offline by default.
+
+```cpp
+#include <cppString/translate.h>
+
+cppstr::translate::Translator tr;
+String en = static_cast<String>(tr.to_english("你好，世界！"));  // Hello, world!
+```
+
 ## Quick start
 
 ```cpp
@@ -1064,7 +1102,7 @@ An overlay / upstream port can use `vcpkg_cmake_config_fixup`:
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Xiaosunhub/cppString
-    REF v7.8.0
+    REF v7.9.0
     SHA512 <sha512 of the release tarball>
 )
 vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
@@ -1079,7 +1117,7 @@ about licensing and provenance — see [ORIGINALITY.md](ORIGINALITY.md).
 
 构建需要 C++23 编译器与 CMake 3.20+，无第三方依赖；安装后用
 `#include <cppString/xxx.h>`，链接 `cppString::cppString`。
-1512 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
+1546 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
 （不入库），由本地 `release.bat` 门禁脚本在每次发布前编译运行。
 
 ## Repository layout
@@ -1103,7 +1141,7 @@ the same split.
 ├── CMakeLists.txt                  # build, install, package export
 ├── cmake/
 │   └── cppStringConfig.cmake.in
-├── include/cppString/             # public headers only (36 × .h, 8 in langcvt/)
+├── include/cppString/             # public headers only (39 × .h, 8 in langcvt/)
 │   ├── cppString.h                # core class, version macros, exceptions
 │   ├── utf8.h                     # UTF-8, display width, BOM helpers
 │   ├── algorithm.h                # KMP/Rabin-Karp search, LCS, permutations, RLE
@@ -1111,6 +1149,7 @@ the same split.
 │   ├── excel.h                    # .xlsx workbook read/write (ZIP + OOXML)
 │   ├── wpsword.h                  # WPS Writer / Word .docx parser (ZIP + OOXML)
 │   ├── markdown.h                 # Markdown reader/writer, HTML renderer
+│   ├── translate.h                # offline dictionary translation (zh/en + custom)
 │   ├── coding.h                   # base64/base32/base58/hex/radix, ciphers, morse
 │   ├── method.h                   # text utilities, diff, padding/repetition
 │   ├── path.h                     # path manipulation
@@ -1143,14 +1182,14 @@ the same split.
 │       ├── cppcvt.h               # C++ compile-and-run
 │       ├── rustcvt.h              # Rust compile-and-run
 │       └── c#cvt.h                # C# compile-and-run (namespace cppstr::csharpcvt)
-├── src/                           # 37 implementation files (never installed)
+├── src/                           # 38 implementation files (never installed)
 ├── ORIGINALITY.md                 # source provenance / 原创性声明
 ├── README.md
 ├── LICENSE
 └── .gitignore
 ```
 
-The 1512-assertion test suite (`testCppString.cpp`) is used by the local build
+The 1546-assertion test suite (`testCppString.cpp`) is used by the local build
 gate but is intentionally kept out of the published repository.
 
 ## License / 许可
