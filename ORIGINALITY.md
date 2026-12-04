@@ -317,6 +317,15 @@ unsafe `getenv` call in the colour module with `_dupenv_s`. No source file was
 added or removed and no third-party code was introduced. The published source
 total remains 79 files (5 new runtime assertions, 1574 in total).
 
+8.0.0 renames the core class to `cppstr::basic_cppString<CharT, Traits,
+Allocator>` and adds standard-style aliases (`cppString`, `wcppString`,
+`u8cppString`, `u16cppString`, `u32cppString`). The generic primary template
+is a new, independently written header-only implementation of the portable
+string core; the `char` specialisation is the pre-existing implementation
+moved under the new name with an extended set of standard typedefs. No third-
+party code, STL implementation or generated source was copied. The published
+source total stays at 80 files (13 new runtime assertions, 1604 in total).
+
 7.11.0 adds `src/translate_online.cpp` and extends `translate.h` with real
 network translation. URL construction, response parsing, HTML entity decoding
 and the injectable transport are original code built only on C++23 facilities
@@ -392,6 +401,13 @@ WPS / 微软源码、示例文档正文或第三方代码；离线测试自行�
 修正翻译模块的 Auto 语言中转、TSV 分隔符校验与内联标点空格规则，并把彩色
 模块中不安全的 `getenv` 调用换成 `_dupenv_s`。没有新增或删除源文件，也没有
 引入第三方代码。发布源文件总数仍为 79 个（新增 5 项运行期断言，共 1574 项）。
+
+8.0.0 将核心类更名为 `cppstr::basic_cppString<CharT, Traits, Allocator>`，
+并提供标准风格别名（`cppString`、`wcppString`、`u8cppString`、
+`u16cppString`、`u32cppString`）。通用主模板是独立编写的头文件实现，涵盖
+可移植的字符串核心操作；`char` 特化是原有实现迁移到新名称，并补充标准
+成员类型别名。未复制任何第三方代码、标准库实现或生成源码。发布源文件总数
+仍为 80 个（新增 13 项运行期断言，共 1604 项）。
 
 7.11.0 新增 `src/translate_online.cpp` 并扩展 `translate.h`，接入真正的联网
 翻译。URL 构造、响应解析、HTML 实体解码与可注入传输层均为原创实现，仅依赖

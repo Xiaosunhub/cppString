@@ -17,8 +17,33 @@ and everyday text work.
 经典字符串算法、编译期字符串概念、Excel（.xlsx）工作簿、
 WPS 文字 / Word（.docx）文档解析、Markdown 读写、离线翻译、文本处理等一系列独立模块。
 
-当前版本：`7.11.0`（翻译模块支持联网查询与整句翻译）。
-Current release: **7.11.0** — online dictionary lookup and sentence translation.
+当前版本：`8.0.0`（核心字符串类模板化，标准库风格别名）。
+Current release: **8.0.0** — template-based `basic_cppString` with standard-style aliases.
+
+> **8.0.0** — the core class is now `cppstr::basic_cppString<CharT, Traits,
+> Allocator>`, mirroring `std::basic_string`. The historical API lives in the
+> explicit `char` specialisation and is exposed through
+> `using cppString = basic_cppString<char>;` plus `wcppString`, `u8cppString`,
+> `u16cppString` and `u32cppString`. Standard-style member typedefs
+> (`value_type`, `traits_type`, `allocator_type`, `size_type`, `difference_type`,
+> `string_type`, `view_type`, `iterator`, `npos`, ...) are available on every
+> instantiation. The generic primary template is header-only and supports the
+> portable core (construction, iteration, append/insert/erase, find/substr,
+> case/trim, split, stream I/O, `std::hash` and `std::formatter`) for wide and
+> UTF character types; existing code using `cppString` keeps compiling
+> unchanged. 13 new assertions (1604 total).
+>
+> **8.0.0** — 核心类改为 `cppstr::basic_cppString<CharT, Traits, Allocator>`，
+> 与 `std::basic_string` 对齐。原有完整 API 位于 `char` 显式特化，并通过
+> `using cppString = basic_cppString<char>;` 暴露；同时提供 `wcppString`、
+> `u8cppString`、`u16cppString`、`u32cppString`。各实例化均带有标准风格的
+> 成员类型别名（`value_type`、`traits_type`、`allocator_type`、`size_type`、
+> `difference_type`、`string_type`、`view_type`、`iterator`、`npos` 等）。
+> 通用主模板为头文件实现，宽字符与 UTF 字符类型可直接使用构造、迭代、
+> 拼接/插入/删除、查找/子串、大小写/修剪、切分、流输入输出、`std::hash`
+> 与 `std::formatter` 等核心能力；旧代码中的 `cppString` 无需修改。
+> 新增 13 项断言（共 1604 项）。
+>
 
 > **7.11.0** — extends `translate` with real network translation. The built-in
 > dictionary stays offline and tiny, but `online_translate` / `online_lookup`
@@ -1058,6 +1083,25 @@ cppstr::translate::enable_online(tr);  // full sentences via public API
 String sentence = static_cast<String>(tr.to_english("今天天气很好，我们去公园吧。"));
 ```
 
+### `cppString.h` — `cppstr::basic_cppString`
+
+```cpp
+#include <cppString/cppString.h>
+
+cppstr::cppString s = "hello";          // basic_cppString<char>
+cppstr::wcppString w(L"hello");         // basic_cppString<wchar_t>
+w += L" world";
+cppstr::u16cppString u(u"abc");         // basic_cppString<char16_t>
+
+static_assert(std::is_same_v<cppstr::cppString,
+                             cppstr::basic_cppString<char>>);
+```
+
+The `char` specialisation keeps every historical method (numbers, regex,
+UTF-8, encoding, predicates, ...). Other character types get the portable
+core; instantiate `basic_cppString<CharT, Traits, Allocator>` directly when a
+custom traits or allocator type is needed.
+
 ### `coloroutput.h` — `cppstr::coloroutput`
 
 ANSI SGR colour helpers for console output (`\033[...m`):
@@ -1181,7 +1225,7 @@ An overlay / upstream port can use `vcpkg_cmake_config_fixup`:
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Xiaosunhub/cppString
-    REF v7.11.0
+    REF v8.0.0
     SHA512 <sha512 of the release tarball>
 )
 vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
@@ -1196,7 +1240,7 @@ about licensing and provenance — see [ORIGINALITY.md](ORIGINALITY.md).
 
 构建需要 C++23 编译器与 CMake 3.20+，无第三方依赖；安装后用
 `#include <cppString/xxx.h>`，链接 `cppString::cppString`。
-1591 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
+1604 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
 （不入库），由本地 `release.bat` 门禁脚本在每次发布前编译运行。
 
 ## Repository layout
@@ -1269,7 +1313,7 @@ the same split.
 └── .gitignore
 ```
 
-The 1591-assertion test suite (`testCppString.cpp`) is used by the local build
+The 1604-assertion test suite (`testCppString.cpp`) is used by the local build
 gate but is intentionally kept out of the published repository.
 
 ## License / 许可

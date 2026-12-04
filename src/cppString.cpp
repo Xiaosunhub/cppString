@@ -24,63 +24,63 @@ cppstr::Invalid_Conversion::Invalid_Conversion(const char* msg)        : String_
 cppstr::Invalid_Argument::Invalid_Argument(const String& msg)          : String_Error(msg) {}
 cppstr::Invalid_Argument::Invalid_Argument(const char* msg)            : String_Error(msg ? msg : "Invalid Argument.") {}
 
-cppstr::cppString::cppString() {}
-cppstr::cppString::cppString(const String& _data)           : m_data(_data) {}
-cppstr::cppString::cppString(String&& _data)                : m_data(std::move(_data)) {}
-cppstr::cppString::cppString(const char* _data)                  : m_data(_data) {}
-cppstr::cppString::cppString(std::initializer_list<char> _data)
+cppstr::basic_cppString<char>::basic_cppString() {}
+cppstr::basic_cppString<char>::basic_cppString(const String& _data)           : m_data(_data) {}
+cppstr::basic_cppString<char>::basic_cppString(String&& _data)                : m_data(std::move(_data)) {}
+cppstr::basic_cppString<char>::basic_cppString(const char* _data)                  : m_data(_data) {}
+cppstr::basic_cppString<char>::basic_cppString(std::initializer_list<char> _data)
 {
     for (auto& c : _data)
     {
         m_data += c;
     }
 }
-cppstr::cppString::cppString(std::vector<char> _data)
+cppstr::basic_cppString<char>::basic_cppString(std::vector<char> _data)
 {
     for (auto& c : _data)
     {
         m_data += c;
     }
 }
-cppstr::cppString::cppString(std::set<char> _data)
+cppstr::basic_cppString<char>::basic_cppString(std::set<char> _data)
 {
 	for (auto& c : _data)
 	{
 		m_data += c;
 	}
 }
-cppstr::cppString::cppString(const cppString& _data)           : m_data(_data.m_data) {}
-cppstr::cppString::cppString(String _data, size_type size) : m_data(_data.substr(0, size)) {}
+cppstr::basic_cppString<char>::basic_cppString(const cppString& _data)           : m_data(_data.m_data) {}
+cppstr::basic_cppString<char>::basic_cppString(String _data, size_type size) : m_data(_data.substr(0, size)) {}
 
-cppstr::cppString cppstr::cppString::create_from_this()                       const { return cppstr::cppString(m_data); }
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::create_from_this()                       const { return cppstr::basic_cppString<char>(m_data); }
 
-cppstr::cppString& cppstr::cppString::operator=(const String& _data)     { m_data = _data; return *this; }
-cppstr::cppString& cppstr::cppString::operator=(String&& _data) noexcept { m_data = std::move(_data); return *this; }
-cppstr::cppString& cppstr::cppString::operator=(const char* _data)            { m_data = (_data ? _data : ""); return *this; }
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::operator=(const String& _data)     { m_data = _data; return *this; }
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::operator=(String&& _data) noexcept { m_data = std::move(_data); return *this; }
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::operator=(const char* _data)            { m_data = (_data ? _data : ""); return *this; }
 
-const String& cppstr::cppString::s_str() const& noexcept { return m_data; }
-String&& cppstr::cppString::s_str() &&   noexcept { return std::move(m_data); }
-const char* cppstr::cppString::c_str()   const noexcept { return m_data.c_str(); }
-const char* cppstr::cppString::data()    const noexcept { return m_data.data(); }
-char* cppstr::cppString::data()          noexcept { return &m_data[0]; }
-String cppstr::cppString::operator*()    const { return m_data; }
-String& cppstr::cppString::get_changable_string()   { return m_data; }
+const String& cppstr::basic_cppString<char>::s_str() const& noexcept { return m_data; }
+String&& cppstr::basic_cppString<char>::s_str() &&   noexcept { return std::move(m_data); }
+const char* cppstr::basic_cppString<char>::c_str()   const noexcept { return m_data.c_str(); }
+const char* cppstr::basic_cppString<char>::data()    const noexcept { return m_data.data(); }
+char* cppstr::basic_cppString<char>::data()          noexcept { return &m_data[0]; }
+String cppstr::basic_cppString<char>::operator*()    const { return m_data; }
+String& cppstr::basic_cppString<char>::get_changable_string()   { return m_data; }
 
-cppstr::cppString::operator std::string()     const& { return m_data; }
-cppstr::cppString::operator std::string() &&  { return std::move(m_data); }
-cppstr::cppString::operator const char* ()    const { return c_str(); }
-cppstr::cppString::operator bool()            const { return !empty(); }
+cppstr::basic_cppString<char>::operator std::string()     const& { return m_data; }
+cppstr::basic_cppString<char>::operator std::string() &&  { return std::move(m_data); }
+cppstr::basic_cppString<char>::operator const char* ()    const { return c_str(); }
+cppstr::basic_cppString<char>::operator bool()            const { return !empty(); }
 
-bool cppstr::cppString::empty()                          const noexcept { return m_data.empty(); }
-cppstr::cppString::size_type cppstr::cppString::size()      const noexcept { return m_data.size(); }
-cppstr::cppString::size_type cppstr::cppString::length()    const noexcept { return m_data.length(); }
-cppstr::cppString::size_type cppstr::cppString::capacity()  const noexcept { return m_data.capacity(); }
-void cppstr::cppString::reserve(size_type new_cap)       { m_data.reserve(new_cap); }
-void cppstr::cppString::shrink_to_fit()                  { m_data.shrink_to_fit(); }
+bool cppstr::basic_cppString<char>::empty()                          const noexcept { return m_data.empty(); }
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::size()      const noexcept { return m_data.size(); }
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::length()    const noexcept { return m_data.length(); }
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::capacity()  const noexcept { return m_data.capacity(); }
+void cppstr::basic_cppString<char>::reserve(size_type new_cap)       { m_data.reserve(new_cap); }
+void cppstr::basic_cppString<char>::shrink_to_fit()                  { m_data.shrink_to_fit(); }
 
-void cppstr::cppString::clear()                                                            noexcept { m_data.clear(); }
+void cppstr::basic_cppString<char>::clear()                                                            noexcept { m_data.clear(); }
 
-cppstr::cppString& cppstr::cppString::insert(pos_type pos, const cppString& str)
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::insert(pos_type pos, const cppString& str)
 {
 	if (pos > m_data.size())
 		throw cppstr::Index_Out_Of_Range("Index out of range in insert.");
@@ -89,7 +89,7 @@ cppstr::cppString& cppstr::cppString::insert(pos_type pos, const cppString& str)
 	return *this;
 }
 
-cppstr::cppString& cppstr::cppString::insert(pos_type pos, const String& str)
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::insert(pos_type pos, const String& str)
 {
 	if (pos > m_data.size())
 		throw cppstr::Index_Out_Of_Range("Index out of range in insert.");
@@ -98,7 +98,7 @@ cppstr::cppString& cppstr::cppString::insert(pos_type pos, const String& str)
 	return *this;
 }
 
-cppstr::cppString& cppstr::cppString::insert(pos_type pos, const char* str)
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::insert(pos_type pos, const char* str)
 {
 	if (pos > m_data.size())
 		throw cppstr::Index_Out_Of_Range("Index out of range in insert.");
@@ -107,7 +107,7 @@ cppstr::cppString& cppstr::cppString::insert(pos_type pos, const char* str)
 	return *this;
 }
 
-cppstr::cppString& cppstr::cppString::insert(pos_type pos, char ch)
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::insert(pos_type pos, char ch)
 {
 	if (pos > m_data.size())
 		throw cppstr::Index_Out_Of_Range("Index out of range in insert.");
@@ -116,7 +116,7 @@ cppstr::cppString& cppstr::cppString::insert(pos_type pos, char ch)
 	return *this;
 }
 
-cppstr::cppString& cppstr::cppString::erase(pos_type pos, pos_type count)
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::erase(pos_type pos, pos_type count)
 {
 	if (pos > m_data.size())
 		throw cppstr::Index_Out_Of_Range("Index out of range in erase.");
@@ -125,88 +125,88 @@ cppstr::cppString& cppstr::cppString::erase(pos_type pos, pos_type count)
 	return *this;
 }
 
-cppstr::cppString& cppstr::cppString::assign(const cppString& str)
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::assign(const cppString& str)
 {
 	m_data = str.m_data;
 	return *this;
 }
 
-cppstr::cppString& cppstr::cppString::assign(const String& str)
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::assign(const String& str)
 {
 	m_data = str;
 	return *this;
 }
 
-cppstr::cppString& cppstr::cppString::assign(const char* str)
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::assign(const char* str)
 {
 	m_data = (str ? str : "");
 	return *this;
 }
 
-cppstr::cppString& cppstr::cppString::assign(pos_type count, char ch)
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::assign(pos_type count, char ch)
 {
 	m_data.assign(count, ch);
 	return *this;
 }
 
-void cppstr::cppString::resize(size_type count)
+void cppstr::basic_cppString<char>::resize(size_type count)
 {
 	m_data.resize(count);
 }
 
-void cppstr::cppString::resize(size_type count, char fill)
+void cppstr::basic_cppString<char>::resize(size_type count, char fill)
 {
 	m_data.resize(count, fill);
 }
 
-int cppstr::cppString::compare(const cppString& rhs) const
+int cppstr::basic_cppString<char>::compare(const cppString& rhs) const
 {
 	return m_data.compare(rhs.m_data);
 }
 
-int cppstr::cppString::compare(const String& rhs) const
+int cppstr::basic_cppString<char>::compare(const String& rhs) const
 {
 	return m_data.compare(rhs);
 }
 
-int cppstr::cppString::compare(const char* rhs) const
+int cppstr::basic_cppString<char>::compare(const char* rhs) const
 {
 	return m_data.compare(rhs ? rhs : "");
 }
 
-cppstr::cppString::pos_type cppstr::cppString::rfind(const cppString& s, pos_type pos) const noexcept
+cppstr::basic_cppString<char>::pos_type cppstr::basic_cppString<char>::rfind(const cppString& s, pos_type pos) const noexcept
 {
 	return m_data.rfind(s.m_data, pos);
 }
 
-cppstr::cppString::pos_type cppstr::cppString::rfind(const char* s, pos_type pos) const noexcept
+cppstr::basic_cppString<char>::pos_type cppstr::basic_cppString<char>::rfind(const char* s, pos_type pos) const noexcept
 {
 	return m_data.rfind(s ? s : "", pos);
 }
 
-cppstr::cppString::pos_type cppstr::cppString::rfind(char ch, pos_type pos) const noexcept
+cppstr::basic_cppString<char>::pos_type cppstr::basic_cppString<char>::rfind(char ch, pos_type pos) const noexcept
 {
 	return m_data.rfind(ch, pos);
 }
 
-cppstr::cppString& cppstr::cppString::append(const String& s)                            { m_data.append(s); return *this; }
-cppstr::cppString& cppstr::cppString::append(const char* s, cppstr::cppString::size_type count)  { m_data.append(s, count); return *this; }
-cppstr::cppString& cppstr::cppString::append(const char* s)                                   { m_data.append(s); return *this; }
-cppstr::cppString& cppstr::cppString::append(cppstr::cppString::size_type count, char ch)        { m_data.append(count, ch); return *this; }
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::append(const String& s)                            { m_data.append(s); return *this; }
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::append(const char* s, cppstr::basic_cppString<char>::size_type count)  { m_data.append(s, count); return *this; }
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::append(const char* s)                                   { m_data.append(s); return *this; }
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::append(cppstr::basic_cppString<char>::size_type count, char ch)        { m_data.append(count, ch); return *this; }
 
-cppstr::cppString& cppstr::cppString::operator+=(const cppString& rhs)   { m_data += rhs.m_data; return *this; }
-cppstr::cppString& cppstr::cppString::operator+=(const String& rhs)  { m_data += rhs; return *this; }
-cppstr::cppString& cppstr::cppString::operator+=(const char* rhs)         { m_data += rhs; return *this; }
-cppstr::cppString& cppstr::cppString::operator+=(char ch)                 { m_data += ch; return *this; }
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::operator+=(const cppString& rhs)   { m_data += rhs.m_data; return *this; }
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::operator+=(const String& rhs)  { m_data += rhs; return *this; }
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::operator+=(const char* rhs)         { m_data += rhs; return *this; }
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::operator+=(char ch)                 { m_data += ch; return *this; }
 
-cppstr::cppString cppstr::cppString::operator+(const cppString& rhs) const { return cppString(m_data + rhs.m_data); }
-cppstr::cppString cppstr::cppString::operator+(const String& rhs) const { return cppString(m_data + rhs); }
-cppstr::cppString cppstr::cppString::operator+(const char* rhs) const { return cppString(m_data + (rhs ? rhs : "")); }
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::operator+(const cppString& rhs) const { return cppString(m_data + rhs.m_data); }
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::operator+(const String& rhs) const { return cppString(m_data + rhs); }
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::operator+(const char* rhs) const { return cppString(m_data + (rhs ? rhs : "")); }
 
-cppstr::cppString cppstr::operator+(const char* lhs, const cppstr::cppString& rhs) { return cppstr::cppString((lhs ? lhs : "") + rhs.s_str()); }
-cppstr::cppString cppstr::operator+(const String& lhs, const cppstr::cppString& rhs) { return cppstr::cppString(lhs + rhs.s_str()); }
+cppstr::basic_cppString<char> cppstr::operator+(const char* lhs, const cppstr::basic_cppString<char>& rhs) { return cppstr::basic_cppString<char>((lhs ? lhs : "") + rhs.s_str()); }
+cppstr::basic_cppString<char> cppstr::operator+(const String& lhs, const cppstr::basic_cppString<char>& rhs) { return cppstr::basic_cppString<char>(lhs + rhs.s_str()); }
 
-cppstr::cppString cppstr::cppString::operator*(cppstr::cppString::size_type n) const
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::operator*(cppstr::basic_cppString<char>::size_type n) const
 {
     String _Data{};
 
@@ -218,7 +218,7 @@ cppstr::cppString cppstr::cppString::operator*(cppstr::cppString::size_type n) c
     return cppString(_Data);
 }
 
-cppstr::cppString& cppstr::cppString::operator*=(cppstr::cppString::size_type n)
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::operator*=(cppstr::basic_cppString<char>::size_type n)
 {
 	if (n == 0)
 	{
@@ -234,14 +234,14 @@ cppstr::cppString& cppstr::cppString::operator*=(cppstr::cppString::size_type n)
 	return *this;
 }
 
-cppstr::cppString cppstr::cppString::operator-(size_type n) const
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::operator-(size_type n) const
 {
 	cppString result = substr(n);
 
 	return result;
 }
 
-cppstr::cppString& cppstr::cppString::operator-=(size_type n)
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::operator-=(size_type n)
 {
 	if (n > m_data.size())
 		throw cppstr::Index_Out_Of_Range("Index out of range in operator-=.");
@@ -266,7 +266,7 @@ cppstr::cppString& cppstr::cppString::operator-=(size_type n)
 	return *this;
 }
 
-cppstr::cppString& cppstr::cppString::operator--()
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::operator--()
 {
 	if (m_data.empty())
 		throw cppstr::Empty_String("Cannot perform operator-- on an empty string.");
@@ -282,133 +282,133 @@ cppstr::cppString& cppstr::cppString::operator--()
 	return *this;
 }
 
-cppstr::cppString cppstr::cppString::operator&(const cppstr::cppString& rhs) const
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::operator&(const cppstr::basic_cppString<char>& rhs) const
 {
-    cppstr::cppString result{ *this };
-    cppstr::cppString::size_type min_size = (std::min)(result.m_data.size(), rhs.m_data.size());
-    for (cppstr::cppString::size_type i = 0; i < min_size; ++i) {
+    cppstr::basic_cppString<char> result{ *this };
+    cppstr::basic_cppString<char>::size_type min_size = (std::min)(result.m_data.size(), rhs.m_data.size());
+    for (cppstr::basic_cppString<char>::size_type i = 0; i < min_size; ++i) {
         result.m_data[i] &= rhs.m_data[i];
     }
     return result;
 }
-cppstr::cppString cppstr::cppString::operator&(const String& rhs) const
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::operator&(const String& rhs) const
 {
-    cppstr::cppString result{ *this };
-    cppstr::cppString::size_type min_size = (std::min)(result.m_data.size(), rhs.size());
-    for (cppstr::cppString::size_type i = 0; i < min_size; ++i) {
+    cppstr::basic_cppString<char> result{ *this };
+    cppstr::basic_cppString<char>::size_type min_size = (std::min)(result.m_data.size(), rhs.size());
+    for (cppstr::basic_cppString<char>::size_type i = 0; i < min_size; ++i) {
         result.m_data[i] &= rhs[i];
     }
     return result;
 }
-cppstr::cppString cppstr::cppString::operator&(const char* rhs) const
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::operator&(const char* rhs) const
 {
-    cppstr::cppString result{ *this };
-    cppstr::cppString::size_type rhs_len = std::strlen(rhs);
-    cppstr::cppString::size_type min_size = (std::min)(result.m_data.size(), rhs_len);
-    for (cppstr::cppString::size_type i = 0; i < min_size; ++i) {
+    cppstr::basic_cppString<char> result{ *this };
+    cppstr::basic_cppString<char>::size_type rhs_len = std::strlen(rhs);
+    cppstr::basic_cppString<char>::size_type min_size = (std::min)(result.m_data.size(), rhs_len);
+    for (cppstr::basic_cppString<char>::size_type i = 0; i < min_size; ++i) {
         result.m_data[i] &= rhs[i];
     }
     return result;
 }
 
-cppstr::cppString cppstr::cppString::operator|(const cppstr::cppString& rhs) const
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::operator|(const cppstr::basic_cppString<char>& rhs) const
 {
-    cppstr::cppString result{ *this };
-    cppstr::cppString::size_type min_size = (std::min)(result.m_data.size(), rhs.m_data.size());
-    for (cppstr::cppString::size_type i = 0; i < min_size; ++i) {
+    cppstr::basic_cppString<char> result{ *this };
+    cppstr::basic_cppString<char>::size_type min_size = (std::min)(result.m_data.size(), rhs.m_data.size());
+    for (cppstr::basic_cppString<char>::size_type i = 0; i < min_size; ++i) {
         result.m_data[i] |= rhs.m_data[i];
     }
     return result;
 }
 
-cppstr::cppString cppstr::cppString::operator|(const String& rhs) const
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::operator|(const String& rhs) const
 {
-    cppstr::cppString result{ *this };
-    cppstr::cppString::size_type min_size = (std::min)(result.m_data.size(), rhs.size());
-    for (cppstr::cppString::size_type i = 0; i < min_size; ++i) {
+    cppstr::basic_cppString<char> result{ *this };
+    cppstr::basic_cppString<char>::size_type min_size = (std::min)(result.m_data.size(), rhs.size());
+    for (cppstr::basic_cppString<char>::size_type i = 0; i < min_size; ++i) {
         result.m_data[i] |= rhs[i];
     }
     return result;
 }
 
-cppstr::cppString cppstr::cppString::operator|(const char* rhs) const
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::operator|(const char* rhs) const
 {
-    cppstr::cppString result{ *this };
-    cppstr::cppString::size_type rhs_len = std::strlen(rhs);
-    cppstr::cppString::size_type min_size = (std::min)(result.m_data.size(), rhs_len);
-    for (cppstr::cppString::size_type i = 0; i < min_size; ++i) {
+    cppstr::basic_cppString<char> result{ *this };
+    cppstr::basic_cppString<char>::size_type rhs_len = std::strlen(rhs);
+    cppstr::basic_cppString<char>::size_type min_size = (std::min)(result.m_data.size(), rhs_len);
+    for (cppstr::basic_cppString<char>::size_type i = 0; i < min_size; ++i) {
         result.m_data[i] |= rhs[i];
     }
     return result;
 }
 
 
-cppstr::cppString cppstr::cppString::operator^(const cppstr::cppString& rhs) const
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::operator^(const cppstr::basic_cppString<char>& rhs) const
 {
-    cppstr::cppString result{ *this };
-    cppstr::cppString::size_type min_size = (std::min)(result.m_data.size(), rhs.m_data.size());
-    for (cppstr::cppString::size_type i = 0; i < min_size; ++i) {
+    cppstr::basic_cppString<char> result{ *this };
+    cppstr::basic_cppString<char>::size_type min_size = (std::min)(result.m_data.size(), rhs.m_data.size());
+    for (cppstr::basic_cppString<char>::size_type i = 0; i < min_size; ++i) {
         result.m_data[i] ^= rhs.m_data[i];
     }
     return result;
 }
 
-cppstr::cppString cppstr::cppString::operator^(const String& rhs) const
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::operator^(const String& rhs) const
 {
-    cppstr::cppString result{ *this };
-    cppstr::cppString::size_type min_size = (std::min)(result.m_data.size(), rhs.size());
-    for (cppstr::cppString::size_type i = 0; i < min_size; ++i) {
+    cppstr::basic_cppString<char> result{ *this };
+    cppstr::basic_cppString<char>::size_type min_size = (std::min)(result.m_data.size(), rhs.size());
+    for (cppstr::basic_cppString<char>::size_type i = 0; i < min_size; ++i) {
         result.m_data[i] ^= rhs[i];
     }
     return result;
 }
 
-cppstr::cppString cppstr::cppString::operator^(const char* rhs) const
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::operator^(const char* rhs) const
 {
-    cppstr::cppString result{ *this };
-    cppstr::cppString::size_type rhs_len = std::strlen(rhs);
-    cppstr::cppString::size_type min_size = (std::min)(result.m_data.size(), rhs_len);
-    for (cppstr::cppString::size_type i = 0; i < min_size; ++i) {
+    cppstr::basic_cppString<char> result{ *this };
+    cppstr::basic_cppString<char>::size_type rhs_len = std::strlen(rhs);
+    cppstr::basic_cppString<char>::size_type min_size = (std::min)(result.m_data.size(), rhs_len);
+    for (cppstr::basic_cppString<char>::size_type i = 0; i < min_size; ++i) {
         result.m_data[i] ^= rhs[i];
     }
     return result;
 }
 
-cppstr::cppString& cppstr::cppString::operator&=(const cppstr::cppString& rhs)
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::operator&=(const cppstr::basic_cppString<char>& rhs)
 {
-    cppstr::cppString::size_type min_size = (std::min)(this->m_data.size(), rhs.m_data.size());
-    for (cppstr::cppString::size_type i = 0; i < min_size; ++i) {
+    cppstr::basic_cppString<char>::size_type min_size = (std::min)(this->m_data.size(), rhs.m_data.size());
+    for (cppstr::basic_cppString<char>::size_type i = 0; i < min_size; ++i) {
         m_data[i] &= rhs.m_data[i];
     }
     return *this;
 }
 
-cppstr::cppString& cppstr::cppString::operator|=(const cppstr::cppString& rhs)
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::operator|=(const cppstr::basic_cppString<char>& rhs)
 {
-    cppstr::cppString::size_type min_size = (std::min)(this->m_data.size(), rhs.m_data.size());
-    for (cppstr::cppString::size_type i = 0; i < min_size; ++i) {
+    cppstr::basic_cppString<char>::size_type min_size = (std::min)(this->m_data.size(), rhs.m_data.size());
+    for (cppstr::basic_cppString<char>::size_type i = 0; i < min_size; ++i) {
         m_data[i] |= rhs.m_data[i];
     }
     return *this;
 }
 
-cppstr::cppString& cppstr::cppString::operator^=(const cppstr::cppString& rhs)
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::operator^=(const cppstr::basic_cppString<char>& rhs)
 {
-    cppstr::cppString::size_type min_size = (std::min)(this->m_data.size(), rhs.m_data.size());
-    for (cppstr::cppString::size_type i = 0; i < min_size; ++i) {
+    cppstr::basic_cppString<char>::size_type min_size = (std::min)(this->m_data.size(), rhs.m_data.size());
+    for (cppstr::basic_cppString<char>::size_type i = 0; i < min_size; ++i) {
         m_data[i] ^= rhs.m_data[i];
     }
     return *this;
 }
 
- char& cppstr::cppString::operator[](cppstr::cppString::size_type pos) 
+ char& cppstr::basic_cppString<char>::operator[](cppstr::basic_cppString<char>::size_type pos) 
 {
 	if (pos >= m_data.size())
 		throw cppstr::Index_Out_Of_Range("Index out of range in operator[].");
 
     return m_data[pos]; 
 }
- const char& cppstr::cppString::operator[](cppstr::cppString::size_type pos) const 
+ const char& cppstr::basic_cppString<char>::operator[](cppstr::basic_cppString<char>::size_type pos) const 
 {
 	if (pos >= m_data.size())
 		throw cppstr::Index_Out_Of_Range("Index out of range in operator[].");
@@ -416,90 +416,90 @@ cppstr::cppString& cppstr::cppString::operator^=(const cppstr::cppString& rhs)
     return m_data[pos]; 
 }
 
-char& cppstr::cppString::at(cppstr::cppString::size_type pos)
+char& cppstr::basic_cppString<char>::at(cppstr::basic_cppString<char>::size_type pos)
 {
     if (pos >= m_data.size())
         throw cppstr::Index_Out_Of_Range("Index out of range in cppString::at.");
     return m_data.at(pos);
 }
-const char& cppstr::cppString::at(cppstr::cppString::size_type pos) const
+const char& cppstr::basic_cppString<char>::at(cppstr::basic_cppString<char>::size_type pos) const
 {
     if (pos >= m_data.size())
         throw cppstr::Index_Out_Of_Range("Index out of range in cppString::at.");
     return m_data.at(pos);
 }
 
-char& cppstr::cppString::front() { return m_data.front(); }
-const char& cppstr::cppString::front() const { return m_data.front(); }
-char& cppstr::cppString::back() { return m_data.back(); }
-const char& cppstr::cppString::back() const { return m_data.back(); }
+char& cppstr::basic_cppString<char>::front() { return m_data.front(); }
+const char& cppstr::basic_cppString<char>::front() const { return m_data.front(); }
+char& cppstr::basic_cppString<char>::back() { return m_data.back(); }
+const char& cppstr::basic_cppString<char>::back() const { return m_data.back(); }
 
-cppstr::cppString::iterator cppstr::cppString::begin()                   noexcept { return m_data.begin(); }
-cppstr::cppString::const_iterator cppstr::cppString::begin()             const noexcept { return m_data.begin(); }
-cppstr::cppString::const_iterator cppstr::cppString::cbegin()            const noexcept { return m_data.cbegin(); }
-cppstr::cppString::iterator cppstr::cppString::end()                     noexcept { return m_data.end(); }
-cppstr::cppString::const_iterator cppstr::cppString::end()               const noexcept { return m_data.end(); }
-cppstr::cppString::const_iterator cppstr::cppString::cend()              const noexcept { return m_data.cend(); }
-cppstr::cppString::reverse_iterator cppstr::cppString::rbegin()          noexcept { return m_data.rbegin(); }
-cppstr::cppString::const_reverse_iterator cppstr::cppString::rbegin()    const noexcept { return m_data.rbegin(); }
-cppstr::cppString::const_reverse_iterator cppstr::cppString::crbegin()   const noexcept { return m_data.crbegin(); }
-cppstr::cppString::reverse_iterator cppstr::cppString::rend()            noexcept { return m_data.rend(); }
-cppstr::cppString::const_reverse_iterator cppstr::cppString::rend()      const noexcept { return m_data.rend(); }
-cppstr::cppString::const_reverse_iterator cppstr::cppString::crend()     const noexcept { return m_data.crend(); }
+cppstr::basic_cppString<char>::iterator cppstr::basic_cppString<char>::begin()                   noexcept { return m_data.begin(); }
+cppstr::basic_cppString<char>::const_iterator cppstr::basic_cppString<char>::begin()             const noexcept { return m_data.begin(); }
+cppstr::basic_cppString<char>::const_iterator cppstr::basic_cppString<char>::cbegin()            const noexcept { return m_data.cbegin(); }
+cppstr::basic_cppString<char>::iterator cppstr::basic_cppString<char>::end()                     noexcept { return m_data.end(); }
+cppstr::basic_cppString<char>::const_iterator cppstr::basic_cppString<char>::end()               const noexcept { return m_data.end(); }
+cppstr::basic_cppString<char>::const_iterator cppstr::basic_cppString<char>::cend()              const noexcept { return m_data.cend(); }
+cppstr::basic_cppString<char>::reverse_iterator cppstr::basic_cppString<char>::rbegin()          noexcept { return m_data.rbegin(); }
+cppstr::basic_cppString<char>::const_reverse_iterator cppstr::basic_cppString<char>::rbegin()    const noexcept { return m_data.rbegin(); }
+cppstr::basic_cppString<char>::const_reverse_iterator cppstr::basic_cppString<char>::crbegin()   const noexcept { return m_data.crbegin(); }
+cppstr::basic_cppString<char>::reverse_iterator cppstr::basic_cppString<char>::rend()            noexcept { return m_data.rend(); }
+cppstr::basic_cppString<char>::const_reverse_iterator cppstr::basic_cppString<char>::rend()      const noexcept { return m_data.rend(); }
+cppstr::basic_cppString<char>::const_reverse_iterator cppstr::basic_cppString<char>::crend()     const noexcept { return m_data.crend(); }
 
 
-cppstr::cppString cppstr::cppString::substr(
-    cppstr::cppString::pos_type pos,
-    cppstr::cppString::pos_type count
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::substr(
+    cppstr::basic_cppString<char>::pos_type pos,
+    cppstr::basic_cppString<char>::pos_type count
 ) const
 {
     if (pos > m_data.size())
         throw cppstr::Index_Out_Of_Range("Start index out of range in cppString::substr.");
-    return cppstr::cppString(m_data.substr(pos, count));
+    return cppstr::basic_cppString<char>(m_data.substr(pos, count));
 }
 
-cppstr::cppString cppstr::cppString::substr_between(
-    cppstr::cppString::pos_type start_pos,
-    cppstr::cppString::pos_type end_pos,
-    cppstr::cppString::pos_type count
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::substr_between(
+    cppstr::basic_cppString<char>::pos_type start_pos,
+    cppstr::basic_cppString<char>::pos_type end_pos,
+    cppstr::basic_cppString<char>::pos_type count
 ) const 
 {
-    using pos_t = cppstr::cppString::pos_type;
+    using pos_t = cppstr::basic_cppString<char>::pos_type;
     const pos_t data_len = m_data.size();
 
     if (start_pos > data_len || end_pos > data_len || start_pos > end_pos)
         throw cppstr::Index_Out_Of_Range("Range out of bounds in cppString::substr_between.");
 
     if (data_len == 0 || start_pos == end_pos)
-        return cppstr::cppString{};
+        return cppstr::basic_cppString<char>{};
 
     const pos_t limit = end_pos - start_pos;
     const pos_t take_len = (count == npos || count > limit) ? limit : count;
 
     if (take_len == 0)
-        return cppstr::cppString{};
+        return cppstr::basic_cppString<char>{};
 
-    return cppstr::cppString(m_data.substr(start_pos, take_len));
+    return cppstr::basic_cppString<char>(m_data.substr(start_pos, take_len));
 }
 
-cppstr::cppString::pos_type cppstr::cppString::find(const cppstr::cppString& s, cppstr::cppString::pos_type pos) const noexcept
+cppstr::basic_cppString<char>::pos_type cppstr::basic_cppString<char>::find(const cppstr::basic_cppString<char>& s, cppstr::basic_cppString<char>::pos_type pos) const noexcept
 {
     return m_data.find(s.m_data, pos);
 }
 
-cppstr::cppString::pos_type cppstr::cppString::find(const char* s, cppstr::cppString::pos_type pos)           const noexcept
+cppstr::basic_cppString<char>::pos_type cppstr::basic_cppString<char>::find(const char* s, cppstr::basic_cppString<char>::pos_type pos)           const noexcept
 {
     return m_data.find(s, pos);
 }
 
-cppstr::cppString::pos_type cppstr::cppString::find(char ch, cppstr::cppString::pos_type pos)                 const noexcept
+cppstr::basic_cppString<char>::pos_type cppstr::basic_cppString<char>::find(char ch, cppstr::basic_cppString<char>::pos_type pos)                 const noexcept
 {
     return m_data.find(ch, pos);
 }
 
- cppstr::cppString& cppstr::cppString::replace(pos_type pos, pos_type count, const cppString& str)
+ cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::replace(pos_type pos, pos_type count, const cppString& str)
 {
-	cppstr::cppString::size_type data_len = m_data.size();
+	cppstr::basic_cppString<char>::size_type data_len = m_data.size();
 	if (pos > data_len)
 		throw cppstr::Index_Out_Of_Range("Index out of range in replace.");
 
@@ -508,9 +508,9 @@ cppstr::cppString::pos_type cppstr::cppString::find(char ch, cppstr::cppString::
 	return *this;
 }
 
- cppstr::cppString& cppstr::cppString::replace(pos_type pos, pos_type count, const char* s)
+ cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::replace(pos_type pos, pos_type count, const char* s)
 {
-	cppstr::cppString::size_type data_len = m_data.size();
+	cppstr::basic_cppString<char>::size_type data_len = m_data.size();
 
 	if (pos > data_len)
 		throw cppstr::Index_Out_Of_Range("Index out of range in replace.");
@@ -520,9 +520,9 @@ cppstr::cppString::pos_type cppstr::cppString::find(char ch, cppstr::cppString::
 	return *this;
 }
 
- cppstr::cppString& cppstr::cppString::replace(pos_type pos, pos_type count, const String& str)
+ cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::replace(pos_type pos, pos_type count, const String& str)
 {
-	cppstr::cppString::size_type data_len = m_data.size();
+	cppstr::basic_cppString<char>::size_type data_len = m_data.size();
 
 	if (pos > data_len)
 		throw cppstr::Index_Out_Of_Range("Index out of range in replace.");
@@ -532,7 +532,7 @@ cppstr::cppString::pos_type cppstr::cppString::find(char ch, cppstr::cppString::
 	return *this;
 }
 
-cppstr::cppString& cppstr::cppString::toUpper()
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::toUpper()
 {
     std::transform(
         m_data.begin(),
@@ -544,7 +544,7 @@ cppstr::cppString& cppstr::cppString::toUpper()
     return *this;
 }
 
-cppstr::cppString& cppstr::cppString::toLower()
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::toLower()
 {
 	std::transform(
 		m_data.begin(),
@@ -556,23 +556,23 @@ cppstr::cppString& cppstr::cppString::toLower()
 	return *this;
 }
 
-cppstr::cppString cppstr::cppString::copyUpper() const
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::copyUpper() const
 {
-	cppstr::cppString result{ *this };
+	cppstr::basic_cppString<char> result{ *this };
     result.toUpper();
 
     return result;
 }
 
-cppstr::cppString cppstr::cppString::copyLower() const
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::copyLower() const
 {
-	cppstr::cppString result{ *this };
+	cppstr::basic_cppString<char> result{ *this };
 	result.toLower();
 
     return result;
 }
 
-cppstr::cppString& cppstr::cppString::trimLeft()
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::trimLeft()
 {
 	m_data.erase(
         m_data.begin(),
@@ -586,7 +586,7 @@ cppstr::cppString& cppstr::cppString::trimLeft()
 	return *this;
 }
 
-cppstr::cppString& cppstr::cppString::trimRight()
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::trimRight()
 {
     m_data.erase(
         std::find_if(
@@ -599,14 +599,14 @@ cppstr::cppString& cppstr::cppString::trimRight()
     return *this;
 }
 
-cppstr::cppString& cppstr::cppString::trim()
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::trim()
 {
 	trimLeft();
 	trimRight();
 	return *this;
 }
 
-cppstr::cppString& cppstr::cppString::trim(char ch)
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::trim(char ch)
 {
 	m_data.erase(
 		m_data.begin(),
@@ -631,30 +631,30 @@ cppstr::cppString& cppstr::cppString::trim(char ch)
 
 
 
-cppstr::cppString cppstr::cppString::copyTrim() const
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::copyTrim() const
 {
-    cppstr::cppString result{ *this };
+    cppstr::basic_cppString<char> result{ *this };
     result.trim();
 
     return result;
 }
 
-cppstr::cppString cppstr::cppString::copyTrim(char ch) const
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::copyTrim(char ch) const
 {
-    cppstr::cppString result{ *this };
+    cppstr::basic_cppString<char> result{ *this };
     result.trim(ch);
 
     return result;
 }
 
- cppstr::cppString& cppstr::cppString::replaceAll(const cppString& from, const cppString& to)
+ cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::replaceAll(const cppString& from, const cppString& to)
 {
 	if (from.m_data.empty())
 		throw cppstr::Invalid_Argument("The 'from' string cannot be empty in replaceAll.");
 
 	pos_type start_pos = 0;
 
-	while ((start_pos = m_data.find(from.m_data, start_pos)) != cppstr::cppString::npos)
+	while ((start_pos = m_data.find(from.m_data, start_pos)) != cppstr::basic_cppString<char>::npos)
 	{
 		m_data.replace(start_pos, from.m_data.length(), to.m_data);
 		start_pos += to.m_data.length();
@@ -663,15 +663,15 @@ cppstr::cppString cppstr::cppString::copyTrim(char ch) const
     return *this;
 }
 
-cppstr::cppString cppstr::cppString::copyReplaceAll(const cppString& from, const cppString& to)
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::copyReplaceAll(const cppString& from, const cppString& to)
 {
-	cppstr::cppString result{ *this };
+	cppstr::basic_cppString<char> result{ *this };
 	result.replaceAll(from, to);
 
     return result;
 }
 
- bool cppstr::cppString::startsWith(const cppString& prefix) const
+ bool cppstr::basic_cppString<char>::startsWith(const cppString& prefix) const
 {
 	if (prefix.length() > m_data.length())
 		return false;
@@ -679,7 +679,7 @@ cppstr::cppString cppstr::cppString::copyReplaceAll(const cppString& from, const
 	return m_data.compare(0, prefix.length(), prefix.m_data) == 0;
 }
 
- bool cppstr::cppString::startsWith(const char* prefix) const
+ bool cppstr::basic_cppString<char>::startsWith(const char* prefix) const
 {
 	if (prefix == nullptr)
 		throw cppstr::Invalid_Argument("The prefix string cannot be null in startsWith.");
@@ -689,21 +689,21 @@ cppstr::cppString cppstr::cppString::copyReplaceAll(const cppString& from, const
 	return m_data.compare(0, prefix_length, prefix) == 0;
 }
 
- bool cppstr::cppString::startsWith(const String& prefix) const
+ bool cppstr::basic_cppString<char>::startsWith(const String& prefix) const
 {
 	if (prefix.length() > m_data.length())
 		return false;
 	return m_data.compare(0, prefix.length(), prefix) == 0;
 }
 
- bool cppstr::cppString::startsWith(char ch) const
+ bool cppstr::basic_cppString<char>::startsWith(char ch) const
 {
 	if (m_data.empty())
 		return false;
 	return m_data[0] == ch;
 }
 
- bool cppstr::cppString::endsWith(const cppString& suffix) const
+ bool cppstr::basic_cppString<char>::endsWith(const cppString& suffix) const
 {
 	if (suffix.length() > m_data.length())
 		return false;
@@ -711,7 +711,7 @@ cppstr::cppString cppstr::cppString::copyReplaceAll(const cppString& from, const
 	return m_data.compare(m_data.length() - suffix.length(), suffix.length(), suffix.m_data) == 0;
 }
 
-bool cppstr::cppString::endsWith(const char* suffix) const
+bool cppstr::basic_cppString<char>::endsWith(const char* suffix) const
 {
 	if (suffix == nullptr)
 		throw cppstr::Invalid_Argument("The suffix string cannot be null in endsWith.");
@@ -721,7 +721,7 @@ bool cppstr::cppString::endsWith(const char* suffix) const
 	return m_data.compare(m_data.length() - suffix_length, suffix_length, suffix) == 0;
 }
 
- bool cppstr::cppString::endsWith(const String& suffix) const
+ bool cppstr::basic_cppString<char>::endsWith(const String& suffix) const
 {
 	if (suffix.length() > m_data.length())
 		return false;
@@ -729,149 +729,149 @@ bool cppstr::cppString::endsWith(const char* suffix) const
 
 }
 
- bool cppstr::cppString::endsWith(char ch) const
+ bool cppstr::basic_cppString<char>::endsWith(char ch) const
 {
 	if (m_data.empty())
 		return false;
 	return m_data[m_data.length() - 1] == ch;
 }
 
-bool cppstr::cppString::contains(const cppString& substring) const
+bool cppstr::basic_cppString<char>::contains(const cppString& substring) const
 {
-	return m_data.find(substring.m_data) != cppstr::cppString::npos;
+	return m_data.find(substring.m_data) != cppstr::basic_cppString<char>::npos;
 }
 
-bool cppstr::cppString::contains(const char* substring) const
+bool cppstr::basic_cppString<char>::contains(const char* substring) const
 {
-	return m_data.find(substring) != cppstr::cppString::npos;
+	return m_data.find(substring) != cppstr::basic_cppString<char>::npos;
 }
 
-bool cppstr::cppString::contains(const String& substring) const
+bool cppstr::basic_cppString<char>::contains(const String& substring) const
 {
-    return m_data.find(substring) != cppstr::cppString::npos;
+    return m_data.find(substring) != cppstr::basic_cppString<char>::npos;
 }
 
-bool cppstr::cppString::contains(char ch) const
+bool cppstr::basic_cppString<char>::contains(char ch) const
 {
-    return m_data.find(ch) != cppstr::cppString::npos;
+    return m_data.find(ch) != cppstr::basic_cppString<char>::npos;
 }
 
-bool cppstr::cppString::contains(const std::initializer_list<char>& chars) const
-{
-	return std::any_of(chars.begin(), chars.end(), [this](char ch) {
-		return m_data.find(ch) != cppstr::cppString::npos;
-		});
-}
-
-bool cppstr::cppString::contains(const std::vector<char>& chars) const
+bool cppstr::basic_cppString<char>::contains(const std::initializer_list<char>& chars) const
 {
 	return std::any_of(chars.begin(), chars.end(), [this](char ch) {
-		return m_data.find(ch) != cppstr::cppString::npos;
+		return m_data.find(ch) != cppstr::basic_cppString<char>::npos;
 		});
 }
 
-bool cppstr::cppString::contains(const std::set<char>& chars) const
+bool cppstr::basic_cppString<char>::contains(const std::vector<char>& chars) const
 {
 	return std::any_of(chars.begin(), chars.end(), [this](char ch) {
-		return m_data.find(ch) != cppstr::cppString::npos;
+		return m_data.find(ch) != cppstr::basic_cppString<char>::npos;
 		});
 }
 
-bool cppstr::cppString::contains(const std::initializer_list<String>& substrings) const
+bool cppstr::basic_cppString<char>::contains(const std::set<char>& chars) const
+{
+	return std::any_of(chars.begin(), chars.end(), [this](char ch) {
+		return m_data.find(ch) != cppstr::basic_cppString<char>::npos;
+		});
+}
+
+bool cppstr::basic_cppString<char>::contains(const std::initializer_list<String>& substrings) const
 {
 	return std::any_of(substrings.begin(), substrings.end(), [this](const String& substring) {
-		return m_data.find(substring) != cppstr::cppString::npos;
+		return m_data.find(substring) != cppstr::basic_cppString<char>::npos;
 		});
 }
 
-bool cppstr::cppString::contains(const std::vector<String>& substrings) const
+bool cppstr::basic_cppString<char>::contains(const std::vector<String>& substrings) const
 {
 	return std::any_of(substrings.begin(), substrings.end(), [this](const String& substring) {
-		return m_data.find(substring) != cppstr::cppString::npos;
+		return m_data.find(substring) != cppstr::basic_cppString<char>::npos;
 		});
 }
 
-bool cppstr::cppString::contains(const std::set<String>& substrings) const
+bool cppstr::basic_cppString<char>::contains(const std::set<String>& substrings) const
 {
 	return std::any_of(substrings.begin(), substrings.end(), [this](const String& substring) {
-		return m_data.find(substring) != cppstr::cppString::npos;
+		return m_data.find(substring) != cppstr::basic_cppString<char>::npos;
 		});
 }
 
-bool cppstr::cppString::contains(const std::initializer_list<cppString>& substrings) const
+bool cppstr::basic_cppString<char>::contains(const std::initializer_list<cppString>& substrings) const
 {
 	return std::any_of(substrings.begin(), substrings.end(), [this](const cppString& substring) {
-		return m_data.find(substring.m_data) != cppstr::cppString::npos;
+		return m_data.find(substring.m_data) != cppstr::basic_cppString<char>::npos;
 		});
 }
 
-bool cppstr::cppString::contains(const std::vector<cppString>& substrings) const
+bool cppstr::basic_cppString<char>::contains(const std::vector<cppString>& substrings) const
 {
 	return std::any_of(substrings.begin(), substrings.end(), [this](const cppString& substring) {
-		return m_data.find(substring.m_data) != cppstr::cppString::npos;
+		return m_data.find(substring.m_data) != cppstr::basic_cppString<char>::npos;
 		});
 }
 
-bool cppstr::cppString::contains(const std::set<cppString>& substrings) const
+bool cppstr::basic_cppString<char>::contains(const std::set<cppString>& substrings) const
 {
 	return std::any_of(substrings.begin(), substrings.end(), [this](const cppString& substring) {
-		return m_data.find(substring.m_data) != cppstr::cppString::npos;
+		return m_data.find(substring.m_data) != cppstr::basic_cppString<char>::npos;
 		});
 }
 
-bool cppstr::cppString::contains(const std::initializer_list<const char*>& substrings) const
+bool cppstr::basic_cppString<char>::contains(const std::initializer_list<const char*>& substrings) const
 {
 	return std::any_of(substrings.begin(), substrings.end(), [this](const char* substring) {
-		return m_data.find(substring) != cppstr::cppString::npos;
+		return m_data.find(substring) != cppstr::basic_cppString<char>::npos;
 		});
 }
 
-bool cppstr::cppString::contains(const std::vector<const char*>& substrings) const
+bool cppstr::basic_cppString<char>::contains(const std::vector<const char*>& substrings) const
 {
 	return std::any_of(substrings.begin(), substrings.end(), [this](const char* substring) {
-		return m_data.find(substring) != cppstr::cppString::npos;
+		return m_data.find(substring) != cppstr::basic_cppString<char>::npos;
 		});
 }
 
-bool cppstr::cppString::contains(const std::set<const char*>& substrings) const
+bool cppstr::basic_cppString<char>::contains(const std::set<const char*>& substrings) const
 {
 	return std::any_of(substrings.begin(), substrings.end(), [this](const char* substring) {
-		return m_data.find(substring) != cppstr::cppString::npos;
+		return m_data.find(substring) != cppstr::basic_cppString<char>::npos;
 		});
 }
 
-bool cppstr::cppString::contains(const std::initializer_list<String_view>& substrings) const
+bool cppstr::basic_cppString<char>::contains(const std::initializer_list<String_view>& substrings) const
 {
 	return std::any_of(substrings.begin(), substrings.end(), [this](const String_view& substring) {
-		return m_data.find(substring) != cppstr::cppString::npos;
+		return m_data.find(substring) != cppstr::basic_cppString<char>::npos;
 		});
 }
 
-bool cppstr::cppString::contains(const std::vector<String_view>& substrings) const
+bool cppstr::basic_cppString<char>::contains(const std::vector<String_view>& substrings) const
 {
 	return std::any_of(substrings.begin(), substrings.end(), [this](const String_view& substring) {
-		return m_data.find(substring) != cppstr::cppString::npos;
+		return m_data.find(substring) != cppstr::basic_cppString<char>::npos;
 		});
 }
 
-bool cppstr::cppString::contains(const std::set<String_view>& substrings) const
+bool cppstr::basic_cppString<char>::contains(const std::set<String_view>& substrings) const
 {
 	return std::any_of(substrings.begin(), substrings.end(), [this](const String_view& substring) {
-		return m_data.find(substring) != cppstr::cppString::npos;
+		return m_data.find(substring) != cppstr::basic_cppString<char>::npos;
 		});
 }
 
-void cppstr::cppString::push_back(char c)
+void cppstr::basic_cppString<char>::push_back(char c)
 {
     m_data.push_back(c);
 }
 
-void cppstr::cppString::pop_back()
+void cppstr::basic_cppString<char>::pop_back()
 {
     m_data.pop_back();
 }
 
-bool cppstr::cppString::matches(const cppString& pattern) const
+bool cppstr::basic_cppString<char>::matches(const cppString& pattern) const
 {
     try
     {
@@ -883,7 +883,7 @@ bool cppstr::cppString::matches(const cppString& pattern) const
     catch (...) { throw cppstr::Invalid_Operation("An unknown error occurred during regex matching.");  }
 }
 
-bool cppstr::cppString::matches(const char* pattern) const
+bool cppstr::basic_cppString<char>::matches(const char* pattern) const
 {
     try
     {
@@ -895,7 +895,7 @@ bool cppstr::cppString::matches(const char* pattern) const
     catch (...) { throw cppstr::Invalid_Operation("An unknown error occurred during regex matching.");}
 }
 
-bool cppstr::cppString::matches(const String& pattern) const
+bool cppstr::basic_cppString<char>::matches(const String& pattern) const
 {
     try
     {
@@ -907,7 +907,7 @@ bool cppstr::cppString::matches(const String& pattern) const
 	catch (...) { throw cppstr::Invalid_Operation("An unknown error occurred during regex matching."); }
 }
 
-void cppstr::cppString::regexReplace(const cppString& pattern, const cppString& replacement)
+void cppstr::basic_cppString<char>::regexReplace(const cppString& pattern, const cppString& replacement)
 {
     try
     {
@@ -919,7 +919,7 @@ void cppstr::cppString::regexReplace(const cppString& pattern, const cppString& 
     catch (...) { throw cppstr::Invalid_Operation("An unknown error occurred during regex replacement."); }
 }
 
-void cppstr::cppString::regexReplace(const char* pattern, const char* replacement)
+void cppstr::basic_cppString<char>::regexReplace(const char* pattern, const char* replacement)
 {
 	try
 	{
@@ -931,7 +931,7 @@ void cppstr::cppString::regexReplace(const char* pattern, const char* replacemen
 	catch (...) { throw cppstr::Invalid_Operation("An unknown error occurred during regex replacement."); }
 }
 
-void cppstr::cppString::regexReplace(const String& pattern, const String& replacement)
+void cppstr::basic_cppString<char>::regexReplace(const String& pattern, const String& replacement)
 {
     try
     {
@@ -943,7 +943,7 @@ void cppstr::cppString::regexReplace(const String& pattern, const String& replac
 	catch (...) { throw cppstr::Invalid_Operation("An unknown error occurred during regex replacement."); }
 }
 
-cppstr::cppString& cppstr::cppString::fromWide(const wString& wideStr)
+cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::fromWide(const wString& wideStr)
 {
 	if (wideStr.empty())
 	{
@@ -960,7 +960,7 @@ cppstr::cppString& cppstr::cppString::fromWide(const wString& wideStr)
 	return *this;
 }
 
-std::wstring cppstr::cppString::toWide() const
+std::wstring cppstr::basic_cppString<char>::toWide() const
 {
 	if (m_data.empty())
 	{
@@ -974,7 +974,7 @@ std::wstring cppstr::cppString::toWide() const
 	return wideStr;
 }
 
-std::vector<cppstr::cppString> cppstr::cppString::split(const cppString& delimiter) const
+std::vector<cppstr::basic_cppString<char>> cppstr::basic_cppString<char>::split(const cppString& delimiter) const
 {
 	if (delimiter.empty())
 		throw cppstr::Invalid_Argument("Delimiter cannot be empty in split.");
@@ -982,14 +982,14 @@ std::vector<cppstr::cppString> cppstr::cppString::split(const cppString& delimit
 	if (m_data.empty())
 		return {};
 
-	if (m_data.find(delimiter.m_data) == cppstr::cppString::npos)
+	if (m_data.find(delimiter.m_data) == cppstr::basic_cppString<char>::npos)
 		return { *this }; // Return the whole string if delimiter not found
 
-	std::vector<cppstr::cppString> tokens;
+	std::vector<cppstr::basic_cppString<char>> tokens;
 	pos_type start = 0;
 	pos_type end = m_data.find(delimiter.m_data);
 
-	while (end != cppstr::cppString::npos) {
+	while (end != cppstr::basic_cppString<char>::npos) {
 		if (end != start) { // Avoid adding empty tokens
 			tokens.emplace_back(m_data.substr(start, end - start));
 		}
@@ -1009,7 +1009,7 @@ std::vector<cppstr::cppString> cppstr::cppString::split(const cppString& delimit
 	return tokens;
 }
 
-std::vector<cppstr::cppString> cppstr::cppString::split(const char* delimiter) const
+std::vector<cppstr::basic_cppString<char>> cppstr::basic_cppString<char>::split(const char* delimiter) const
 {
 	if (delimiter == nullptr || *delimiter == '\0')
 		throw cppstr::Invalid_Argument("Delimiter cannot be null or empty in split.");
@@ -1017,14 +1017,14 @@ std::vector<cppstr::cppString> cppstr::cppString::split(const char* delimiter) c
 	if (m_data.empty())
 		return {};
 
-	if (m_data.find(delimiter) == cppstr::cppString::npos)
+	if (m_data.find(delimiter) == cppstr::basic_cppString<char>::npos)
 		return { *this }; // Return the whole string if delimiter not found
 
-	std::vector<cppstr::cppString> tokens;
+	std::vector<cppstr::basic_cppString<char>> tokens;
 	pos_type start = 0;
 	pos_type end = m_data.find(delimiter);
 
-	while (end != cppstr::cppString::npos) {
+	while (end != cppstr::basic_cppString<char>::npos) {
 		if (end != start) { // Avoid adding empty tokens
 			tokens.emplace_back(m_data.substr(start, end - start));
 		}
@@ -1042,7 +1042,7 @@ std::vector<cppstr::cppString> cppstr::cppString::split(const char* delimiter) c
 	return tokens;
 }
 
-std::vector<cppstr::cppString> cppstr::cppString::split(const String& delimiter) const
+std::vector<cppstr::basic_cppString<char>> cppstr::basic_cppString<char>::split(const String& delimiter) const
 {
 	if (delimiter.empty())
 		throw cppstr::Invalid_Argument("Delimiter cannot be empty in split.");
@@ -1050,14 +1050,14 @@ std::vector<cppstr::cppString> cppstr::cppString::split(const String& delimiter)
 	if (m_data.empty())
 		return {};
 
-	if (m_data.find(delimiter) == cppstr::cppString::npos)
+	if (m_data.find(delimiter) == cppstr::basic_cppString<char>::npos)
 		return { *this }; // Return the whole string if delimiter not found
 
-	std::vector<cppstr::cppString> tokens;
+	std::vector<cppstr::basic_cppString<char>> tokens;
 	pos_type start = 0;
 	pos_type end = m_data.find(delimiter);
 
-	while (end != cppstr::cppString::npos) {
+	while (end != cppstr::basic_cppString<char>::npos) {
 		if (end != start) { // Avoid adding empty tokens
 			tokens.emplace_back(m_data.substr(start, end - start));
 		}
@@ -1075,19 +1075,19 @@ std::vector<cppstr::cppString> cppstr::cppString::split(const String& delimiter)
 	return tokens;
 }
 
-std::vector<cppstr::cppString> cppstr::cppString::split(char delimiter) const
+std::vector<cppstr::basic_cppString<char>> cppstr::basic_cppString<char>::split(char delimiter) const
 {
 	if (m_data.empty())
 		return {};
 
-	if (m_data.find(delimiter) == cppstr::cppString::npos)
+	if (m_data.find(delimiter) == cppstr::basic_cppString<char>::npos)
 		return { *this }; // Return the whole string if delimiter not found
 
-	std::vector<cppstr::cppString> tokens;
+	std::vector<cppstr::basic_cppString<char>> tokens;
 	pos_type start = 0;
 	pos_type end = m_data.find(delimiter);
 
-	while (end != cppstr::cppString::npos) {
+	while (end != cppstr::basic_cppString<char>::npos) {
 		if (end != start) { // Avoid adding empty tokens
 			tokens.emplace_back(m_data.substr(start, end - start));
 		}
@@ -1105,7 +1105,7 @@ std::vector<cppstr::cppString> cppstr::cppString::split(char delimiter) const
 	return tokens;
 }
 
-cppstr::cppString::size_type cppstr::cppString::findFirstOf(const cppString& chars, pos_type pos) const
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::findFirstOf(const cppString& chars, pos_type pos) const
 {
 	if (chars.empty())
 		return npos;
@@ -1119,7 +1119,7 @@ cppstr::cppString::size_type cppstr::cppString::findFirstOf(const cppString& cha
 	return m_data.find_first_of(chars.m_data, pos);
 }
 
-cppstr::cppString::size_type cppstr::cppString::findFirstOf(const char* chars, pos_type pos) const
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::findFirstOf(const char* chars, pos_type pos) const
 {
 	if (chars == nullptr || *chars == '\0')
 		return npos;
@@ -1133,7 +1133,7 @@ cppstr::cppString::size_type cppstr::cppString::findFirstOf(const char* chars, p
 	return m_data.find_first_of(chars, pos);
 }
 
-cppstr::cppString::size_type cppstr::cppString::findFirstOf(const String& chars, pos_type pos) const
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::findFirstOf(const String& chars, pos_type pos) const
 {
 	if (chars.empty())
 		return npos;
@@ -1147,12 +1147,12 @@ cppstr::cppString::size_type cppstr::cppString::findFirstOf(const String& chars,
 	return m_data.find_first_of(chars, pos);
 }
 
-cppstr::cppString::size_type cppstr::cppString::findFirstOf(char ch, pos_type pos) const
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::findFirstOf(char ch, pos_type pos) const
 {
 	return m_data.find(ch, pos);
 }
 
-cppstr::cppString::size_type cppstr::cppString::findLastOf(const cppString& chars, pos_type pos) const
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::findLastOf(const cppString& chars, pos_type pos) const
 {
 	if (chars.empty())
 		return npos;
@@ -1166,7 +1166,7 @@ cppstr::cppString::size_type cppstr::cppString::findLastOf(const cppString& char
 	return m_data.find_last_of(chars.m_data, pos);
 }
 
-cppstr::cppString::size_type cppstr::cppString::findLastOf(const char* chars, pos_type pos) const
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::findLastOf(const char* chars, pos_type pos) const
 {
 	if (chars == nullptr || *chars == '\0')
 		return npos;
@@ -1180,7 +1180,7 @@ cppstr::cppString::size_type cppstr::cppString::findLastOf(const char* chars, po
 	return m_data.find_last_of(chars, pos);
 }
 
-cppstr::cppString::size_type cppstr::cppString::findLastOf(const String& chars, pos_type pos) const
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::findLastOf(const String& chars, pos_type pos) const
 {
 	if (chars.empty())
 		return npos;
@@ -1194,32 +1194,32 @@ cppstr::cppString::size_type cppstr::cppString::findLastOf(const String& chars, 
 	return m_data.find_last_of(chars, pos);
 }
 
-cppstr::cppString::size_type cppstr::cppString::findLastOf(char ch, pos_type pos) const
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::findLastOf(char ch, pos_type pos) const
 {
 	return m_data.find_last_of(ch, pos);
 }
 
-cppstr::cppString::size_type cppstr::cppString::UTF8Length() const
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::UTF8Length() const
 {
 	return cppstr::utf8::length(*this);
 }
 
-cppstr::cppString::size_type cppstr::cppString::UTF8CharCount() const
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::UTF8CharCount() const
 {
 	return cppstr::utf8::length(*this);
 }
 
-cppstr::cppString cppstr::cppString::UTF8SubString(size_type start, size_type length) const
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::UTF8SubString(size_type start, size_type length) const
 {
 	return cppstr::utf8::sub(*this, start, length);
 }
 
-cppstr::cppString cppstr::cppString::UTF8SubString(cppstr::cppString::size_type start) const
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::UTF8SubString(cppstr::basic_cppString<char>::size_type start) const
 {
 	return cppstr::utf8::sub(*this, start);
 }
 
-cppstr::cppString cppstr::cppString::UTF8SubString(size_type start, size_type end, size_type length) const
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::UTF8SubString(size_type start, size_type end, size_type length) const
 {
 	if (m_data.empty())
 		throw cppstr::Invalid_Operation("Cannot call UTF8Substring on an empty string.");
@@ -1238,222 +1238,222 @@ cppstr::cppString cppstr::cppString::UTF8SubString(size_type start, size_type en
 	return cppstr::utf8::sub(*this, start, length);
 }
 
-void cppstr::cppString::swap(cppString& other) noexcept
+void cppstr::basic_cppString<char>::swap(cppString& other) noexcept
 {
 	m_data.swap(other.m_data);
 }
 
-bool cppstr::cppString::is_clear() const noexcept
+bool cppstr::basic_cppString<char>::is_clear() const noexcept
 {
 	return empty();
 }
 
-bool cppstr::cppString::is_empty() const noexcept
+bool cppstr::basic_cppString<char>::is_empty() const noexcept
 {
 	return empty();
 }
 
-bool cppstr::cppString::is_not_empty() const noexcept
+bool cppstr::basic_cppString<char>::is_not_empty() const noexcept
 {
 	return !empty();
 }
 
-bool cppstr::cppString::is_not_clear() const noexcept
+bool cppstr::basic_cppString<char>::is_not_clear() const noexcept
 {
 	return !empty();
 }
 
-bool cppstr::cppString::is_whitespace() const noexcept
+bool cppstr::basic_cppString<char>::is_whitespace() const noexcept
 {
 
 	return std::all_of(m_data.begin(), m_data.end(), [](unsigned char c) { return std::isspace(c); });
 }
 
-bool cppstr::cppString::is_not_whitespace() const noexcept
+bool cppstr::basic_cppString<char>::is_not_whitespace() const noexcept
 {
 	return !is_whitespace();
 }
 
-bool cppstr::cppString::is_digit() const noexcept
+bool cppstr::basic_cppString<char>::is_digit() const noexcept
 {
 	return std::all_of(m_data.begin(), m_data.end(), [](unsigned char c) { return std::isdigit(c); });
 }
 
-bool cppstr::cppString::is_not_digit() const noexcept
+bool cppstr::basic_cppString<char>::is_not_digit() const noexcept
 {
 	return !is_digit();
 }
 
-bool cppstr::cppString::is_alpha() const noexcept
+bool cppstr::basic_cppString<char>::is_alpha() const noexcept
 {
 	return std::all_of(m_data.begin(), m_data.end(), [](unsigned char c) { return std::isalpha(c); });
 }
 
-bool cppstr::cppString::is_not_alpha() const noexcept
+bool cppstr::basic_cppString<char>::is_not_alpha() const noexcept
 {
 	return !is_alpha();
 }
 
-bool cppstr::cppString::is_alnum() const noexcept
+bool cppstr::basic_cppString<char>::is_alnum() const noexcept
 {
 	return std::all_of(m_data.begin(), m_data.end(), [](unsigned char c) { return std::isalnum(c); });
 }
 
-bool cppstr::cppString::is_not_alnum() const noexcept
+bool cppstr::basic_cppString<char>::is_not_alnum() const noexcept
 {
 	return !is_alnum();
 }
 
-bool cppstr::cppString::is_lower() const noexcept
+bool cppstr::basic_cppString<char>::is_lower() const noexcept
 {
 	return std::all_of(m_data.begin(), m_data.end(), [](unsigned char c) { return std::islower(c); });
 }
 
-bool cppstr::cppString::is_not_lower() const noexcept
+bool cppstr::basic_cppString<char>::is_not_lower() const noexcept
 {
 	return !is_lower();
 }
 
-bool cppstr::cppString::is_upper() const noexcept
+bool cppstr::basic_cppString<char>::is_upper() const noexcept
 {
 	return std::all_of(m_data.begin(), m_data.end(), [](unsigned char c) { return std::isupper(c); });
 }
 
-bool cppstr::cppString::is_not_upper() const noexcept
+bool cppstr::basic_cppString<char>::is_not_upper() const noexcept
 {
 	return !is_upper();
 }
 
-bool cppstr::cppString::is_ascii() const noexcept
+bool cppstr::basic_cppString<char>::is_ascii() const noexcept
 {
 	return std::all_of(m_data.begin(), m_data.end(), [](unsigned char c) { return c <= 127; });
 }
 
-bool cppstr::cppString::is_not_ascii() const noexcept
+bool cppstr::basic_cppString<char>::is_not_ascii() const noexcept
 {
 	return !is_ascii();
 }
 
-bool cppstr::cppString::is_printable() const noexcept
+bool cppstr::basic_cppString<char>::is_printable() const noexcept
 {
 	return std::all_of(m_data.begin(), m_data.end(), [](unsigned char c) { return std::isprint(c); });
 }
 
-bool cppstr::cppString::is_not_printable() const noexcept
+bool cppstr::basic_cppString<char>::is_not_printable() const noexcept
 {
 	return !is_printable();
 }
 
-bool cppstr::cppString::is_graphical() const noexcept
+bool cppstr::basic_cppString<char>::is_graphical() const noexcept
 {
 	return std::all_of(m_data.begin(), m_data.end(), [](unsigned char c) { return std::isgraph(c); });
 }
 
-bool cppstr::cppString::is_not_graphical() const noexcept
+bool cppstr::basic_cppString<char>::is_not_graphical() const noexcept
 {
 	return !is_graphical();
 }
 
-bool cppstr::cppString::is_punctuation() const noexcept
+bool cppstr::basic_cppString<char>::is_punctuation() const noexcept
 {
 	return std::all_of(m_data.begin(), m_data.end(), [](unsigned char c) { return std::ispunct(c); });
 }
 
-bool cppstr::cppString::is_not_punctuation() const noexcept
+bool cppstr::basic_cppString<char>::is_not_punctuation() const noexcept
 {
 	return !is_punctuation();
 }
 
-bool cppstr::cppString::is_control() const noexcept
+bool cppstr::basic_cppString<char>::is_control() const noexcept
 {
 	return std::all_of(m_data.begin(), m_data.end(), [](unsigned char c) { return std::iscntrl(c); });
 }
 
-bool cppstr::cppString::is_not_control() const noexcept
+bool cppstr::basic_cppString<char>::is_not_control() const noexcept
 {
 	return !is_control();
 }
 
-bool cppstr::cppString::is_hex() const noexcept
+bool cppstr::basic_cppString<char>::is_hex() const noexcept
 {
 	return std::all_of(m_data.begin(), m_data.end(), [](unsigned char c) { return std::isxdigit(c); });
 }
 
-bool cppstr::cppString::is_not_hex() const noexcept
+bool cppstr::basic_cppString<char>::is_not_hex() const noexcept
 {
 	return !is_hex();
 }
 
-bool cppstr::cppString::is_base64() const noexcept
+bool cppstr::basic_cppString<char>::is_base64() const noexcept
 {
 	return std::all_of(m_data.begin(), m_data.end(), [](unsigned char c) {
 		return (std::isalnum(c) || c == '+' || c == '/' || c == '=');
 		});
 }
 
-bool cppstr::cppString::is_not_base64() const noexcept
+bool cppstr::basic_cppString<char>::is_not_base64() const noexcept
 {
 	return !is_base64();
 }
 
-bool cppstr::cppString::is_utf8() const noexcept
+bool cppstr::basic_cppString<char>::is_utf8() const noexcept
 {
 	return cppstr::utf8::is_valid(*this);
 }
 
-bool cppstr::cppString::is_not_utf8() const noexcept
+bool cppstr::basic_cppString<char>::is_not_utf8() const noexcept
 {
 	return !is_utf8();
 }
 
-bool cppstr::cppString::is_regex_string() const noexcept
+bool cppstr::basic_cppString<char>::is_regex_string() const noexcept
 {
 	return std::all_of(m_data.begin(), m_data.end(), [](unsigned char c) {
 		return (std::isalnum(c) || std::ispunct(c) || std::isspace(c));
 		});
 }
 
-bool cppstr::cppString::is_not_regex_string() const noexcept
+bool cppstr::basic_cppString<char>::is_not_regex_string() const noexcept
 {
 	return !is_regex_string();
 }
 
-void cppstr::cppString::reset(const String& _data)
+void cppstr::basic_cppString<char>::reset(const String& _data)
 {
 	m_data = _data;
 }
 
-void cppstr::cppString::reset(String&& _data) noexcept
+void cppstr::basic_cppString<char>::reset(String&& _data) noexcept
 {
 	m_data = std::move(_data);
 }
 
-void cppstr::cppString::reset(const char* _data) noexcept
+void cppstr::basic_cppString<char>::reset(const char* _data) noexcept
 {
 	m_data = _data;
 }
 
-void cppstr::cppString::reset(const cppString& _data)
+void cppstr::basic_cppString<char>::reset(const cppString& _data)
 {
 	m_data = _data.m_data;
 }
 
-void cppstr::cppString::reset(cppString&& _data) noexcept
+void cppstr::basic_cppString<char>::reset(cppString&& _data) noexcept
 {
 	m_data = std::move(_data.m_data);
 }
 
-void cppstr::cppString::reset()
+void cppstr::basic_cppString<char>::reset()
 {
 	m_data.clear();
 }
 
-void cppstr::cppString::reverse()
+void cppstr::basic_cppString<char>::reverse()
 {
 	m_data = cppstr::utf8::reverse(*this).s_str();
 }
 
-cppstr::cppString::size_type cppstr::cppString::count(char ch) const
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::count(char ch) const
 {
 	if (m_data.empty())
 		throw cppstr::Empty_String("Cannot count characters in an empty string.");
@@ -1471,7 +1471,7 @@ cppstr::cppString::size_type cppstr::cppString::count(char ch) const
 	return count;
 }
 
-cppstr::cppString::size_type cppstr::cppString::count(const cppString& str) const
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::count(const cppString& str) const
 {
 	if (m_data.empty())
 		throw cppstr::Empty_String("Cannot count substrings in an empty string.");
@@ -1495,7 +1495,7 @@ cppstr::cppString::size_type cppstr::cppString::count(const cppString& str) cons
 	return count;
 }
 
-cppstr::cppString::size_type cppstr::cppString::count(String_view str) const
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::count(String_view str) const
 {
 	if (m_data.empty())
 		throw cppstr::Empty_String("Cannot count substrings in an empty string.");
@@ -1522,7 +1522,7 @@ cppstr::cppString::size_type cppstr::cppString::count(String_view str) const
 	return count;
 }
 
-void cppstr::cppString::join(cppString data)
+void cppstr::basic_cppString<char>::join(cppString data)
 {
 	if (data.empty())
 		throw cppstr::Invalid_Argument("The string to join cannot be empty.");
@@ -1551,7 +1551,7 @@ void cppstr::cppString::join(cppString data)
 	m_data = std::move(result.m_data);
 }
 
-void cppstr::cppString::join(const String& data)
+void cppstr::basic_cppString<char>::join(const String& data)
 {
 	if (data.empty())
 		throw cppstr::Invalid_Argument("The string to join cannot be empty.");
@@ -1580,7 +1580,7 @@ void cppstr::cppString::join(const String& data)
 	m_data = std::move(result.m_data);
 }
 
-void cppstr::cppString::join(const char* data)
+void cppstr::basic_cppString<char>::join(const char* data)
 {
 	if (data == nullptr || *data == '\0')
 		throw cppstr::Invalid_Argument("The string to join cannot be null or empty.");
@@ -1609,7 +1609,7 @@ void cppstr::cppString::join(const char* data)
 	m_data = std::move(result.m_data);
 }
 
-void cppstr::cppString::join(char data)
+void cppstr::basic_cppString<char>::join(char data)
 {
 	if (m_data.empty())
 		throw cppstr::Empty_String("Cannot join to an empty string.");
@@ -1635,12 +1635,12 @@ void cppstr::cppString::join(char data)
 	m_data = std::move(result.m_data);
 }
 
-cppstr::cppString cppstr::cppString::create()
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::create()
 {
     return cppString{ "" };
 }
 
-istream& operator>>(istream& is, cppstr::cppString& str)
+istream& operator>>(istream& is, cppstr::basic_cppString<char>& str)
 {
     String data;
 
@@ -1650,7 +1650,7 @@ istream& operator>>(istream& is, cppstr::cppString& str)
     return is;
 }
 
-ostream& operator<<(ostream& os, const cppstr::cppString& str)
+ostream& operator<<(ostream& os, const cppstr::basic_cppString<char>& str)
 {
 	return os << str.s_str();
 }
@@ -1661,7 +1661,7 @@ std::istream& cppstr::getline(std::istream& is, cppString& str, char delim)
 	return is;
 }
 
-cppstr::cppString cppstr::operator""_sp(const char* data, size_t size)
+cppstr::basic_cppString<char> cppstr::operator""_sp(const char* data, size_t size)
 {
 	return cppString(data, size);
 }
@@ -1670,32 +1670,32 @@ cppstr::Invalid_Format::Invalid_Format(const String& msg) : String_Error(msg) {}
 
 cppstr::Invalid_Format::Invalid_Format(const char* msg) : String_Error(msg ? msg : "One or more errors occurred during the formatting operation.") {}
 
-cppstr::cppString::size_type cppstr::cppString::find_first_not_of(const cppString& chars, pos_type pos) const noexcept
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::find_first_not_of(const cppString& chars, pos_type pos) const noexcept
 {
 	return m_data.find_first_not_of(chars.m_data, pos);
 }
 
-cppstr::cppString::size_type cppstr::cppString::find_first_not_of(const char* chars, pos_type pos) const noexcept
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::find_first_not_of(const char* chars, pos_type pos) const noexcept
 {
 	return m_data.find_first_not_of(chars, pos);
 }
 
-cppstr::cppString::size_type cppstr::cppString::find_first_not_of(char ch, pos_type pos) const noexcept
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::find_first_not_of(char ch, pos_type pos) const noexcept
 {
 	return m_data.find_first_not_of(ch, pos);
 }
 
-cppstr::cppString::size_type cppstr::cppString::find_last_not_of(const cppString& chars, pos_type pos) const noexcept
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::find_last_not_of(const cppString& chars, pos_type pos) const noexcept
 {
 	return m_data.find_last_not_of(chars.m_data, pos);
 }
 
-cppstr::cppString::size_type cppstr::cppString::find_last_not_of(const char* chars, pos_type pos) const noexcept
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::find_last_not_of(const char* chars, pos_type pos) const noexcept
 {
 	return m_data.find_last_not_of(chars, pos);
 }
 
-cppstr::cppString::size_type cppstr::cppString::find_last_not_of(char ch, pos_type pos) const noexcept
+cppstr::basic_cppString<char>::size_type cppstr::basic_cppString<char>::find_last_not_of(char ch, pos_type pos) const noexcept
 {
 	return m_data.find_last_not_of(ch, pos);
 }
