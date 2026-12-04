@@ -1,14 +1,14 @@
 # Originality / 原创性声明
 
-**cppString** is an independently written library. All 79 published source
+**cppString** is an independently written library. All 80 published source
 files — 40 public headers in `include/cppString/` (8 of them in
-`include/cppString/langcvt/`) and 39 implementations in `src/` — were authored
+`include/cppString/langcvt/`) and 40 implementations in `src/` — were authored
 for this project; every one of them carries an `SPDX-License-Identifier: MIT`
 line and the same copyright notice (`Copyright (c) 2025-2026 Ender_`). The
 project is distributed under the [MIT License](LICENSE).
 
-本项目的 79 个文件（40 个公开头文件位于 `include/cppString/`，其中 8 个位于
-`include/cppString/langcvt/`，39 个实现文件位于 `src/`）均为独立编写，统一带有 SPDX
+本项目的 80 个文件（40 个公开头文件位于 `include/cppString/`，其中 8 个位于
+`include/cppString/langcvt/`，40 个实现文件位于 `src/`）均为独立编写，统一带有 SPDX
 标识与版权声明，采用 MIT 许可。其中 `macro.h` 是 header-only 模块，没有对应的
 实现文件。**没有复制、移植或改写任何第三方库的源代码**，也没有任何
 第三方运行时依赖：实现只使用 C++23 标准库与系统 API（Windows 下 `file` 模块通过
@@ -317,6 +317,14 @@ unsafe `getenv` call in the colour module with `_dupenv_s`. No source file was
 added or removed and no third-party code was introduced. The published source
 total remains 79 files (5 new runtime assertions, 1574 in total).
 
+7.11.0 adds `src/translate_online.cpp` and extends `translate.h` with real
+network translation. URL construction, response parsing, HTML entity decoding
+and the injectable transport are original code built only on C++23 facilities
+and this library's own `csurl` / `json` / `url` / `utf8` headers. No translation
+SDK, client library, dictionary corpus or third-party source was copied or
+embedded; the service is reached through the project's own HTTP client. The
+published source total is 80 files (17 new runtime assertions, 1591 in total).
+
 7.4.0 在 `include/cppString/langcvt/` 下新增四个编译型语言适配器——
 `ccvt.h` / `cppcvt.h` / `rustcvt.h` / `c#cvt.h` 与实现 `ccvt.cpp`、
 `cppcvt.cpp`、`rustcvt.cpp`、`csharpcvt.cpp`——并在 `langcvt.h` / `langcvt.cpp`
@@ -384,6 +392,12 @@ WPS / 微软源码、示例文档正文或第三方代码；离线测试自行�
 修正翻译模块的 Auto 语言中转、TSV 分隔符校验与内联标点空格规则，并把彩色
 模块中不安全的 `getenv` 调用换成 `_dupenv_s`。没有新增或删除源文件，也没有
 引入第三方代码。发布源文件总数仍为 79 个（新增 5 项运行期断言，共 1574 项）。
+
+7.11.0 新增 `src/translate_online.cpp` 并扩展 `translate.h`，接入真正的联网
+翻译。URL 构造、响应解析、HTML 实体解码与可注入传输层均为原创实现，仅依赖
+C++23 标准库与本库自身的 `csurl` / `json` / `url` / `utf8` 头文件；没有复制或
+嵌入任何翻译 SDK、客户端库、词典语料或第三方源码，服务调用走项目自带 HTTP
+客户端。发布源文件总数为 80 个（新增 17 项运行期断言，共 1591 项）。
 
 The 7.2.0 release promotes the previous `7.2.0-snapshot` to an official
 release. It only finalizes version metadata: `CPPSTRING_VERSION` is the plain

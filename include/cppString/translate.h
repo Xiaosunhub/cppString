@@ -142,6 +142,65 @@ namespace cppstr::translate
 		Language from = Language::Auto);
 	CPPSTRING_EXPORT cppString to_chinese(const cppString& text,
 		Language from = Language::Auto);
+
+	// ---- online translation (7.11.0) ----
+
+	enum class OnlineProvider
+	{
+		MyMemory, // https://api.mymemory.translated.net/get
+		Google    // https://translate.googleapis.com/translate_a/single
+	};
+
+	struct CPPSTRING_EXPORT OnlineOptions
+	{
+		OnlineProvider provider = OnlineProvider::MyMemory;
+		cppString api_key{};                       // optional, appended when supported
+		int timeout_ms = 15000;
+		bool decode_entities = true;               // decode &#39; &amp; ... in replies
+		// Test / custom transport. When set, it receives the fully built URL
+		// and its return value is used verbatim as the response body; the
+		// default performs a real request through cppstr::csurl.
+		std::function<cppString(const cppString&)> fetch{};
+	};
+
+	struct CPPSTRING_EXPORT OnlineResult
+	{
+		bool ok = false;
+		cppString text{};
+		cppString error{};
+		int status = 0;
+
+		explicit operator bool() const noexcept { return ok; }
+	};
+
+	// Builds the provider-specific GET URL, with the text percent-encoded.
+	CPPSTRING_EXPORT cppString online_request_url(const cppString& text,
+		Language from, Language to,
+		const OnlineOptions& options = OnlineOptions{});
+
+	// Parses a provider response without performing any network access.
+	CPPSTRING_EXPORT OnlineResult parse_online_response(const cppString& body,
+		OnlineProvider provider = OnlineProvider::MyMemory,
+		bool decode_entities = true);
+
+	// Full-sentence translation through the chosen provider. Failures are
+	// returned as OnlineResult (never thrown) so callers can fall back.
+	CPPSTRING_EXPORT OnlineResult online_translate(const cppString& text,
+		Language from, Language to,
+		const OnlineOptions& options = OnlineOptions{});
+
+	// Word / phrase lookup is the same network call with a shorter input.
+	CPPSTRING_EXPORT OnlineResult online_lookup(const cppString& word,
+		Language from, Language to,
+		const OnlineOptions& options = OnlineOptions{});
+
+	// Backend for Translator::set_backend: returns the translated text on
+	// success and an empty string on failure, which triggers dictionary
+	// fallback. enable_online is the convenience form.
+	CPPSTRING_EXPORT std::function<cppString(const cppString&, Language, Language)>
+		online_backend(const OnlineOptions& options = OnlineOptions{});
+	CPPSTRING_EXPORT void enable_online(Translator& translator,
+		const OnlineOptions& options = OnlineOptions{});
 }
 
 #endif

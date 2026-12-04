@@ -17,8 +17,28 @@ and everyday text work.
 经典字符串算法、编译期字符串概念、Excel（.xlsx）工作簿、
 WPS 文字 / Word（.docx）文档解析、Markdown 读写、离线翻译、文本处理等一系列独立模块。
 
-当前版本：`7.10.1`（整体修 bug 补丁）。
-Current release: **7.10.1** — bug-fix patch.
+当前版本：`7.11.0`（翻译模块支持联网查询与整句翻译）。
+Current release: **7.11.0** — online dictionary lookup and sentence translation.
+
+> **7.11.0** — extends `translate` with real network translation. The built-in
+> dictionary stays offline and tiny, but `online_translate` / `online_lookup`
+> send the whole text (not individual words) to public MyMemory or Google
+> endpoints through the existing `csurl` client, so full sentences translate
+> naturally. `OnlineOptions::fetch` can inject a custom transport (the test
+> suite uses it to stay offline), responses are parsed without third-party
+> code, HTML entities are decoded, and `enable_online` wires the service into
+> `Translator` with automatic dictionary fallback on failure. Verified live:
+> 「今天天气很好，我们去公园吧。」→ "The weather is nice today. Let's go to
+> the park." 17 new assertions (1591 total).
+>
+> **7.11.0**：翻译模块接入真正的联网翻译。内置词典仍保持离线且精简，
+> `online_translate` / `online_lookup` 通过既有 `csurl` 客户端把**整段文本**
+> （不是逐个单词）发给公开的 MyMemory 或 Google 接口，因此整句翻译自然流畅。
+> `OnlineOptions::fetch` 可注入自定义传输层（测试借此保持离线），响应解析与
+> HTML 实体解码均为原创代码；`enable_online` 把在线服务接入 `Translator`，
+> 失败时自动回退内置词典。已实测：「今天天气很好，我们去公园吧。」→
+> "The weather is nice today. Let's go to the park." 新增 17 项断言（共 1591 项）。
+>
 
 > **7.10.1** — fixes several edge cases found after 7.10.0: `Auto -> Auto`
 > translation now pivots through English for Japanese/Korean and other
@@ -1023,12 +1043,19 @@ Offline dictionary translation with language detection and extensible pairs:
   / `dump_tsv` for plain-text maintenance; custom entries override built-ins.
 - `Translator::set_backend` delegates to an online service; an empty backend
   result falls back to the dictionary, so the module stays offline by default.
+- 7.11.0 adds `online_translate` / `online_lookup` for real network queries:
+  the whole sentence is sent to MyMemory (default) or Google via `csurl`,
+  `OnlineOptions::fetch` allows a custom transport, and `enable_online`
+  attaches it to a `Translator` with dictionary fallback.
 
 ```cpp
 #include <cppString/translate.h>
 
 cppstr::translate::Translator tr;
 String en = static_cast<String>(tr.to_english("你好，世界！"));  // Hello, world!
+
+cppstr::translate::enable_online(tr);  // full sentences via public API
+String sentence = static_cast<String>(tr.to_english("今天天气很好，我们去公园吧。"));
 ```
 
 ### `coloroutput.h` — `cppstr::coloroutput`
@@ -1154,7 +1181,7 @@ An overlay / upstream port can use `vcpkg_cmake_config_fixup`:
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Xiaosunhub/cppString
-    REF v7.10.1
+    REF v7.11.0
     SHA512 <sha512 of the release tarball>
 )
 vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
@@ -1169,7 +1196,7 @@ about licensing and provenance — see [ORIGINALITY.md](ORIGINALITY.md).
 
 构建需要 C++23 编译器与 CMake 3.20+，无第三方依赖；安装后用
 `#include <cppString/xxx.h>`，链接 `cppString::cppString`。
-1574 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
+1591 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
 （不入库），由本地 `release.bat` 门禁脚本在每次发布前编译运行。
 
 ## Repository layout
@@ -1235,14 +1262,14 @@ the same split.
 │       ├── cppcvt.h               # C++ compile-and-run
 │       ├── rustcvt.h              # Rust compile-and-run
 │       └── c#cvt.h                # C# compile-and-run (namespace cppstr::csharpcvt)
-├── src/                           # 39 implementation files (never installed)
+├── src/                           # 40 implementation files (never installed)
 ├── ORIGINALITY.md                 # source provenance / 原创性声明
 ├── README.md
 ├── LICENSE
 └── .gitignore
 ```
 
-The 1574-assertion test suite (`testCppString.cpp`) is used by the local build
+The 1591-assertion test suite (`testCppString.cpp`) is used by the local build
 gate but is intentionally kept out of the published repository.
 
 ## License / 许可
