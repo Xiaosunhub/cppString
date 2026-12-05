@@ -8,7 +8,8 @@ binary parsing, file system operations, regular expressions, date/time,
 external command execution, cross-language code execution, classic string
 algorithms, compile-time string concepts, Excel (.xlsx) workbooks,
 WPS Writer / Word (.docx) document parsing, Markdown reading / rendering,
-PDF reading / editing, and everyday text work.
+PDF reading / editing, `std::string_view`-aligned non-owning string
+views, and everyday text work.
 
 一个现代 C++23 字符串工具库：与 `std::string` 对齐的核心类 `cppstr::cppString`，
 外加 UTF-8、编解码、数据交换（JSON / CSV / INI / TOML / URI）、网页读取、国际化处理、
@@ -16,11 +17,43 @@ PDF reading / editing, and everyday text work.
 文件系统操作、正则表达式、日期时间、外部命令执行、跨语言代码执行、
 经典字符串算法、编译期字符串概念、Excel（.xlsx）工作簿、
 WPS 文字 / Word（.docx）文档解析、Markdown 读写、离线翻译、PDF 读取编辑、
-文本处理等一系列独立模块。
+与 `std::string_view` 对齐的非拥有字符串视图、文本处理等一系列独立模块。
 
-当前版本：`8.1.0`（新增 pdf 模块：WPS PDF / 通用 PDF 输入读取与编辑）。
-Current release: **8.1.0** — new `pdf` module for reading and editing PDF documents.
+当前版本：`9.0.0`（新增 cppString_view 模块：对齐 std::string_view 的字符串视图）。
+Current release: **9.0.0** — new `cppString_view` module aligned with `std::string_view`.
 
+> **9.0.0** — new `cppString_view` module: `cppstr::basic_cppString_view
+<CharT, Traits>` is a non-owning, read-only view over a contiguous character
+sequence, modelled on `std::basic_string_view` and aligned with the C++17/20/23
+API surface — construction from pointers, pointer+count, iterator pairs, any
+borrowed contiguous range (cppString, std::string, std::vector<CharT>, ...) and
+std::basic_string_view; the full observer set (`size`/`empty`/`data`/`at`,
+`front`/`back`, `remove_prefix`/`remove_suffix`, `swap`); `substr`, `copy` and
+five `compare` overloads; C++20 `starts_with` / `ends_with` and C++23
+`contains`; the complete `find` family with three overloads each; `==` and
+`<=>` comparisons against views and plain C strings in both directions;
+`std::hash` and `std::formatter` specialisations; and `_csv` user-defined
+literals in `cppstr::string_view_literals` mirroring `std`'s `"sv"`. Aliases
+`cppString_view`, `wcppString_view`, `u8cppString_view`, `u16cppString_view`
+and `u32cppString_view` mirror the core-class alias family. Bounds errors throw
+`cppstr::Index_Out_Of_Range` like the rest of the library, and the module is
+fully header-only. 78 new assertions (1724 total).
+>
+> **9.0.0** — 新增 `cppString_view` 模块：`cppstr::basic_cppString_view
+<CharT, Traits>` 是对齐 `std::basic_string_view` 的非拥有只读视图，覆盖
+C++17/20/23 的 API 面——支持从指针、指针+长度、迭代器对、任意 borrowed
+连续范围（cppString、std::string、std::vector<CharT> 等）以及
+std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`、
+`front`/`back`、`remove_prefix`/`remove_suffix`、`swap`）；`substr`、`copy`
+与五个 `compare` 重载；C++20 `starts_with` / `ends_with` 与 C++23
+`contains`；完整的 `find` 家族（各三种重载）；针对视图与 C 字符串的双向
+`==` / `<=>` 比较；`std::hash` 与 `std::formatter` 特化；并在
+`cppstr::string_view_literals` 中提供与 std `"sv"` 对应的 `_csv` 字面量。
+别名 `cppString_view`、`wcppString_view`、`u8cppString_view`、
+`u16cppString_view`、`u32cppString_view` 与核心类的别名族一一对应。
+越界错误与其余模块一致抛出 `cppstr::Index_Out_Of_Range`，整个模块为
+纯头文件实现。新增 78 项断言（共 1724 项）。
+>
 > **8.1.0** — new `cppstr::pdf` module: read and edit PDF documents with no
 > third-party dependencies. The parser understands the classic `xref` table
 > and the PDF 1.5 cross-reference *stream* (including compressed object
@@ -1257,7 +1290,7 @@ An overlay / upstream port can use `vcpkg_cmake_config_fixup`:
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Xiaosunhub/cppString
-    REF v8.1.0
+    REF v9.0.0
     SHA512 <sha512 of the release tarball>
 )
 vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
@@ -1272,7 +1305,7 @@ about licensing and provenance — see [ORIGINALITY.md](ORIGINALITY.md).
 
 构建需要 C++23 编译器与 CMake 3.20+，无第三方依赖；安装后用
 `#include <cppString/xxx.h>`，链接 `cppString::cppString`。
-1646 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
+1724 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
 （不入库），由本地 `release.bat` 门禁脚本在每次发布前编译运行。
 
 ## Repository layout
@@ -1296,7 +1329,7 @@ the same split.
 ├── CMakeLists.txt                  # build, install, package export
 ├── cmake/
 │   └── cppStringConfig.cmake.in
-├── include/cppString/             # public headers only (41 × .h, 8 in langcvt/)
+├── include/cppString/             # public headers only (42 × .h, 8 in langcvt/)
 │   ├── cppString.h                # core class, version macros, exceptions
 │   ├── utf8.h                     # UTF-8, display width, BOM helpers
 │   ├── algorithm.h                # KMP/Rabin-Karp search, LCS, permutations, RLE
@@ -1307,6 +1340,7 @@ the same split.
 │   ├── translate.h                # offline dictionary translation (zh/en + custom)
 │   ├── coloroutput.h              # ANSI SGR console colours + Windows VT mode
 │   ├── pdf.h                      # PDF read/edit: xref, FlateDecode, text, save
+│   ├── cppString_view.h           # std::string_view-aligned non-owning view
 │   ├── coding.h                   # base64/base32/base58/hex/radix, ciphers, morse
 │   ├── method.h                   # text utilities, diff, padding/repetition
 │   ├── path.h                     # path manipulation
@@ -1346,7 +1380,7 @@ the same split.
 └── .gitignore
 ```
 
-The 1646-assertion test suite (`testCppString.cpp`) is used by the local build
+The 1724-assertion test suite (`testCppString.cpp`) is used by the local build
 gate but is intentionally kept out of the published repository.
 
 ## License / 许可

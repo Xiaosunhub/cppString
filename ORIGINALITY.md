@@ -1,13 +1,13 @@
 # Originality / 原创性声明
 
-**cppString** is an independently written library. All 82 published source
-files — 41 public headers in `include/cppString/` (8 of them in
+**cppString** is an independently written library. All 83 published source
+files — 42 public headers in `include/cppString/` (8 of them in
 `include/cppString/langcvt/`) and 41 implementations in `src/` — were authored
 for this project; every one of them carries an `SPDX-License-Identifier: MIT`
 line and the same copyright notice (`Copyright (c) 2025-2026 Ender_`). The
 project is distributed under the [MIT License](LICENSE).
 
-本项目的 82 个文件（41 个公开头文件位于 `include/cppString/`，其中 8 个位于
+本项目的 83 个文件（42 个公开头文件位于 `include/cppString/`，其中 8 个位于
 `include/cppString/langcvt/`，41 个实现文件位于 `src/`）均为独立编写，统一带有 SPDX
 标识与版权声明，采用 MIT 许可。其中 `macro.h` 是 header-only 模块，没有对应的
 实现文件。**没有复制、移植或改写任何第三方库的源代码**，也没有任何
@@ -325,6 +325,16 @@ string core; the `char` specialisation is the pre-existing implementation
 moved under the new name with an extended set of standard typedefs. No third-
 party code, STL implementation or generated source was copied. The published
 source total stays at 80 files (13 new runtime assertions, 1604 in total).
+
+9.0.0 adds `cppString_view.h` (`cppstr::basic_cppString_view`), one more
+header-only file written from scratch: a non-owning read-only view aligned
+with `std::basic_string_view`'s C++17/20/23 API surface (range and iterator
+construction, observers, modifiers, substr/copy/compare, starts_with/ends_with/
+contains, the find family, `<=>` and `==` comparison overloads, `std::hash`
+and `std::formatter` specialisations, and `_csv` literals). No STL
+implementation or third-party source was copied; the view is built on the
+C++23 standard library and the library's own exception types. The published
+source total is 83 files (78 new runtime assertions, 1724 in total).
 
 8.1.0 adds `pdf.h` / `pdf.cpp` (`cppstr::pdf`), two more files written from
 scratch: a PDF cross-reference reader (classic `xref` table and PDF 1.5
