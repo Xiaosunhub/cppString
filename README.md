@@ -8,18 +8,50 @@ binary parsing, file system operations, regular expressions, date/time,
 external command execution, cross-language code execution, classic string
 algorithms, compile-time string concepts, Excel (.xlsx) workbooks,
 WPS Writer / Word (.docx) document parsing, Markdown reading / rendering,
-and everyday text work.
+PDF reading / editing, and everyday text work.
 
 一个现代 C++23 字符串工具库：与 `std::string` 对齐的核心类 `cppstr::cppString`，
 外加 UTF-8、编解码、数据交换（JSON / CSV / INI / TOML / URI）、网页读取、国际化处理、
 校验、路径、哈希、语义化版本、格式化、终端输出、二进制解析、
 文件系统操作、正则表达式、日期时间、外部命令执行、跨语言代码执行、
 经典字符串算法、编译期字符串概念、Excel（.xlsx）工作簿、
-WPS 文字 / Word（.docx）文档解析、Markdown 读写、离线翻译、文本处理等一系列独立模块。
+WPS 文字 / Word（.docx）文档解析、Markdown 读写、离线翻译、PDF 读取编辑、
+文本处理等一系列独立模块。
 
-当前版本：`8.0.0`（核心字符串类模板化，标准库风格别名）。
-Current release: **8.0.0** — template-based `basic_cppString` with standard-style aliases.
+当前版本：`8.1.0`（新增 pdf 模块：WPS PDF / 通用 PDF 输入读取与编辑）。
+Current release: **8.1.0** — new `pdf` module for reading and editing PDF documents.
 
+> **8.1.0** — new `cppstr::pdf` module: read and edit PDF documents with no
+> third-party dependencies. The parser understands the classic `xref` table
+> and the PDF 1.5 cross-reference *stream* (including compressed object
+> streams), inflates FlateDecode payloads with a built-in RFC 1951
+> implementation (zlib-wrapped and raw streams both accepted), walks the page
+> tree and extracts text from content streams (`Tj` / `TJ` / `'` / `"`).
+> Strings are decoded through the font's ToUnicode CMap when present — CJK
+> PDFs from WPS Office work out of the box — otherwise via a built-in
+> Windows-1252 mapping, and UTF-16BE strings with a BOM are recognised
+> directly. Text lines follow the baseline y coordinate, so per-glyph
+> positioning as produced by WPS still yields clean lines. The whole
+> indirect-object graph is exposed for editing: dictionaries, arrays, streams
+> and references can be inspected and modified, new objects and text pages
+> can be appended, document info entries can be changed, and `save()`
+> serializes everything back to a valid PDF with a freshly built xref table.
+> Encrypted PDFs throw `Invalid_Format`. Verified against a WPS-produced PDF:
+> full Chinese form text extracted, pages appended and round-tripped through
+> `save()` / `parse()`. 42 new assertions (1646 total).
+>
+> **8.1.0** — 新增 `cppstr::pdf` 模块：零第三方依赖地读取与编辑 PDF 文档。
+> 解析器支持经典 `xref` 表和 PDF 1.5 交叉引用流（含压缩对象流），内置
+> RFC 1951 实现解压 FlateDecode 载荷（兼容 zlib 封装与裸 deflate 流），
+> 遍历页面树并从内容流（`Tj` / `TJ` / `'` / `"`）提取文本。字符串解码优先走
+> 字体 ToUnicode CMap——WPS Office 生成的中文 PDF 开箱即用——否则退回内置
+> Windows-1252 映射，带 BOM 的 UTF-16BE 字符串直接识别。文本按基线 y 坐标
+> 分行，WPS 的逐字符定位仍能输出整齐的行。整个间接对象图开放编辑：字典、
+> 数组、流与引用均可查看修改，可追加新对象与文本页，可修改文档信息项，
+> `save()` 重建交叉引用表并序列化回合法 PDF。加密 PDF 抛出
+> `Invalid_Format`。已用 WPS 生成的 PDF 实测：完整提取中文表单文本，
+> 追加页面并经 `save()` / `parse()` 往返校验。新增 42 项断言（共 1646 项）。
+>
 > **8.0.0** — the core class is now `cppstr::basic_cppString<CharT, Traits,
 > Allocator>`, mirroring `std::basic_string`. The historical API lives in the
 > explicit `char` specialisation and is exposed through
@@ -1225,7 +1257,7 @@ An overlay / upstream port can use `vcpkg_cmake_config_fixup`:
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Xiaosunhub/cppString
-    REF v8.0.0
+    REF v8.1.0
     SHA512 <sha512 of the release tarball>
 )
 vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
@@ -1240,7 +1272,7 @@ about licensing and provenance — see [ORIGINALITY.md](ORIGINALITY.md).
 
 构建需要 C++23 编译器与 CMake 3.20+，无第三方依赖；安装后用
 `#include <cppString/xxx.h>`，链接 `cppString::cppString`。
-1604 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
+1646 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
 （不入库），由本地 `release.bat` 门禁脚本在每次发布前编译运行。
 
 ## Repository layout
@@ -1264,7 +1296,7 @@ the same split.
 ├── CMakeLists.txt                  # build, install, package export
 ├── cmake/
 │   └── cppStringConfig.cmake.in
-├── include/cppString/             # public headers only (40 × .h, 8 in langcvt/)
+├── include/cppString/             # public headers only (41 × .h, 8 in langcvt/)
 │   ├── cppString.h                # core class, version macros, exceptions
 │   ├── utf8.h                     # UTF-8, display width, BOM helpers
 │   ├── algorithm.h                # KMP/Rabin-Karp search, LCS, permutations, RLE
@@ -1274,6 +1306,7 @@ the same split.
 │   ├── markdown.h                 # Markdown reader/writer, HTML renderer
 │   ├── translate.h                # offline dictionary translation (zh/en + custom)
 │   ├── coloroutput.h              # ANSI SGR console colours + Windows VT mode
+│   ├── pdf.h                      # PDF read/edit: xref, FlateDecode, text, save
 │   ├── coding.h                   # base64/base32/base58/hex/radix, ciphers, morse
 │   ├── method.h                   # text utilities, diff, padding/repetition
 │   ├── path.h                     # path manipulation
@@ -1306,14 +1339,14 @@ the same split.
 │       ├── cppcvt.h               # C++ compile-and-run
 │       ├── rustcvt.h              # Rust compile-and-run
 │       └── c#cvt.h                # C# compile-and-run (namespace cppstr::csharpcvt)
-├── src/                           # 40 implementation files (never installed)
+├── src/                           # 41 implementation files (never installed)
 ├── ORIGINALITY.md                 # source provenance / 原创性声明
 ├── README.md
 ├── LICENSE
 └── .gitignore
 ```
 
-The 1604-assertion test suite (`testCppString.cpp`) is used by the local build
+The 1646-assertion test suite (`testCppString.cpp`) is used by the local build
 gate but is intentionally kept out of the published repository.
 
 ## License / 许可
