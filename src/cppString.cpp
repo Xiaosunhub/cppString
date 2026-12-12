@@ -28,6 +28,8 @@ cppstr::basic_cppString<char>::basic_cppString() {}
 cppstr::basic_cppString<char>::basic_cppString(const String& _data)           : m_data(_data) {}
 cppstr::basic_cppString<char>::basic_cppString(String&& _data)                : m_data(std::move(_data)) {}
 cppstr::basic_cppString<char>::basic_cppString(const char* _data)                  : m_data(_data) {}
+cppstr::basic_cppString<char>::basic_cppString(char _ch)                           : m_data(1, _ch) {}
+cppstr::basic_cppString<char>::basic_cppString(size_type _count, char _ch)         : m_data(_count, _ch) {}
 cppstr::basic_cppString<char>::basic_cppString(std::initializer_list<char> _data)
 {
     for (auto& c : _data)
@@ -50,7 +52,11 @@ cppstr::basic_cppString<char>::basic_cppString(std::set<char> _data)
 	}
 }
 cppstr::basic_cppString<char>::basic_cppString(const cppString& _data)           : m_data(_data.m_data) {}
-cppstr::basic_cppString<char>::basic_cppString(String _data, size_type size) : m_data(_data.substr(0, size)) {}
+cppstr::basic_cppString<char>::basic_cppString(const char* _data, size_type _size)
+{
+	if (_data != nullptr)
+		m_data.assign(_data, _size);
+}
 
 cppstr::basic_cppString<char> cppstr::basic_cppString<char>::create_from_this()                       const { return cppstr::basic_cppString<char>(m_data); }
 
@@ -202,9 +208,11 @@ cppstr::basic_cppString<char>& cppstr::basic_cppString<char>::operator+=(char ch
 cppstr::basic_cppString<char> cppstr::basic_cppString<char>::operator+(const cppString& rhs) const { return cppString(m_data + rhs.m_data); }
 cppstr::basic_cppString<char> cppstr::basic_cppString<char>::operator+(const String& rhs) const { return cppString(m_data + rhs); }
 cppstr::basic_cppString<char> cppstr::basic_cppString<char>::operator+(const char* rhs) const { return cppString(m_data + (rhs ? rhs : "")); }
+cppstr::basic_cppString<char> cppstr::basic_cppString<char>::operator+(char rhs) const { return cppString(m_data + rhs); }
 
 cppstr::basic_cppString<char> cppstr::operator+(const char* lhs, const cppstr::basic_cppString<char>& rhs) { return cppstr::basic_cppString<char>((lhs ? lhs : "") + rhs.s_str()); }
 cppstr::basic_cppString<char> cppstr::operator+(const String& lhs, const cppstr::basic_cppString<char>& rhs) { return cppstr::basic_cppString<char>(lhs + rhs.s_str()); }
+cppstr::basic_cppString<char> cppstr::operator+(char lhs, const cppstr::basic_cppString<char>& rhs) { return cppstr::basic_cppString<char>(String(1, lhs) + rhs.s_str()); }
 
 cppstr::basic_cppString<char> cppstr::basic_cppString<char>::operator*(cppstr::basic_cppString<char>::size_type n) const
 {
@@ -652,14 +660,30 @@ cppstr::basic_cppString<char> cppstr::basic_cppString<char>::copyTrim(char ch) c
 	if (from.m_data.empty())
 		throw cppstr::Invalid_Argument("The 'from' string cannot be empty in replaceAll.");
 
-	pos_type start_pos = 0;
+	if (from.m_data == to.m_data)
+		return *this;
 
-	while ((start_pos = m_data.find(from.m_data, start_pos)) != cppstr::basic_cppString<char>::npos)
+	// Single-pass rebuild: the previous in-place find/replace loop shifted
+	// the whole tail on every match (O(n^2)); building the result once is
+	// linear (10.0.0 optimisation).
+	String result;
+	result.reserve(m_data.size());
+
+	pos_type search_from = 0;
+	for (;;)
 	{
-		m_data.replace(start_pos, from.m_data.length(), to.m_data);
-		start_pos += to.m_data.length();
+		const pos_type hit = m_data.find(from.m_data, search_from);
+		if (hit == cppstr::basic_cppString<char>::npos)
+		{
+			result.append(m_data, search_from, String::npos);
+			break;
+		}
+		result.append(m_data, search_from, hit - search_from);
+		result += to.m_data;
+		search_from = hit + from.m_data.length();
 	}
 
+	m_data = std::move(result);
     return *this;
 }
 

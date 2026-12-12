@@ -9,7 +9,7 @@ external command execution, cross-language code execution, classic string
 algorithms, compile-time string concepts, Excel (.xlsx) workbooks,
 WPS Writer / Word (.docx) document parsing, Markdown reading / rendering,
 PDF reading / editing, `std::string_view`-aligned non-owning string
-views, and everyday text work.
+views, ZIP container handling, XML parsing, and everyday text work.
 
 一个现代 C++23 字符串工具库：与 `std::string` 对齐的核心类 `cppstr::cppString`，
 外加 UTF-8、编解码、数据交换（JSON / CSV / INI / TOML / URI）、网页读取、国际化处理、
@@ -17,11 +17,62 @@ views, and everyday text work.
 文件系统操作、正则表达式、日期时间、外部命令执行、跨语言代码执行、
 经典字符串算法、编译期字符串概念、Excel（.xlsx）工作簿、
 WPS 文字 / Word（.docx）文档解析、Markdown 读写、离线翻译、PDF 读取编辑、
-与 `std::string_view` 对齐的非拥有字符串视图、文本处理等一系列独立模块。
+与 `std::string_view` 对齐的非拥有字符串视图、ZIP 压缩包、XML 解析、文本处理等一系列独立模块。
 
-当前版本：`9.0.0`（新增 cppString_view 模块：对齐 std::string_view 的字符串视图）。
-Current release: **9.0.0** — new `cppString_view` module aligned with `std::string_view`.
+当前版本：`10.0.0`（核心 API 整改 + 新增 zip / xml 模块 + 热路径优化）。
+Current release: **10.0.0** — core API fixes, new `zip` / `xml` modules, hot-path optimisation.
 
+> **10.0.0** — the big overhaul release. Three fronts:
+>
+> *Core API fixes (breaking).* Characters are textual again: `cppString('x')`
+> is a one-character string, `cppString(3, 'x')` repeats, and `s + 'x'`,
+> `'x' + s` and `s += 'x'` append the character — the old arithmetic
+> conversions that turned `cppString('x')` into `"120"` are gone (char-like
+> types are excluded from the numeric constructors and `fromNumber`).
+> `cppString(ptr, size)` is now binary-safe: the historical form silently
+> truncated at the first NUL because the pointer was strlen-built first.
+> Standard-style `starts_with` / `ends_with` aliases join the existing
+> predicates, and the primary template gained the same character/repeat
+> constructors.
+>
+> *New modules.* `cppstr::zip` (`zip.h` / `zip.cpp`) exposes the previously
+> embedded ZIP machinery as a first-class module — central-directory
+> reading, CRC-32 verified entry extraction with a decompression-bomb
+> guard, stored-entry writing, plus raw RFC 1951 inflate and an RFC 1950
+> zlib-wrapper-aware `inflate_zlib`; the excel, wpsword and pdf modules now
+> share it (three duplicated implementations removed). `cppstr::xml`
+> (`xml.h` / `xml.cpp`) is a zero-dependency XML DOM: entities, CDATA,
+> comments, PIs, DOCTYPE, self-closing tags, ordered attributes, path /
+> descendant queries, pretty serialization and a nesting-depth guard —
+> completing the data-exchange family (JSON / TOML / CSV / INI / URI / XML).
+>
+> *Optimisation.* `replaceAll` was rebuilt as a single-pass construction —
+> the old in-place find/replace loop shifted the whole tail on every match
+> (O(n²)); the new one is linear (measured 18 ms → <1 ms on a 200 KB text
+> with 2000 replacements, byte-identical output). 51 new assertions
+> (1775 total).
+>
+> **10.0.0** — 大版本整改。
+>
+> *核心 API 修正（破坏性）*。字符回归文本语义：`cppString('x')` 是单字符
+> 串，`cppString(3, 'x')` 重复字符，`s + 'x'`、`'x' + s`、`s += 'x'` 追加
+> 字符——把 `cppString('x')` 变成 `"120"` 的算术转换已移除（字符类型被排除
+> 在数字构造与 `fromNumber` 之外）。`cppString(ptr, size)` 现在二进制安全：
+> 旧实现会先按 strlen 构造再截断，遇首个 NUL 即截断。主模板补齐了相同的
+> 字符/重复构造，并新增标准风格的 `starts_with` / `ends_with` 别名。
+>
+> *新模块*。`cppstr::zip`（`zip.h` / `zip.cpp`）把原先内嵌的 ZIP 机制提升为
+> 独立模块——中央目录读取、CRC-32 校验的条目提取（含解压炸弹防护）、
+> stored 条目写入、裸 RFC 1951 inflate 与识别 zlib 封装的 `inflate_zlib`；
+> excel、wpsword、pdf 三个模块共用（移除了三份重复实现）。`cppstr::xml`
+> （`xml.h` / `xml.cpp`）是零依赖 XML DOM：实体、CDATA、注释、PI、DOCTYPE、
+> 自闭合标签、保序属性、路径/后代查询、pretty 序列化与嵌套深度防护——
+> 补齐数据交换格式家族（JSON / TOML / CSV / INI / URI / XML）。
+>
+> *优化*。`replaceAll` 重写为单趟构造——旧的原地查找/替换循环每次匹配都要
+> 搬移整个尾部（O(n²)），新实现为线性（200 KB 文本 2000 处替换实测
+> 18 ms → <1 ms，输出逐字节一致）。新增 51 项断言（共 1775 项）。
+>
 > **9.0.0** — new `cppString_view` module: `cppstr::basic_cppString_view
 <CharT, Traits>` is a non-owning, read-only view over a contiguous character
 sequence, modelled on `std::basic_string_view` and aligned with the C++17/20/23
@@ -1290,7 +1341,7 @@ An overlay / upstream port can use `vcpkg_cmake_config_fixup`:
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Xiaosunhub/cppString
-    REF v9.0.0
+    REF v10.0.0
     SHA512 <sha512 of the release tarball>
 )
 vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
@@ -1305,7 +1356,7 @@ about licensing and provenance — see [ORIGINALITY.md](ORIGINALITY.md).
 
 构建需要 C++23 编译器与 CMake 3.20+，无第三方依赖；安装后用
 `#include <cppString/xxx.h>`，链接 `cppString::cppString`。
-1724 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
+1775 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
 （不入库），由本地 `release.bat` 门禁脚本在每次发布前编译运行。
 
 ## Repository layout
@@ -1329,7 +1380,7 @@ the same split.
 ├── CMakeLists.txt                  # build, install, package export
 ├── cmake/
 │   └── cppStringConfig.cmake.in
-├── include/cppString/             # public headers only (42 × .h, 8 in langcvt/)
+├── include/cppString/             # public headers only (44 × .h, 8 in langcvt/)
 │   ├── cppString.h                # core class, version macros, exceptions
 │   ├── utf8.h                     # UTF-8, display width, BOM helpers
 │   ├── algorithm.h                # KMP/Rabin-Karp search, LCS, permutations, RLE
@@ -1341,6 +1392,8 @@ the same split.
 │   ├── coloroutput.h              # ANSI SGR console colours + Windows VT mode
 │   ├── pdf.h                      # PDF read/edit: xref, FlateDecode, text, save
 │   ├── cppString_view.h           # std::string_view-aligned non-owning view
+│   ├── zip.h                      # ZIP archives: central dir, CRC, inflate, write
+│   ├── xml.h                      # XML DOM: entities, CDATA, path queries, dump
 │   ├── coding.h                   # base64/base32/base58/hex/radix, ciphers, morse
 │   ├── method.h                   # text utilities, diff, padding/repetition
 │   ├── path.h                     # path manipulation
@@ -1373,14 +1426,14 @@ the same split.
 │       ├── cppcvt.h               # C++ compile-and-run
 │       ├── rustcvt.h              # Rust compile-and-run
 │       └── c#cvt.h                # C# compile-and-run (namespace cppstr::csharpcvt)
-├── src/                           # 41 implementation files (never installed)
+├── src/                           # 43 implementation files (never installed)
 ├── ORIGINALITY.md                 # source provenance / 原创性声明
 ├── README.md
 ├── LICENSE
 └── .gitignore
 ```
 
-The 1724-assertion test suite (`testCppString.cpp`) is used by the local build
+The 1775-assertion test suite (`testCppString.cpp`) is used by the local build
 gate but is intentionally kept out of the published repository.
 
 ## License / 许可

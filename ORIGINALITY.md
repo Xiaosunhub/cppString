@@ -1,14 +1,14 @@
 # Originality / 原创性声明
 
-**cppString** is an independently written library. All 83 published source
-files — 42 public headers in `include/cppString/` (8 of them in
-`include/cppString/langcvt/`) and 41 implementations in `src/` — were authored
+**cppString** is an independently written library. All 87 published source
+files — 44 public headers in `include/cppString/` (8 of them in
+`include/cppString/langcvt/`) and 43 implementations in `src/` — were authored
 for this project; every one of them carries an `SPDX-License-Identifier: MIT`
 line and the same copyright notice (`Copyright (c) 2025-2026 Ender_`). The
 project is distributed under the [MIT License](LICENSE).
 
-本项目的 83 个文件（42 个公开头文件位于 `include/cppString/`，其中 8 个位于
-`include/cppString/langcvt/`，41 个实现文件位于 `src/`）均为独立编写，统一带有 SPDX
+本项目的 87 个文件（44 个公开头文件位于 `include/cppString/`，其中 8 个位于
+`include/cppString/langcvt/`，43 个实现文件位于 `src/`）均为独立编写，统一带有 SPDX
 标识与版权声明，采用 MIT 许可。其中 `macro.h` 是 header-only 模块，没有对应的
 实现文件。**没有复制、移植或改写任何第三方库的源代码**，也没有任何
 第三方运行时依赖：实现只使用 C++23 标准库与系统 API（Windows 下 `file` 模块通过
@@ -325,6 +325,20 @@ string core; the `char` specialisation is the pre-existing implementation
 moved under the new name with an extended set of standard typedefs. No third-
 party code, STL implementation or generated source was copied. The published
 source total stays at 80 files (13 new runtime assertions, 1604 in total).
+
+10.0.0 is an overhaul release with three fronts, all written from scratch
+for this project. The core-class character handling was corrected (characters
+are no longer routed through the numeric constructors, character concatenation
+overloads were added, and the pointer+length constructor is now binary-safe);
+`zip.h` / `zip.cpp` consolidate the ZIP and inflate machinery that previously
+lived embedded inside `excel.cpp`, `wpsword.cpp` and `pdf.cpp` into one shared,
+independently written module (three duplicated copies removed, no third-party
+code introduced); `xml.h` / `xml.cpp` add a zero-dependency XML DOM parser and
+writer. The `replaceAll` hot path was rewritten as a single-pass
+construction. No STL implementation, zlib, expat, libxml or other third-party
+source was copied, ported or embedded; everything is built on the C++23
+standard library and this project's own headers. The published source total
+is 87 files (51 new runtime assertions, 1775 in total).
 
 9.0.0 adds `cppString_view.h` (`cppstr::basic_cppString_view`), one more
 header-only file written from scratch: a non-owning read-only view aligned

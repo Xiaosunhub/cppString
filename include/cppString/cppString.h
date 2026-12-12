@@ -36,10 +36,10 @@
 #ifndef CPPSTRING_CPPSTRING_H_
 #define CPPSTRING_CPPSTRING_H_
 
-#define CPPSTRING_VERSION_MAJOR 9
+#define CPPSTRING_VERSION_MAJOR 10
 #define CPPSTRING_VERSION_MINOR 0
 #define CPPSTRING_VERSION_PATCH 0
-#define CPPSTRING_VERSION "9.0.0"
+#define CPPSTRING_VERSION "10.0.0"
 
 // Export control. A static library (the vcpkg default) needs no decoration;
 // shared builds opt in with CPPSTRING_BUILD_SHARED / CPPSTRING_EXPORTS.
@@ -156,6 +156,21 @@ namespace cppstr
     };
 
     // ------------------------------------------------------------------
+    //  Character-type predicate. Used to keep characters textual: the
+    //  arithmetic-conversion constructors must not treat a char literal
+    //  as a number (10.0.0 breaking fix).
+    // ------------------------------------------------------------------
+    template<typename T>
+    struct is_char_type : std::false_type {};
+    template<> struct is_char_type<char>                : std::true_type {};
+    template<> struct is_char_type<wchar_t>             : std::true_type {};
+    template<> struct is_char_type<char8_t>             : std::true_type {};
+    template<> struct is_char_type<char16_t>            : std::true_type {};
+    template<> struct is_char_type<char32_t>            : std::true_type {};
+    template<typename T>
+    inline constexpr bool is_char_type_v = is_char_type<T>::value;
+
+    // ------------------------------------------------------------------
     //  Standard-library-style primary template. The char instantiation is
     //  fully specialised below so the historical extended API is preserved;
     //  this primary template supplies the portable core for every character
@@ -210,6 +225,9 @@ namespace cppstr
         basic_cppString(const string_type& s)          : m_data(s) {}
         basic_cppString(string_type&& s) noexcept      : m_data(std::move(s)) {}
         basic_cppString(const CharT* s)                { if (s) m_data.assign(s); }
+        basic_cppString(CharT ch)                      : m_data(1, ch) {}
+        basic_cppString(size_type count, CharT ch)     : m_data(count, ch) {}
+        basic_cppString(const CharT* s, size_type n)   { if (s) m_data.assign(s, n); }
         basic_cppString(std::initializer_list<CharT> s): m_data(s.begin(), s.end()) {}
         basic_cppString(std::vector<CharT> s)          : m_data(s.begin(), s.end()) {}
         basic_cppString(const basic_cppString&) = default;
@@ -321,6 +339,18 @@ namespace cppstr
             basic_cppString out(*this);
             return out.append(s);
         }
+        basic_cppString operator+(CharT ch) const
+        {
+            basic_cppString out(*this);
+            out.m_data += ch;
+            return out;
+        }
+        friend basic_cppString operator+(CharT lhs, const basic_cppString& rhs)
+        {
+            basic_cppString out(rhs);
+            out.m_data.insert(out.m_data.begin(), lhs);
+            return out;
+        }
         friend basic_cppString operator+(const CharT* lhs, const basic_cppString& rhs)
         {
             basic_cppString out(lhs);
@@ -372,6 +402,14 @@ namespace cppstr
         bool contains(const string_type& s) const { return find(s) != npos; }
         bool contains(const CharT* s) const { return find(s) != npos; }
         bool contains(CharT ch) const { return find(ch) != npos; }
+
+        // Standard-library-style aliases (10.0.0).
+        bool starts_with(const basic_cppString& s) const { return startsWith(s); }
+        bool starts_with(const CharT* s) const { return startsWith(s); }
+        bool starts_with(CharT ch) const { return startsWith(ch); }
+        bool ends_with(const basic_cppString& s) const { return endsWith(s); }
+        bool ends_with(const CharT* s) const { return endsWith(s); }
+        bool ends_with(CharT ch) const { return endsWith(ch); }
 
         std::vector<basic_cppString> split(CharT delim) const
         {
@@ -501,14 +539,22 @@ namespace cppstr
         basic_cppString(const String& _data);
         basic_cppString(String&& _data);
         basic_cppString(const char* _data);
+        basic_cppString(char _ch);
+        basic_cppString(size_type _count, char _ch);
         basic_cppString(std::initializer_list<char> _data);
         basic_cppString(std::vector<char> _data);
         basic_cppString(std::set<char> _data);
         basic_cppString(const basic_cppString& _data);
         basic_cppString(basic_cppString&& _data) noexcept = default;
-        basic_cppString(String s, size_type size);
-        template<typename T, typename = std::enable_if_t<std::is_arithmetic_v<T>>> basic_cppString(T num);
-        template<typename T, typename = std::enable_if_t<std::is_arithmetic_v<T>>> basic_cppString(T num, int precision);
+        // Binary-safe pointer + length construction (10.0.0 fix): the
+        // historical (String, size_type) form silently truncated at the
+        // first NUL because the string was strlen-built first.
+        basic_cppString(const char* _data, size_type _size);
+        // Arithmetic conversions deliberately exclude the character types:
+        // a character is textual, not numeric (10.0.0 breaking fix — the
+        // old behaviour turned cppString('x') into "120").
+        template<typename T, typename = std::enable_if_t<std::is_arithmetic_v<T> && !is_char_type_v<T>>> basic_cppString(T num);
+        template<typename T, typename = std::enable_if_t<std::is_floating_point_v<T>>> basic_cppString(T num, int precision);
 		template<typename T, typename = std::enable_if_t<std::is_arithmetic_v<T>>> basic_cppString(std::vector<T> nums);
 		template<typename T, typename = std::enable_if_t<std::is_arithmetic_v<T>>> basic_cppString(std::initializer_list<T> nums);
 		template<typename T, typename = std::enable_if_t<std::is_arithmetic_v<T>>> basic_cppString(std::set<T> nums);
@@ -582,8 +628,10 @@ namespace cppstr
         basic_cppString operator+(const basic_cppString& rhs) const;
         basic_cppString operator+(const String& rhs) const;
         basic_cppString operator+(const char* rhs) const;
+        basic_cppString operator+(char rhs) const;
         friend basic_cppString operator+(const char* lhs, const basic_cppString& rhs);
         friend basic_cppString operator+(const String& lhs, const basic_cppString& rhs);
+        friend basic_cppString operator+(char lhs, const basic_cppString& rhs);
 
         basic_cppString operator*(size_type n) const;
         basic_cppString& operator*=(size_type n);
@@ -707,6 +755,16 @@ namespace cppstr
 		bool endsWith(const String& suffix) const;
 		bool endsWith(char ch) const;
 
+		// Standard-library-style aliases (10.0.0).
+		bool starts_with(const basic_cppString& prefix) const { return startsWith(prefix); }
+		bool starts_with(const char* prefix) const { return startsWith(prefix); }
+		bool starts_with(const String& prefix) const { return startsWith(prefix); }
+		bool starts_with(char ch) const { return startsWith(ch); }
+		bool ends_with(const basic_cppString& suffix) const { return endsWith(suffix); }
+		bool ends_with(const char* suffix) const { return endsWith(suffix); }
+		bool ends_with(const String& suffix) const { return endsWith(suffix); }
+		bool ends_with(char ch) const { return endsWith(ch); }
+
 		bool contains(const basic_cppString& subString) const;
 		bool contains(const char* subString) const;
 		bool contains(const String& subString) const;
@@ -727,7 +785,7 @@ namespace cppstr
 		bool contains(const std::vector<String_view>& subStrings) const;
 		bool contains(const std::set<String_view>& subStrings) const;
 
-		template<typename T, typename = std::enable_if_t<std::is_arithmetic_v<T>>>
+		template<typename T, typename = std::enable_if_t<std::is_arithmetic_v<T> && !is_char_type_v<T>>>
         basic_cppString& fromNumber(T num);
         
 		template<typename T, typename = std::enable_if_t<std::is_arithmetic_v<T>>>
