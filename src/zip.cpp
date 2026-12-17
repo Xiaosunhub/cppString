@@ -398,6 +398,11 @@ Bytes read(const Bytes& data, const Entry& entry)
 		name_length + extra_length;
 	require(start + entry.compressed_size <= data.size(),
 		"zip: truncated ZIP entry");
+	// The central directory and the local header must agree on the
+	// entry name; otherwise an attacker could make read-by-entry
+	// return data belonging to a different file.
+	require(data.substr(entry.local_offset + 30, name_length) == entry.name,
+		"zip: ZIP local header name mismatch");
 
 	const Bytes raw = data.substr(start, entry.compressed_size);
 

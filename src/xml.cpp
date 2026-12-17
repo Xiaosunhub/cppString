@@ -178,7 +178,10 @@ cppString unescape(const cppString& text)
 		}
 
 		const std::size_t semi = text.find(';', i);
-		if (semi == cppString::npos || semi - i > 12)
+		// Longer references are legal when zero-padded; the bound only
+		// keeps hostile input from scanning arbitrarily far. Overflow
+		// is rejected by the digit loops below.
+		if (semi == cppString::npos || semi - i > 32)
 		{
 			out.push_back(text[i]);
 			continue;
@@ -200,11 +203,13 @@ cppString unescape(const cppString& text)
 				for (std::size_t k = 2; ok && k < entity.size(); ++k)
 				{
 					const char ch = entity[k];
-					code *= 16;
-					if (ch >= '0' && ch <= '9') code += static_cast<unsigned long>(ch - '0');
-					else if (ch >= 'a' && ch <= 'f') code += static_cast<unsigned long>(ch - 'a' + 10);
-					else if (ch >= 'A' && ch <= 'F') code += static_cast<unsigned long>(ch - 'A' + 10);
-					else ok = false;
+					unsigned long digit = 0;
+					if (ch >= '0' && ch <= '9') digit = static_cast<unsigned long>(ch - '0');
+					else if (ch >= 'a' && ch <= 'f') digit = static_cast<unsigned long>(ch - 'a' + 10);
+					else if (ch >= 'A' && ch <= 'F') digit = static_cast<unsigned long>(ch - 'A' + 10);
+					else { ok = false; continue; }
+					if (code > (0x10FFFFUL - digit) / 16) { ok = false; continue; }
+					code = code * 16 + digit;
 				}
 			}
 			else
@@ -213,11 +218,18 @@ cppString unescape(const cppString& text)
 				{
 					const char ch = entity[k];
 					if (ch < '0' || ch > '9') { ok = false; break; }
-					code = code * 10 + static_cast<unsigned long>(ch - '0');
+					const unsigned long digit = static_cast<unsigned long>(ch - '0');
+					if (code > (0x10FFFFUL - digit) / 10) { ok = false; break; }
+					code = code * 10 + digit;
 				}
 			}
-			// Reject overlong / non-characters rather than truncating.
-			if (ok && code > 0x10FFFF) ok = false;
+			// XML 1.0 Char excludes NUL, surrogates, U+FFFE/U+FFFF and
+			// anything above U+10FFFF. Keep such references verbatim
+			// instead of emitting invalid UTF-8.
+			if (ok && (code == 0 || code > 0x10FFFF ||
+				(code >= 0xD800 && code <= 0xDFFF) ||
+				code == 0xFFFE || code == 0xFFFF))
+				ok = false;
 			if (ok)
 			{
 				// Encode as UTF-8.

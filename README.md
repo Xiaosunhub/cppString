@@ -19,9 +19,19 @@ views, ZIP container handling, XML parsing, and everyday text work.
 WPS 文字 / Word（.docx）文档解析、Markdown 读写、离线翻译、PDF 读取编辑、
 与 `std::string_view` 对齐的非拥有字符串视图、ZIP 压缩包、XML 解析、文本处理等一系列独立模块。
 
-当前版本：`10.0.0`（核心 API 整改 + 新增 zip / xml 模块 + 热路径优化）。
-Current release: **10.0.0** — core API fixes, new `zip` / `xml` modules, hot-path optimisation.
+当前版本：`10.0.1`（边界修复：XML 数字引用与 ZIP 文件名校验）。
+Current release: **10.0.1** — boundary fixes for XML numeric references and ZIP entry names.
 
+> **10.0.1** — small patch: `xml::unescape` now accepts zero-padded numeric
+> references while keeping XML 1.0 `Char` constraints (NUL, surrogates and
+> non-characters stay verbatim) and rejects overflowing references; `zip::read`
+> cross-checks the local header name against the central directory entry.
+> 5 new assertions (1780 total).
+>
+> **10.0.1** — 小补丁：`xml::unescape` 支持带前导零的数字引用，同时遵守
+> XML 1.0 `Char` 约束（NUL、代理码点与非字符保持原样），溢出引用不再误解析；
+> `zip::read` 校验本地头文件名与中央目录条目一致。新增 5 项断言（共 1780 项）。
+>
 > **10.0.0** — the big overhaul release. Three fronts:
 >
 > *Core API fixes (breaking).* Characters are textual again: `cppString('x')`
@@ -1341,7 +1351,7 @@ An overlay / upstream port can use `vcpkg_cmake_config_fixup`:
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Xiaosunhub/cppString
-    REF v10.0.0
+    REF v10.0.1
     SHA512 <sha512 of the release tarball>
 )
 vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
@@ -1356,7 +1366,7 @@ about licensing and provenance — see [ORIGINALITY.md](ORIGINALITY.md).
 
 构建需要 C++23 编译器与 CMake 3.20+，无第三方依赖；安装后用
 `#include <cppString/xxx.h>`，链接 `cppString::cppString`。
-1775 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
+1780 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
 （不入库），由本地 `release.bat` 门禁脚本在每次发布前编译运行。
 
 ## Repository layout
@@ -1433,7 +1443,7 @@ the same split.
 └── .gitignore
 ```
 
-The 1775-assertion test suite (`testCppString.cpp`) is used by the local build
+The 1780-assertion test suite (`testCppString.cpp`) is used by the local build
 gate but is intentionally kept out of the published repository.
 
 ## License / 许可

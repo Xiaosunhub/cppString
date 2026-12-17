@@ -326,6 +326,15 @@ moved under the new name with an extended set of standard typedefs. No third-
 party code, STL implementation or generated source was copied. The published
 source total stays at 80 files (13 new runtime assertions, 1604 in total).
 
+10.0.1 is a small boundary-fix patch on the 10.0.0 sources: numeric character
+references in the XML unescape routine now accept zero padding and reject
+overflowing values, and forbidden XML 1.0 `Char` values (NUL, surrogates,
+non-characters) are kept verbatim instead of producing invalid UTF-8; the ZIP
+reader now cross-checks the local header name against the central directory
+entry before returning data. Five new runtime assertions bring the published
+suite to 1780; the source file total stays at 87 files. No third-party code
+was introduced.
+
 10.0.0 is an overhaul release with three fronts, all written from scratch
 for this project. The core-class character handling was corrected (characters
 are no longer routed through the numeric constructors, character concatenation
