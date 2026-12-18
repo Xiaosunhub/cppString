@@ -7,13 +7,13 @@
 #include <array>
 #include <cctype>
 
-namespace cppstr::algorithm
+namespace CESL::algorithm
 {
 	namespace
 	{
 		// KMP failure function: for each prefix length, the length of its
 		// longest proper prefix that is also a suffix.
-		std::vector<std::size_t> kmp_failure(const String& needle)
+		std::vector<std::size_t> kmp_failure(const StdString& needle)
 		{
 			std::vector<std::size_t> failure(needle.size(), 0);
 
@@ -35,16 +35,16 @@ namespace cppstr::algorithm
 
 	// ---- substring search ----
 
-	std::size_t kmp_find(const cppString& haystack, const cppString& needle)
+	std::size_t kmp_find(const String& haystack, const String& needle)
 	{
-		const String& h = haystack.s_str();
-		const String& n = needle.s_str();
+		const StdString& h = haystack.s_str();
+		const StdString& n = needle.s_str();
 
 		if (n.empty())
 			return 0;
 
 		if (n.size() > h.size())
-			return cppString::npos;
+			return String::npos;
 
 		const std::vector<std::size_t> failure = kmp_failure(n);
 
@@ -61,16 +61,16 @@ namespace cppstr::algorithm
 				return i + 1 - n.size();
 		}
 
-		return cppString::npos;
+		return String::npos;
 	}
 
-	std::vector<std::size_t> kmp_find_all(const cppString& haystack,
-		const cppString& needle, bool overlapping)
+	std::vector<std::size_t> kmp_find_all(const String& haystack,
+		const String& needle, bool overlapping)
 	{
 		std::vector<std::size_t> hits;
 
-		const String& h = haystack.s_str();
-		const String& n = needle.s_str();
+		const StdString& h = haystack.s_str();
+		const StdString& n = needle.s_str();
 
 		if (n.empty() || n.size() > h.size())
 			return hits;
@@ -96,16 +96,16 @@ namespace cppstr::algorithm
 		return hits;
 	}
 
-	std::size_t rabin_karp_find(const cppString& haystack, const cppString& needle)
+	std::size_t rabin_karp_find(const String& haystack, const String& needle)
 	{
-		const String& h = haystack.s_str();
-		const String& n = needle.s_str();
+		const StdString& h = haystack.s_str();
+		const StdString& n = needle.s_str();
 
 		if (n.empty())
 			return 0;
 
 		if (n.size() > h.size())
-			return cppString::npos;
+			return String::npos;
 
 		// Fixed base and modulus; every candidate is verified byte by byte,
 		// so collisions are only a performance concern, never correctness.
@@ -143,14 +143,14 @@ namespace cppstr::algorithm
 			}
 		}
 
-		return cppString::npos;
+		return String::npos;
 	}
 
 	// ---- permutations ----
 
-	bool next_permutation(cppString& s)
+	bool next_permutation(String& s)
 	{
-		String value = s.s_str();
+		StdString value = s.s_str();
 
 		if (value.empty())
 			return false;
@@ -173,13 +173,13 @@ namespace cppstr::algorithm
 		}
 
 		std::reverse(value.begin() + static_cast<std::ptrdiff_t>(i), value.end());
-		s = cppString(value);
+		s = String(value);
 		return has_ascent;
 	}
 
-	bool prev_permutation(cppString& s)
+	bool prev_permutation(String& s)
 	{
-		String value = s.s_str();
+		StdString value = s.s_str();
 
 		if (value.empty())
 			return false;
@@ -202,11 +202,11 @@ namespace cppstr::algorithm
 		}
 
 		std::reverse(value.begin() + static_cast<std::ptrdiff_t>(i), value.end());
-		s = cppString(value);
+		s = String(value);
 		return has_descent;
 	}
 
-	bool is_permutation_of(const cppString& a, const cppString& b) noexcept
+	bool is_permutation_of(const String& a, const String& b) noexcept
 	{
 		if (a.size() != b.size())
 			return false;
@@ -227,7 +227,7 @@ namespace cppstr::algorithm
 
 	// ---- common sequence helpers (UTF-8 aware) ----
 
-	cppString longest_common_subsequence(const cppString& a, const cppString& b)
+	String longest_common_subsequence(const String& a, const String& b)
 	{
 		if (!utf8::is_valid(a))
 			throw Invalid_Format("longest_common_subsequence: input is not valid UTF-8.");
@@ -274,18 +274,18 @@ namespace cppstr::algorithm
 			}
 		}
 
-		String result;
+		StdString result;
 		for (auto it = reversed.rbegin(); it != reversed.rend(); ++it)
 			result += utf8::from_codepoint(*it).s_str();
 
-		return cppString(result);
+		return String(result);
 	}
 
 	namespace
 	{
 		// Shared code point count of the common prefix/suffix across all
 		// inputs; the caller converts it to a byte substring of strings[0].
-		std::size_t common_run(const std::vector<cppString>& strings, bool suffix)
+		std::size_t common_run(const std::vector<String>& strings, bool suffix)
 		{
 			if (strings.empty())
 				return 0;
@@ -293,7 +293,7 @@ namespace cppstr::algorithm
 			if (strings.size() == 1)
 				return utf8::length(strings[0]);
 
-			for (const cppString& s : strings)
+			for (const String& s : strings)
 			{
 				if (!utf8::is_valid(s))
 					throw Invalid_Format(
@@ -334,31 +334,31 @@ namespace cppstr::algorithm
 		}
 	}
 
-	cppString longest_common_prefix(const std::vector<cppString>& strings)
+	String longest_common_prefix(const std::vector<String>& strings)
 	{
 		if (strings.empty())
-			return cppString();
+			return String();
 
 		const std::size_t count = common_run(strings, false);
 		return utf8::sub(strings[0], 0, count);
 	}
 
-	cppString longest_common_suffix(const std::vector<cppString>& strings)
+	String longest_common_suffix(const std::vector<String>& strings)
 	{
 		if (strings.empty())
-			return cppString();
+			return String();
 
 		const std::size_t count = common_run(strings, true);
 		const std::size_t total = utf8::length(strings[0]);
 		return utf8::sub(strings[0], total - count, count);
 	}
 
-	cppString longest_unique_run(const cppString& s)
+	String longest_unique_run(const String& s)
 	{
-		const String& value = s.s_str();
+		const StdString& value = s.s_str();
 
 		std::array<std::size_t, 256> last_seen{};
-		last_seen.fill(cppString::npos);
+		last_seen.fill(String::npos);
 
 		std::size_t best_start = 0;
 		std::size_t best_length = 0;
@@ -368,7 +368,7 @@ namespace cppstr::algorithm
 		{
 			const unsigned char c = static_cast<unsigned char>(value[i]);
 
-			if (last_seen[c] != cppString::npos && last_seen[c] >= window_start)
+			if (last_seen[c] != String::npos && last_seen[c] >= window_start)
 				window_start = last_seen[c] + 1;
 
 			last_seen[c] = i;
@@ -389,12 +389,12 @@ namespace cppstr::algorithm
 	{
 		// Split on '\n' (keeping content before each break); reports whether
 		// the text ended with a newline so it can be re-added on join.
-		std::vector<String> split_lines(const String& text, bool& trailing_newline)
+		std::vector<StdString> split_lines(const StdString& text, bool& trailing_newline)
 		{
-			std::vector<String> lines;
+			std::vector<StdString> lines;
 			trailing_newline = false;
 
-			String current;
+			StdString current;
 			for (const char c : text)
 			{
 				if (c == '\n')
@@ -416,7 +416,7 @@ namespace cppstr::algorithm
 			return lines;
 		}
 
-		bool line_less(const String& a, const String& b,
+		bool line_less(const StdString& a, const StdString& b,
 			const SortLinesOptions& options)
 		{
 			if (options.case_insensitive)
@@ -441,15 +441,15 @@ namespace cppstr::algorithm
 		}
 	}
 
-	cppString sort_lines(const cppString& text, const SortLinesOptions& options)
+	String sort_lines(const String& text, const SortLinesOptions& options)
 	{
 		bool trailing_newline = false;
-		std::vector<String> lines = split_lines(text.s_str(), trailing_newline);
+		std::vector<StdString> lines = split_lines(text.s_str(), trailing_newline);
 
 		if (options.descending)
 		{
 			std::stable_sort(lines.begin(), lines.end(),
-				[&options](const String& a, const String& b)
+				[&options](const StdString& a, const StdString& b)
 				{
 					return line_less(b, a, options);
 				});
@@ -457,7 +457,7 @@ namespace cppstr::algorithm
 		else
 		{
 			std::stable_sort(lines.begin(), lines.end(),
-				[&options](const String& a, const String& b)
+				[&options](const StdString& a, const StdString& b)
 				{
 					return line_less(a, b, options);
 				});
@@ -466,7 +466,7 @@ namespace cppstr::algorithm
 		if (options.unique)
 			lines.erase(std::unique(lines.begin(), lines.end()), lines.end());
 
-		String result;
+		StdString result;
 		for (std::size_t i = 0; i < lines.size(); ++i)
 		{
 			if (i > 0)
@@ -476,24 +476,24 @@ namespace cppstr::algorithm
 		if (trailing_newline)
 			result.push_back('\n');
 
-		return cppString(result);
+		return String(result);
 	}
 
-	cppString rotate(const cppString& s, std::size_t n)
+	String rotate(const String& s, std::size_t n)
 	{
-		const String& value = s.s_str();
+		const StdString& value = s.s_str();
 
 		if (value.empty())
-			return cppString();
+			return String();
 
 		n %= value.size();
 
-		return cppString(value.substr(n) + value.substr(0, n));
+		return String(value.substr(n) + value.substr(0, n));
 	}
 
 	// ---- classic reductions ----
 
-	cppString to_roman(unsigned value)
+	String to_roman(unsigned value)
 	{
 		if (value == 0 || value > 3999)
 			throw Invalid_Argument("to_roman: value must be in 1..3999.");
@@ -504,7 +504,7 @@ namespace cppstr::algorithm
 			{ 10, "X" }, { 9, "IX" }, { 5, "V" }, { 4, "IV" }, { 1, "I" },
 		}};
 
-		String result;
+		StdString result;
 		for (const auto& [threshold, numeral] : table)
 		{
 			while (value >= threshold)
@@ -514,7 +514,7 @@ namespace cppstr::algorithm
 			}
 		}
 
-		return cppString(result);
+		return String(result);
 	}
 
 	namespace
@@ -535,9 +535,9 @@ namespace cppstr::algorithm
 		}
 	}
 
-	unsigned from_roman(const cppString& numeral)
+	unsigned from_roman(const String& numeral)
 	{
-		const String text = numeral.s_str();
+		const StdString text = numeral.s_str();
 		if (text.empty())
 			throw Invalid_Format("from_roman: numeral is empty.");
 
@@ -566,11 +566,11 @@ namespace cppstr::algorithm
 		return result;
 	}
 
-	cppString run_length_encode(const cppString& s)
+	String run_length_encode(const String& s)
 	{
-		const String& value = s.s_str();
+		const StdString& value = s.s_str();
 
-		String result;
+		StdString result;
 		for (std::size_t i = 0; i < value.size();)
 		{
 			const char c = value[i];
@@ -583,14 +583,14 @@ namespace cppstr::algorithm
 			i += run;
 		}
 
-		return cppString(result);
+		return String(result);
 	}
 
-	cppString run_length_decode(const cppString& s)
+	String run_length_decode(const String& s)
 	{
-		const String& value = s.s_str();
+		const StdString& value = s.s_str();
 
-		String result;
+		StdString result;
 		for (std::size_t i = 0; i < value.size();)
 		{
 			const char c = value[i];
@@ -623,12 +623,12 @@ namespace cppstr::algorithm
 			result.append(static_cast<std::size_t>(count), c);
 		}
 
-		return cppString(result);
+		return String(result);
 	}
 
-	bool majority_byte(const cppString& s, char& out)
+	bool majority_byte(const String& s, char& out)
 	{
-		const String& value = s.s_str();
+		const StdString& value = s.s_str();
 
 		if (value.empty())
 			return false;

@@ -50,7 +50,7 @@ namespace
 			|| c == 'f' || c == 'e' || c == 'g' || c == 's';
 	}
 
-	Spec parse_spec(const String& text)
+	Spec parse_spec(const StdString& text)
 	{
 		Spec spec{};
 		std::size_t pos = 0;
@@ -110,7 +110,7 @@ namespace
 		if (pos < text.size())
 		{
 			if (!is_type(text[pos]) || pos + 1 != text.size())
-				throw cppstr::Invalid_Format("Invalid format specifier: " + text);
+				throw CESL::Invalid_Format("Invalid format specifier: " + text);
 
 			spec.type = text[pos];
 			++pos;
@@ -125,7 +125,7 @@ namespace
 		return spec;
 	}
 
-	String digits_of(unsigned long long value, unsigned base, bool upper)
+	StdString digits_of(unsigned long long value, unsigned base, bool upper)
 	{
 		const char* alphabet = upper
 			? "0123456789ABCDEF"
@@ -134,7 +134,7 @@ namespace
 		if (value == 0)
 			return "0";
 
-		String out;
+		StdString out;
 
 		while (value != 0)
 		{
@@ -146,9 +146,9 @@ namespace
 		return out;
 	}
 
-	String render_integer(const cppstr::fmt::detail::Arg& arg, const Spec& spec)
+	StdString render_integer(const CESL::fmt::detail::Arg& arg, const Spec& spec)
 	{
-		const bool signed_kind = arg.kind == cppstr::fmt::detail::Arg::Kind::Signed;
+		const bool signed_kind = arg.kind == CESL::fmt::detail::Arg::Kind::Signed;
 		const bool negative = signed_kind && arg.signed_value < 0;
 
 		const unsigned long long magnitude = negative
@@ -169,10 +169,10 @@ namespace
 		case 'b': base = 2;  prefix = spec.alternate ? "0b" : ""; break;
 		case 'o': base = 8;  prefix = spec.alternate ? "0o" : ""; break;
 		default:
-			throw cppstr::Invalid_Argument("Numeric format type incompatible with an integer.");
+			throw CESL::Invalid_Argument("Numeric format type incompatible with an integer.");
 		}
 
-		String out;
+		StdString out;
 
 		if (negative)
 			out += '-';
@@ -186,12 +186,12 @@ namespace
 		return out;
 	}
 
-	String render_float(const cppstr::fmt::detail::Arg& arg, const Spec& spec)
+	StdString render_float(const CESL::fmt::detail::Arg& arg, const Spec& spec)
 	{
 		const char type = spec.type == 0 ? 'g' : spec.type;
 
 		if (type != 'f' && type != 'e' && type != 'g')
-			throw cppstr::Invalid_Argument("String or integer format type incompatible with a float.");
+			throw CESL::Invalid_Argument("StdString or integer format type incompatible with a float.");
 
 		std::ostringstream stream;
 		stream.imbue(std::locale::classic());
@@ -210,17 +210,17 @@ namespace
 		return stream.str();
 	}
 
-	String render_string(const cppstr::fmt::detail::Arg& arg, const Spec& spec)
+	StdString render_string(const CESL::fmt::detail::Arg& arg, const Spec& spec)
 	{
 		if (spec.type != 0 && spec.type != 's')
-			throw cppstr::Invalid_Argument("Numeric format type incompatible with a string.");
+			throw CESL::Invalid_Argument("Numeric format type incompatible with a string.");
 
 		if (spec.precision < 0)
 			return arg.text;
 
-		const auto characters = cppstr::utf8::chars(cppstr::cppString{ arg.text });
+		const auto characters = CESL::utf8::chars(CESL::String{ arg.text });
 		const std::size_t limit = static_cast<std::size_t>(spec.precision);
-		String out;
+		StdString out;
 
 		for (std::size_t i = 0; i < limit && i < characters.size(); ++i)
 			out += characters[i].s_str();
@@ -228,9 +228,9 @@ namespace
 		return out;
 	}
 
-	String apply_width(const String& content, const Spec& spec, bool numeric)
+	StdString apply_width(const StdString& content, const Spec& spec, bool numeric)
 	{
-		const std::size_t visible = cppstr::utf8::display_width(cppstr::cppString{ content });
+		const std::size_t visible = CESL::utf8::display_width(CESL::String{ content });
 
 		if (visible >= spec.width)
 			return content;
@@ -255,16 +255,16 @@ namespace
 			left = padding;
 		}
 
-		return String(left, spec.fill) + content + String(right, spec.fill);
+		return StdString(left, spec.fill) + content + StdString(right, spec.fill);
 	}
 
-	String render_arg(const cppstr::fmt::detail::Arg& arg, const Spec& spec)
+	StdString render_arg(const CESL::fmt::detail::Arg& arg, const Spec& spec)
 	{
-		using Kind = cppstr::fmt::detail::Arg::Kind;
+		using Kind = CESL::fmt::detail::Arg::Kind;
 
 		switch (arg.kind)
 		{
-		case Kind::String:
+		case Kind::StdString:
 		case Kind::Bool:
 			return apply_width(render_string(arg, spec), spec, false);
 
@@ -278,12 +278,12 @@ namespace
 	}
 }
 
-namespace cppstr::fmt::detail
+namespace CESL::fmt::detail
 {
-	Arg Arg::from_string(String value)
+	Arg Arg::from_string(StdString value)
 	{
 		Arg arg;
-		arg.kind = Kind::String;
+		arg.kind = Kind::StdString;
 		arg.text = std::move(value);
 		return arg;
 	}
@@ -320,10 +320,10 @@ namespace cppstr::fmt::detail
 		return arg;
 	}
 
-	cppString format_impl(const cppString& pattern, const std::vector<Arg>& args)
+	String format_impl(const String& pattern, const std::vector<Arg>& args)
 	{
-		const String& src = pattern.s_str();
-		String out;
+		const StdString& src = pattern.s_str();
+		StdString out;
 		std::size_t auto_index = 0;
 
 		for (std::size_t i = 0; i < src.size();)
@@ -339,14 +339,14 @@ namespace cppstr::fmt::detail
 
 				const std::size_t end = src.find('}', i + 1);
 
-				if (end == String::npos)
+				if (end == StdString::npos)
 					throw Invalid_Format("Unmatched '{' in format string.");
 
-				const String field = src.substr(i + 1, end - i - 1);
+				const StdString field = src.substr(i + 1, end - i - 1);
 				const std::size_t colon = field.find(':');
-				const String index_part = field.substr(0, colon);
-				const String spec_part = colon == String::npos
-					? String{} : field.substr(colon + 1);
+				const StdString index_part = field.substr(0, colon);
+				const StdString spec_part = colon == StdString::npos
+					? StdString{} : field.substr(colon + 1);
 
 				std::size_t index = auto_index;
 
@@ -392,6 +392,6 @@ namespace cppstr::fmt::detail
 			}
 		}
 
-		return cppString(std::move(out));
+		return String(std::move(out));
 	}
 }

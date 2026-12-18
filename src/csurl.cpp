@@ -53,10 +53,10 @@
 
 namespace
 {
-	using cppstr::cppString;
-	using ::String;
-	using cppstr::csurl::Options;
-	using cppstr::csurl::Response;
+	using CESL::String;
+	using ::StdString;
+	using CESL::csurl::Options;
+	using CESL::csurl::Response;
 
 	std::string lower_ascii(const std::string& s)
 	{
@@ -69,41 +69,41 @@ namespace
 
 	// Validate the URL and options before any platform code runs. The returned
 	// Url owns the parsed components; scheme/host are guaranteed present.
-	cppstr::url::Url validate(const cppString& url, const Options& opt)
+	CESL::url::Url validate(const String& url, const Options& opt)
 	{
 		if (url.empty())
-			throw cppstr::Invalid_Argument("csurl: URL must not be empty.");
+			throw CESL::Invalid_Argument("csurl: URL must not be empty.");
 		if (opt.timeout_ms <= 0)
-			throw cppstr::Invalid_Argument("csurl: timeout_ms must be positive.");
+			throw CESL::Invalid_Argument("csurl: timeout_ms must be positive.");
 		if (opt.max_redirects < 0)
-			throw cppstr::Invalid_Argument("csurl: max_redirects must not be negative.");
+			throw CESL::Invalid_Argument("csurl: max_redirects must not be negative.");
 
-		cppstr::url::Url parsed = cppstr::url::parse(url);
+		CESL::url::Url parsed = CESL::url::parse(url);
 		const std::string scheme = lower_ascii(parsed.scheme().s_str());
 #ifndef _WIN32
 		if (scheme == "https")
-			throw cppstr::Invalid_Argument(
+			throw CESL::Invalid_Argument(
 				"csurl: HTTPS requires WinHTTP and is unavailable on this platform.");
 #endif
 		if (scheme != "http" && scheme != "https")
-			throw cppstr::Invalid_Argument("csurl: only http and https URLs are supported.");
+			throw CESL::Invalid_Argument("csurl: only http and https URLs are supported.");
 		if (parsed.host().empty())
-			throw cppstr::Invalid_Argument("csurl: URL must contain a host.");
+			throw CESL::Invalid_Argument("csurl: URL must contain a host.");
 		return parsed;
 	}
 
 	// Build the origin-form request target: path (or "/") plus the query.
-	std::string request_target(const cppstr::url::Url& u)
+	std::string request_target(const CESL::url::Url& u)
 	{
 		std::string target = u.path().s_str();
 		if (target.empty() || target[0] != '/')
 			target = "/" + target;
-		if (u.query().empty() == false || u.str().find('?') != String::npos)
+		if (u.query().empty() == false || u.str().find('?') != StdString::npos)
 			target += "?" + u.query().s_str();
 		return target;
 	}
 
-	std::string port_or_default(const cppstr::url::Url& u, const std::string& scheme)
+	std::string port_or_default(const CESL::url::Url& u, const std::string& scheme)
 	{
 		if (u.port().empty() == false)
 			return u.port().s_str();
@@ -114,7 +114,7 @@ namespace
 	{
 		Response r;
 		r.status = 0;
-		r.error = cppString{ message };
+		r.error = String{ message };
 		return r;
 	}
 
@@ -207,7 +207,7 @@ namespace
 		return out;
 	}
 
-	Response win_get(const cppstr::url::Url& parsed, const Options& opt,
+	Response win_get(const CESL::url::Url& parsed, const Options& opt,
 	                 const std::string& scheme, const std::string& host,
 	                 const std::string& port, const std::string& target,
 	                 int redirects)
@@ -256,7 +256,7 @@ namespace
 			const std::string location = query_header(request.get(), WINHTTP_QUERY_LOCATION);
 			if (!location.empty())
 			{
-				const cppstr::url::Url next = parsed.resolve(cppString{ location });
+				const CESL::url::Url next = parsed.resolve(String{ location });
 				const std::string next_scheme = lower_ascii(next.scheme().s_str());
 				return win_get(next, opt, next_scheme, next.host().s_str(),
 				               port_or_default(next, next_scheme),
@@ -266,7 +266,7 @@ namespace
 
 		Response result;
 		result.status = static_cast<int>(status);
-		result.content_type = cppString{ query_header(request.get(), WINHTTP_QUERY_CONTENT_TYPE) };
+		result.content_type = String{ query_header(request.get(), WINHTTP_QUERY_CONTENT_TYPE) };
 		result.final_url = parsed.str();
 
 		std::string body;
@@ -278,10 +278,10 @@ namespace
 			if (!WinHttpReadData(request.get(), chunk.data(), available, &read))
 				return transport_error(win_error(GetLastError()));
 			if (opt.max_bytes > 0 && body.size() + read > opt.max_bytes)
-				throw cppstr::Invalid_Operation("csurl: response body exceeds max_bytes.");
+				throw CESL::Invalid_Operation("csurl: response body exceeds max_bytes.");
 			body.append(chunk.data(), static_cast<std::size_t>(read));
 		}
-		result.body = cppString{ body };
+		result.body = String{ body };
 		return result;
 	}
 #else
@@ -290,7 +290,7 @@ namespace
 		return what + ": " + std::strerror(errno);
 	}
 
-	Response posix_get(const cppstr::url::Url& parsed, const Options& opt,
+	Response posix_get(const CESL::url::Url& parsed, const Options& opt,
 	                   const std::string& host, const std::string& port,
 	                   const std::string& target)
 	{
@@ -345,7 +345,7 @@ namespace
 				    opt.max_bytes + 65536)
 				{
 					close(fd);
-					throw cppstr::Invalid_Operation("csurl: response exceeds max_bytes.");
+					throw CESL::Invalid_Operation("csurl: response exceeds max_bytes.");
 				}
 				raw.append(buffer, static_cast<std::size_t>(n));
 			}
@@ -363,7 +363,7 @@ namespace
 		if (split == std::string::npos)
 			return transport_error("csurl: malformed HTTP response (no header terminator).");
 		const std::string head = raw.substr(0, split);
-		result.body = cppString{ raw.substr(split + 4) };
+		result.body = String{ raw.substr(split + 4) };
 
 		const std::size_t first_end = head.find("\r\n");
 		const std::string status_line = head.substr(0, first_end);
@@ -386,14 +386,14 @@ namespace
 			std::size_t e = head.find("\r\n", ct);
 			std::string value = head.substr(ct + 13, e == std::string::npos
 			                                ? std::string::npos : e - ct - 13);
-			result.content_type = cppString{ cppstr::method::trim(cppString{ value }).s_str() };
+			result.content_type = String{ CESL::method::trim(String{ value }).s_str() };
 		}
 		return result;
 	}
 #endif
 }
 
-namespace cppstr
+namespace CESL
 {
 	namespace csurl
 	{
@@ -406,9 +406,9 @@ namespace cppstr
 #endif
 		}
 
-		Response get(const cppString& url, const Options& options)
+		Response get(const String& url, const Options& options)
 		{
-			const cppstr::url::Url parsed = validate(url, options);
+			const CESL::url::Url parsed = validate(url, options);
 			const std::string scheme = lower_ascii(parsed.scheme().s_str());
 			const std::string host = parsed.host().s_str();
 			const std::string port = port_or_default(parsed, scheme);
@@ -429,15 +429,15 @@ namespace cppstr
 #endif
 		}
 
-		cppString fetch(const cppString& url, const Options& options)
+		String fetch(const String& url, const Options& options)
 		{
 			Response response = get(url, options);
 			if (!response.ok())
 			{
-				const String detail = response.status == 0
+				const StdString detail = response.status == 0
 					? response.error.s_str()
-					: String("HTTP status ") + std::to_string(response.status);
-				throw cppstr::Invalid_Operation(
+					: StdString("HTTP status ") + std::to_string(response.status);
+				throw CESL::Invalid_Operation(
 					"csurl: request failed for " + url.s_str() + " (" + detail + ").");
 			}
 			return response.body;

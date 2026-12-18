@@ -25,9 +25,9 @@
 #include <charconv>
 #include <cmath>
 
-using cppstr::cppString;
-using cppstr::json::Type;
-using cppstr::json::Value;
+using CESL::String;
+using CESL::json::Type;
+using CESL::json::Value;
 
 namespace
 {
@@ -51,10 +51,10 @@ Value::Value(bool value)
 	: m_type(Type::Bool), m_bool(value) {}
 
 Value::Value(const char* value)
-	: m_type(Type::String), m_string(value) {}
+	: m_type(Type::StdString), m_string(value) {}
 
-Value::Value(const cppString& value)
-	: m_type(Type::String), m_string(value) {}
+Value::Value(const String& value)
+	: m_type(Type::StdString), m_string(value) {}
 
 Value::Value(const array_t& value)
 	: m_type(Type::Array), m_array(value) {}
@@ -70,7 +70,7 @@ bool Value::is_integer() const noexcept
 bool Value::as_bool() const
 {
 	if (m_type != Type::Bool)
-		throw cppstr::Invalid_Operation("json::Value is not a bool.");
+		throw CESL::Invalid_Operation("json::Value is not a bool.");
 
 	return m_bool;
 }
@@ -78,7 +78,7 @@ bool Value::as_bool() const
 double Value::as_number() const
 {
 	if (m_type != Type::Number)
-		throw cppstr::Invalid_Operation("json::Value is not a number.");
+		throw CESL::Invalid_Operation("json::Value is not a number.");
 
 	return m_number;
 }
@@ -86,15 +86,15 @@ double Value::as_number() const
 long long Value::as_int() const
 {
 	if (!is_integer())
-		throw cppstr::Invalid_Operation("json::Value is not an integer.");
+		throw CESL::Invalid_Operation("json::Value is not an integer.");
 
 	return static_cast<long long>(m_number);
 }
 
-const cppString& Value::as_string() const
+const String& Value::as_string() const
 {
-	if (m_type != Type::String)
-		throw cppstr::Invalid_Operation("json::Value is not a string.");
+	if (m_type != Type::StdString)
+		throw CESL::Invalid_Operation("json::Value is not a string.");
 
 	return m_string;
 }
@@ -102,7 +102,7 @@ const cppString& Value::as_string() const
 const Value::array_t& Value::as_array() const
 {
 	if (m_type != Type::Array)
-		throw cppstr::Invalid_Operation("json::Value is not an array.");
+		throw CESL::Invalid_Operation("json::Value is not an array.");
 
 	return m_array;
 }
@@ -110,7 +110,7 @@ const Value::array_t& Value::as_array() const
 const Value::object_t& Value::as_object() const
 {
 	if (m_type != Type::Object)
-		throw cppstr::Invalid_Operation("json::Value is not an object.");
+		throw CESL::Invalid_Operation("json::Value is not an object.");
 
 	return m_object;
 }
@@ -124,7 +124,7 @@ Value::array_t& Value::array_items()
 	}
 
 	if (m_type != Type::Array)
-		throw cppstr::Invalid_Operation("json::Value is not an array.");
+		throw CESL::Invalid_Operation("json::Value is not an array.");
 
 	return m_array;
 }
@@ -138,7 +138,7 @@ Value::object_t& Value::object_items()
 	}
 
 	if (m_type != Type::Object)
-		throw cppstr::Invalid_Operation("json::Value is not an object.");
+		throw CESL::Invalid_Operation("json::Value is not an object.");
 
 	return m_object;
 }
@@ -146,20 +146,20 @@ Value::object_t& Value::object_items()
 const Value& Value::operator[](std::size_t index) const
 {
 	if (m_type != Type::Array)
-		throw cppstr::Invalid_Operation("json::Value is not an array.");
+		throw CESL::Invalid_Operation("json::Value is not an array.");
 
 	if (index >= m_array.size())
-		throw cppstr::Index_Out_Of_Range("json::Value array index out of range.");
+		throw CESL::Index_Out_Of_Range("json::Value array index out of range.");
 
 	return m_array[index];
 }
 
-const Value& Value::operator[](const cppString& key) const
+const Value& Value::operator[](const String& key) const
 {
 	static const Value NULL_VALUE{};
 
 	if (m_type != Type::Object)
-		throw cppstr::Invalid_Operation("json::Value is not an object.");
+		throw CESL::Invalid_Operation("json::Value is not an object.");
 
 	for (const auto& [k, v] : m_object)
 	{
@@ -170,7 +170,7 @@ const Value& Value::operator[](const cppString& key) const
 	return NULL_VALUE;
 }
 
-bool Value::contains(const cppString& key) const noexcept
+bool Value::contains(const String& key) const noexcept
 {
 	if (m_type != Type::Object)
 		return false;
@@ -190,7 +190,7 @@ std::size_t Value::size() const
 	{
 	case Type::Array:  return m_array.size();
 	case Type::Object: return m_object.size();
-	case Type::String: return cppstr::utf8::length(m_string);
+	case Type::StdString: return CESL::utf8::length(m_string);
 	default:           return 0;
 	}
 }
@@ -205,7 +205,7 @@ bool Value::operator==(const Value& other) const
 	case Type::Null:   return true;
 	case Type::Bool:   return m_bool == other.m_bool;
 	case Type::Number: return m_number == other.m_number;
-	case Type::String: return m_string == other.m_string;
+	case Type::StdString: return m_string == other.m_string;
 	case Type::Array:  return m_array == other.m_array;
 	case Type::Object: return m_object == other.m_object;
 	}
@@ -215,28 +215,28 @@ bool Value::operator==(const Value& other) const
 
 namespace
 {
-	cppString number_to_string(double value)
+	String number_to_string(double value)
 	{
 		// RFC 8259 has no NaN/Infinity literal. std::to_chars would emit
 		// "nan"/"inf", i.e. text that json::parse can never read back, so
 		// reject non-finite values instead of silently producing bad JSON.
 		if (!std::isfinite(value))
-			throw cppstr::Invalid_Conversion("Cannot serialize non-finite JSON number (NaN/Infinity).");
+			throw CESL::Invalid_Conversion("Cannot serialize non-finite JSON number (NaN/Infinity).");
 
 		// Integers print without a decimal point.
 		if (fits_long_long(value))
-			return cppString{ std::to_string(static_cast<long long>(value)) };
+			return String{ std::to_string(static_cast<long long>(value)) };
 
 		char buf[64];
 		const auto [ptr, ec] = std::to_chars(buf, buf + sizeof(buf), value);
 
 		if (ec != std::errc())
-			throw cppstr::Invalid_Conversion("Cannot serialize JSON number.");
+			throw CESL::Invalid_Conversion("Cannot serialize JSON number.");
 
-		return cppString{ String(buf, static_cast<std::size_t>(ptr - buf)) };
+		return String{ StdString(buf, static_cast<std::size_t>(ptr - buf)) };
 	}
 
-	void dump_into(const Value& v, int indent, int depth, String& out)
+	void dump_into(const Value& v, int indent, int depth, StdString& out)
 	{
 		auto pad = [&](int d)
 		{
@@ -255,9 +255,9 @@ namespace
 		case Type::Number:
 			out += number_to_string(v.as_number()).s_str();
 			return;
-		case Type::String:
+		case Type::StdString:
 			out += '"';
-			out += cppstr::json::escape(v.as_string()).s_str();
+			out += CESL::json::escape(v.as_string()).s_str();
 			out += '"';
 			return;
 		case Type::Array:
@@ -319,7 +319,7 @@ namespace
 				}
 
 				out += '"';
-				out += cppstr::json::escape(items[i].first).s_str();
+				out += CESL::json::escape(items[i].first).s_str();
 				out += "\":";
 				out += indent >= 0 ? " " : "";
 
@@ -339,11 +339,11 @@ namespace
 	}
 }
 
-cppString Value::dump(int indent) const
+String Value::dump(int indent) const
 {
-	String out;
+	StdString out;
 	dump_into(*this, indent, 0, out);
-	return cppString(std::move(out));
+	return String(std::move(out));
 }
 
 namespace
@@ -352,7 +352,7 @@ namespace
 	class Parser
 	{
 	public:
-		explicit Parser(const String& src) : m_src(src) {}
+		explicit Parser(const StdString& src) : m_src(src) {}
 
 		Value run()
 		{
@@ -367,12 +367,12 @@ namespace
 		}
 
 	private:
-		const String& m_src;
+		const StdString& m_src;
 		std::size_t m_pos = 0;
 
-		[[noreturn]] void fail(const String& what) const
+		[[noreturn]] void fail(const StdString& what) const
 		{
-			throw cppstr::Invalid_Conversion(
+			throw CESL::Invalid_Conversion(
 				"JSON parse error at byte " + std::to_string(m_pos) + ": " + what);
 		}
 
@@ -405,7 +405,7 @@ namespace
 		void expect(char c)
 		{
 			if (!consume(c))
-				fail(String("Expected '") + c + "'");
+				fail(StdString("Expected '") + c + "'");
 		}
 
 		void expect_literal(const char* word)
@@ -413,7 +413,7 @@ namespace
 			for (const char* p = word; *p; ++p)
 			{
 				if (m_pos >= m_src.size() || m_src[m_pos] != *p)
-					fail(String("Invalid literal, expected '") + word + "'");
+					fail(StdString("Invalid literal, expected '") + word + "'");
 
 				++m_pos;
 			}
@@ -426,7 +426,7 @@ namespace
 			case 'n': expect_literal("null");  return Value{ nullptr };
 			case 't': expect_literal("true");  return Value{ true };
 			case 'f': expect_literal("false"); return Value{ false };
-			case '"': return Value{ cppString(parse_string()) };
+			case '"': return Value{ String(parse_string()) };
 			case '[': return parse_array();
 			case '{': return parse_object();
 			default:
@@ -481,7 +481,7 @@ namespace
 					++m_pos;
 			}
 
-			const String text = m_src.substr(start, m_pos - start);
+			const StdString text = m_src.substr(start, m_pos - start);
 			double value = 0.0;
 			const auto [ptr, ec] = std::from_chars(
 				text.data(), text.data() + text.size(), value);
@@ -492,10 +492,10 @@ namespace
 			return Value{ value };
 		}
 
-		String parse_string()
+		StdString parse_string()
 		{
 			expect('"');
-			String raw;
+			StdString raw;
 
 			while (true)
 			{
@@ -545,7 +545,7 @@ namespace
 				++m_pos;
 			}
 
-			return cppstr::json::unescape(cppString(std::move(raw))).s_str();
+			return CESL::json::unescape(String(std::move(raw))).s_str();
 		}
 
 		Value parse_array()
@@ -590,7 +590,7 @@ namespace
 				if (peek() != '"')
 					fail("Object keys must be strings");
 
-				cppString key{ parse_string() };
+				String key{ parse_string() };
 				skip_ws();
 				expect(':');
 				skip_ws();
@@ -625,7 +625,7 @@ namespace
 	};
 }
 
-Value cppstr::json::parse(const cppString& text)
+Value CESL::json::parse(const String& text)
 {
 	return Parser(text.s_str()).run();
 }
@@ -634,15 +634,15 @@ Value cppstr::json::parse(const cppString& text)
 
 namespace
 {
-	std::vector<String> pointer_tokens(const String& path)
+	std::vector<StdString> pointer_tokens(const StdString& path)
 	{
-		std::vector<String> tokens;
+		std::vector<StdString> tokens;
 
 		if (path.empty())
 			return tokens;
 
 		if (path.front() != '/')
-			throw cppstr::Invalid_Conversion("JSON Pointer must be empty or start with '/'.");
+			throw CESL::Invalid_Conversion("JSON Pointer must be empty or start with '/'.");
 
 		std::size_t pos = 0;
 
@@ -650,10 +650,10 @@ namespace
 		{
 			++pos; // skip the leading '/'
 			const std::size_t end = path.find('/', pos);
-			const String raw = path.substr(pos,
-				end == String::npos ? String::npos : end - pos);
+			const StdString raw = path.substr(pos,
+				end == StdString::npos ? StdString::npos : end - pos);
 
-			String token;
+			StdString token;
 
 			for (std::size_t i = 0; i < raw.size(); ++i)
 			{
@@ -664,7 +664,7 @@ namespace
 					if (i + 1 >= raw.size()
 						|| (raw[i + 1] != '0' && raw[i + 1] != '1'))
 					{
-						throw cppstr::Invalid_Conversion(
+						throw CESL::Invalid_Conversion(
 							"Invalid JSON Pointer escape sequence: " + raw);
 					}
 
@@ -679,7 +679,7 @@ namespace
 
 			tokens.push_back(std::move(token));
 
-			if (end == String::npos)
+			if (end == StdString::npos)
 				break;
 
 			pos = end;
@@ -688,7 +688,7 @@ namespace
 		return tokens;
 	}
 
-	bool parse_index(const String& token, std::size_t& index)
+	bool parse_index(const StdString& token, std::size_t& index)
 	{
 		if (token.empty())
 			return false;
@@ -715,22 +715,22 @@ namespace
 	}
 }
 
-const cppstr::json::Value& cppstr::json::pointer(const Value& root, const cppString& path)
+const CESL::json::Value& CESL::json::pointer(const Value& root, const String& path)
 {
 	const auto tokens = pointer_tokens(path.s_str());
 	const Value* current = &root;
 
-	for (const String& token : tokens)
+	for (const StdString& token : tokens)
 	{
 		if (current->is_array())
 		{
 			std::size_t index = 0;
 
 			if (!parse_index(token, index))
-				throw cppstr::Invalid_Conversion("Non-numeric JSON Pointer array token: " + token);
+				throw CESL::Invalid_Conversion("Non-numeric JSON Pointer array token: " + token);
 
 			if (index >= current->as_array().size())
-				throw cppstr::Index_Out_Of_Range("JSON Pointer array index out of range.");
+				throw CESL::Index_Out_Of_Range("JSON Pointer array index out of range.");
 
 			current = &(*current)[index];
 		}
@@ -740,7 +740,7 @@ const cppstr::json::Value& cppstr::json::pointer(const Value& root, const cppStr
 
 			for (const auto& entry : current->as_object())
 			{
-				if (entry.first == cppString{ token })
+				if (entry.first == String{ token })
 				{
 					found = &entry.second;
 					break;
@@ -748,20 +748,20 @@ const cppstr::json::Value& cppstr::json::pointer(const Value& root, const cppStr
 			}
 
 			if (!found)
-				throw cppstr::Invalid_Operation("JSON Pointer key not found: " + token);
+				throw CESL::Invalid_Operation("JSON Pointer key not found: " + token);
 
 			current = found;
 		}
 		else
 		{
-			throw cppstr::Invalid_Operation("JSON Pointer traverses a scalar value.");
+			throw CESL::Invalid_Operation("JSON Pointer traverses a scalar value.");
 		}
 	}
 
 	return *current;
 }
 
-void cppstr::json::set_pointer(Value& root, const cppString& path, Value value)
+void CESL::json::set_pointer(Value& root, const String& path, Value value)
 {
 	const auto tokens = pointer_tokens(path.s_str());
 
@@ -775,7 +775,7 @@ void cppstr::json::set_pointer(Value& root, const cppString& path, Value value)
 
 	for (std::size_t i = 0; i < tokens.size(); ++i)
 	{
-		const String& token = tokens[i];
+		const StdString& token = tokens[i];
 		const bool last = (i + 1 == tokens.size());
 		std::size_t dummy = 0;
 
@@ -802,7 +802,7 @@ void cppstr::json::set_pointer(Value& root, const cppString& path, Value value)
 			std::size_t index = 0;
 
 			if (!parse_index(token, index))
-				throw cppstr::Invalid_Conversion("Non-numeric JSON Pointer array token: " + token);
+				throw CESL::Invalid_Conversion("Non-numeric JSON Pointer array token: " + token);
 
 			while (array.size() <= index)
 				array.emplace_back();
@@ -822,7 +822,7 @@ void cppstr::json::set_pointer(Value& root, const cppString& path, Value value)
 
 			for (std::size_t k = 0; k < object.size(); ++k)
 			{
-				if (object[k].first == cppString{ token })
+				if (object[k].first == String{ token })
 				{
 					found = k;
 					break;
@@ -831,7 +831,7 @@ void cppstr::json::set_pointer(Value& root, const cppString& path, Value value)
 
 			if (found == object.size())
 			{
-				object.emplace_back(cppString{ token }, Value{});
+				object.emplace_back(String{ token }, Value{});
 				found = object.size() - 1;
 			}
 
@@ -846,7 +846,7 @@ void cppstr::json::set_pointer(Value& root, const cppString& path, Value value)
 	}
 }
 
-cppstr::json::Value cppstr::json::merge(Value target, const Value& patch)
+CESL::json::Value CESL::json::merge(Value target, const Value& patch)
 {
 	if (!patch.is_object())
 		return patch;
@@ -895,16 +895,16 @@ cppstr::json::Value cppstr::json::merge(Value target, const Value& patch)
 
 namespace
 {
-	using cppstr::json::Value;
+	using CESL::json::Value;
 
-	Value& descend(Value& node, const String& token)
+	Value& descend(Value& node, const StdString& token)
 	{
 		if (node.is_array())
 		{
 			std::size_t index = 0;
 
 			if (!parse_index(token, index) || index >= node.as_array().size())
-				throw cppstr::Invalid_Operation("JSON Patch: array token not found: " + token);
+				throw CESL::Invalid_Operation("JSON Patch: array token not found: " + token);
 
 			return node.array_items()[index];
 		}
@@ -913,23 +913,23 @@ namespace
 		{
 			for (auto& entry : node.object_items())
 			{
-				if (entry.first == cppstr::cppString{ token })
+				if (entry.first == CESL::String{ token })
 					return entry.second;
 			}
 
-			throw cppstr::Invalid_Operation("JSON Patch: object key not found: " + token);
+			throw CESL::Invalid_Operation("JSON Patch: object key not found: " + token);
 		}
 
-		throw cppstr::Invalid_Operation("JSON Patch: cannot traverse a scalar value.");
+		throw CESL::Invalid_Operation("JSON Patch: cannot traverse a scalar value.");
 	}
 
 	struct Location
 	{
 		Value* parent = nullptr;   // nullptr denotes the whole document
-		String token;
+		StdString token;
 	};
 
-	Location locate(Value& root, const String& path)
+	Location locate(Value& root, const StdString& path)
 	{
 		const auto tokens = pointer_tokens(path);
 
@@ -944,7 +944,7 @@ namespace
 		return { current, tokens.back() };
 	}
 
-	void add_at(Value& root, const String& path, Value value)
+	void add_at(Value& root, const StdString& path, Value value)
 	{
 		if (path.empty())
 		{
@@ -968,30 +968,30 @@ namespace
 			std::size_t index = 0;
 
 			if (!parse_index(loc.token, index) || index > array.size())
-				throw cppstr::Invalid_Operation("JSON Patch add: invalid array index.");
+				throw CESL::Invalid_Operation("JSON Patch add: invalid array index.");
 
 			array.insert(array.begin() + static_cast<std::ptrdiff_t>(index), std::move(value));
 			return;
 		}
 
 		if (!parent.is_object() && !parent.is_null())
-			throw cppstr::Invalid_Operation("JSON Patch add: parent is not an object.");
+			throw CESL::Invalid_Operation("JSON Patch add: parent is not an object.");
 
 		auto& object = parent.object_items();
 
 		for (auto& entry : object)
 		{
-			if (entry.first == cppstr::cppString{ loc.token })
+			if (entry.first == CESL::String{ loc.token })
 			{
 				entry.second = std::move(value);
 				return;
 			}
 		}
 
-		object.emplace_back(cppstr::cppString{ loc.token }, std::move(value));
+		object.emplace_back(CESL::String{ loc.token }, std::move(value));
 	}
 
-	void remove_at(Value& root, const String& path)
+	void remove_at(Value& root, const StdString& path)
 	{
 		if (path.empty())
 		{
@@ -1007,35 +1007,35 @@ namespace
 			std::size_t index = 0;
 
 			if (!parse_index(loc.token, index))
-				throw cppstr::Invalid_Operation("JSON Patch remove: non-numeric array token.");
+				throw CESL::Invalid_Operation("JSON Patch remove: non-numeric array token.");
 
 			auto& array = parent.array_items();
 
 			if (index >= array.size())
-				throw cppstr::Index_Out_Of_Range("JSON Patch remove: array index out of range.");
+				throw CESL::Index_Out_Of_Range("JSON Patch remove: array index out of range.");
 
 			array.erase(array.begin() + static_cast<std::ptrdiff_t>(index));
 			return;
 		}
 
 		if (!parent.is_object())
-			throw cppstr::Invalid_Operation("JSON Patch remove: parent is not an object.");
+			throw CESL::Invalid_Operation("JSON Patch remove: parent is not an object.");
 
 		auto& object = parent.object_items();
 
 		for (std::size_t i = 0; i < object.size(); ++i)
 		{
-			if (object[i].first == cppstr::cppString{ loc.token })
+			if (object[i].first == CESL::String{ loc.token })
 			{
 				object.erase(object.begin() + static_cast<std::ptrdiff_t>(i));
 				return;
 			}
 		}
 
-		throw cppstr::Invalid_Operation("JSON Patch remove: path not found.");
+		throw CESL::Invalid_Operation("JSON Patch remove: path not found.");
 	}
 
-	bool is_descendant_path(const String& path, const String& from) noexcept
+	bool is_descendant_path(const StdString& path, const StdString& from) noexcept
 	{
 		return path.size() > from.size()
 			&& path.compare(0, from.size(), from) == 0
@@ -1043,7 +1043,7 @@ namespace
 	}
 }
 
-cppstr::json::Value cppstr::json::patch(Value document, const Value& operations)
+CESL::json::Value CESL::json::patch(Value document, const Value& operations)
 {
 	if (!operations.is_array())
 		throw Invalid_Conversion("JSON Patch must be an array of operation objects.");
@@ -1059,8 +1059,8 @@ cppstr::json::Value cppstr::json::patch(Value document, const Value& operations)
 			throw Invalid_Conversion("JSON Patch operation needs string 'op' and 'path'.");
 		}
 
-		const String name = op["op"].as_string().s_str();
-		const String path = op["path"].as_string().s_str();
+		const StdString name = op["op"].as_string().s_str();
+		const StdString path = op["path"].as_string().s_str();
 
 		if (name == "add" || name == "replace" || name == "test")
 		{
@@ -1069,15 +1069,15 @@ cppstr::json::Value cppstr::json::patch(Value document, const Value& operations)
 
 			if (name == "test")
 			{
-				const Value& actual = pointer(document, cppstr::cppString{ path });
+				const Value& actual = pointer(document, CESL::String{ path });
 
 				if (!(actual == op["value"]))
 					throw Invalid_Operation("JSON Patch test failed at " + path);
 			}
 			else if (name == "replace")
 			{
-				(void)pointer(document, cppstr::cppString{ path }); // must already exist
-				set_pointer(document, cppstr::cppString{ path }, op["value"]);
+				(void)pointer(document, CESL::String{ path }); // must already exist
+				set_pointer(document, CESL::String{ path }, op["value"]);
 			}
 			else
 			{
@@ -1086,7 +1086,7 @@ cppstr::json::Value cppstr::json::patch(Value document, const Value& operations)
 		}
 		else if (name == "remove")
 		{
-			(void)pointer(document, cppstr::cppString{ path }); // must already exist
+			(void)pointer(document, CESL::String{ path }); // must already exist
 			remove_at(document, path);
 		}
 		else if (name == "move" || name == "copy")
@@ -1094,8 +1094,8 @@ cppstr::json::Value cppstr::json::patch(Value document, const Value& operations)
 			if (!op.contains("from") || !op["from"].is_string())
 				throw Invalid_Conversion("JSON Patch '" + name + "' needs a 'from' path.");
 
-			const String from = op["from"].as_string().s_str();
-			Value taken = pointer(document, cppstr::cppString{ from });
+			const StdString from = op["from"].as_string().s_str();
+			Value taken = pointer(document, CESL::String{ from });
 
 			if (name == "move")
 			{

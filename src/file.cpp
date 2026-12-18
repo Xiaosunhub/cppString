@@ -49,17 +49,17 @@ namespace
 {
 	// std::filesystem::path uses UTF-8 char8_t sources/outputs on every C++20
 	// implementation, so non-ASCII paths survive the round trip on Windows.
-	fs::path to_path(const cppstr::cppString& value)
+	fs::path to_path(const CESL::String& value)
 	{
-		const ::String& text = value.s_str();
+		const ::StdString& text = value.s_str();
 		return fs::path{ std::u8string_view{
 			reinterpret_cast<const char8_t*>(text.data()), text.size() } };
 	}
 
-	cppstr::cppString from_path(const fs::path& value)
+	CESL::String from_path(const fs::path& value)
 	{
 		const std::u8string text = value.u8string();
-		return cppstr::cppString{ ::String{
+		return CESL::String{ ::StdString{
 			reinterpret_cast<const char*>(text.data()), text.size() } };
 	}
 
@@ -72,91 +72,91 @@ namespace
 		{
 			return fn();
 		}
-		catch (const cppstr::String_Error&)
+		catch (const CESL::String_Error&)
 		{
 			throw;
 		}
 		catch (...)
 		{
-			throw cppstr::Invalid_Operation(message);
+			throw CESL::Invalid_Operation(message);
 		}
 	}
 
-	::String read_all(const cppstr::cppString& path)
+	::StdString read_all(const CESL::String& path)
 	{
 		std::ifstream input{ to_path(path), std::ios::binary };
 		if (!input)
-			throw cppstr::Invalid_Operation("cppstr::file: cannot open file for reading");
+			throw CESL::Invalid_Operation("CESL::file: cannot open file for reading");
 
-		::String data{ std::istreambuf_iterator<char>{ input }, std::istreambuf_iterator<char>{} };
+		::StdString data{ std::istreambuf_iterator<char>{ input }, std::istreambuf_iterator<char>{} };
 		if (input.bad())
-			throw cppstr::Invalid_Operation("cppstr::file: read failed");
+			throw CESL::Invalid_Operation("CESL::file: read failed");
 		return data;
 	}
 
-	void write_all(const cppstr::cppString& path, const ::String& bytes, bool append)
+	void write_all(const CESL::String& path, const ::StdString& bytes, bool append)
 	{
 		const auto mode = std::ios::binary | (append ? std::ios::app : std::ios::trunc);
 		std::ofstream output{ to_path(path), mode };
 		if (!output)
-			throw cppstr::Invalid_Operation("cppstr::file: cannot open file for writing");
+			throw CESL::Invalid_Operation("CESL::file: cannot open file for writing");
 
 		if (!bytes.empty())
 			output.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
 		output.flush();
 
 		if (!output)
-			throw cppstr::Invalid_Operation("cppstr::file: write failed");
+			throw CESL::Invalid_Operation("CESL::file: write failed");
 	}
 }
 
-namespace cppstr
+namespace CESL
 {
 	namespace file
 	{
 		// ---- queries ---------------------------------------------------------
 
-		bool exists(const cppString& path) noexcept
+		bool exists(const String& path) noexcept
 		{
 			try { std::error_code ec; return fs::exists(to_path(path), ec) && !ec; }
 			catch (...) { return false; }
 		}
 
-		bool is_regular_file(const cppString& path) noexcept
+		bool is_regular_file(const String& path) noexcept
 		{
 			try { std::error_code ec; return fs::is_regular_file(to_path(path), ec) && !ec; }
 			catch (...) { return false; }
 		}
 
-		bool is_directory(const cppString& path) noexcept
+		bool is_directory(const String& path) noexcept
 		{
 			try { std::error_code ec; return fs::is_directory(to_path(path), ec) && !ec; }
 			catch (...) { return false; }
 		}
 
-		bool is_empty(const cppString& path) noexcept
+		bool is_empty(const String& path) noexcept
 		{
 			try { std::error_code ec; return fs::is_empty(to_path(path), ec) && !ec; }
 			catch (...) { return false; }
 		}
 
-		bool equivalent(const cppString& lhs, const cppString& rhs) noexcept
+		bool equivalent(const String& lhs, const String& rhs) noexcept
 		{
 			try { std::error_code ec; return fs::equivalent(to_path(lhs), to_path(rhs), ec) && !ec; }
 			catch (...) { return false; }
 		}
 
-		bool equals(const cppString& lhs, const cppString& rhs)
+		bool equals(const String& lhs, const String& rhs)
 		{
-			return guarded("cppstr::file::equals: cannot compare files", [&]() -> bool
+			return guarded("CESL::file::equals: cannot compare files", [&]() -> bool
 				{
-					if (cppstr::file::size(lhs) != cppstr::file::size(rhs))
+					if (CESL::file::size(lhs) != CESL::file::size(rhs))
 						return false;
 
 					std::ifstream a{ to_path(lhs), std::ios::binary };
 					std::ifstream b{ to_path(rhs), std::ios::binary };
 					if (!a || !b)
-						throw cppstr::Invalid_Operation("cppstr::file::equals: cannot open file");
+						throw CESL::Invalid_Operation("CESL::file::equals: cannot open file");
 
 					std::array<char, 65536> left{};
 					std::array<char, 65536> right{};
@@ -182,26 +182,26 @@ namespace cppstr
 
 		// ---- metadata & path components -------------------------------------
 
-		std::uintmax_t size(const cppString& path)
+		std::uintmax_t size(const String& path)
 		{
-			return guarded("cppstr::file::size: cannot stat file", [&]() -> std::uintmax_t
+			return guarded("CESL::file::size: cannot stat file", [&]() -> std::uintmax_t
 				{
 					std::error_code ec;
 					const auto value = fs::file_size(to_path(path), ec);
 					if (ec)
-						throw cppstr::Invalid_Operation("cppstr::file::size: cannot stat file");
+						throw CESL::Invalid_Operation("CESL::file::size: cannot stat file");
 					return value;
 				});
 		}
 
-		std::int64_t last_modified(const cppString& path)
+		std::int64_t last_modified(const String& path)
 		{
-			return guarded("cppstr::file::last_modified: cannot read timestamp", [&]() -> std::int64_t
+			return guarded("CESL::file::last_modified: cannot read timestamp", [&]() -> std::int64_t
 				{
 					std::error_code ec;
 					const auto stamp = fs::last_write_time(to_path(path), ec);
 					if (ec)
-						throw cppstr::Invalid_Operation("cppstr::file::last_modified: cannot read timestamp");
+						throw CESL::Invalid_Operation("CESL::file::last_modified: cannot read timestamp");
 
 					// Convert file_clock to system_clock without relying on an
 					// implementation-specific epoch offset.
@@ -213,92 +213,92 @@ namespace cppstr
 				});
 		}
 
-		cppString size_string(const cppString& path)
+		String size_string(const String& path)
 		{
-			return cppstr::human_size(static_cast<unsigned long long>(cppstr::file::size(path)));
+			return CESL::human_size(static_cast<unsigned long long>(CESL::file::size(path)));
 		}
 
-		cppString filename(const cppString& path)
+		String filename(const String& path)
 		{
-			return guarded("cppstr::file::filename: bad path", [&]() { return from_path(to_path(path).filename()); });
+			return guarded("CESL::file::filename: bad path", [&]() { return from_path(to_path(path).filename()); });
 		}
 
-		cppString stem(const cppString& path)
+		String stem(const String& path)
 		{
-			return guarded("cppstr::file::stem: bad path", [&]() { return from_path(to_path(path).stem()); });
+			return guarded("CESL::file::stem: bad path", [&]() { return from_path(to_path(path).stem()); });
 		}
 
-		cppString extension(const cppString& path)
+		String extension(const String& path)
 		{
-			return guarded("cppstr::file::extension: bad path", [&]() { return from_path(to_path(path).extension()); });
+			return guarded("CESL::file::extension: bad path", [&]() { return from_path(to_path(path).extension()); });
 		}
 
 		// ---- path resolution / working directory ----------------------------
 
-		cppString absolute(const cppString& path)
+		String absolute(const String& path)
 		{
-			return guarded("cppstr::file::absolute: cannot resolve path", [&]() { return from_path(fs::absolute(to_path(path))); });
+			return guarded("CESL::file::absolute: cannot resolve path", [&]() { return from_path(fs::absolute(to_path(path))); });
 		}
 
-		cppString canonical(const cppString& path)
+		String canonical(const String& path)
 		{
-			return guarded("cppstr::file::canonical: path does not exist", [&]() { return from_path(fs::canonical(to_path(path))); });
+			return guarded("CESL::file::canonical: path does not exist", [&]() { return from_path(fs::canonical(to_path(path))); });
 		}
 
-		cppString weakly_canonical(const cppString& path)
+		String weakly_canonical(const String& path)
 		{
-			return guarded("cppstr::file::weakly_canonical: cannot resolve path", [&]() { return from_path(fs::weakly_canonical(to_path(path))); });
+			return guarded("CESL::file::weakly_canonical: cannot resolve path", [&]() { return from_path(fs::weakly_canonical(to_path(path))); });
 		}
 
-		cppString relative(const cppString& path, const cppString& base)
+		String relative(const String& path, const String& base)
 		{
-			return guarded("cppstr::file::relative: cannot resolve path", [&]() { return from_path(fs::relative(to_path(path), to_path(base))); });
+			return guarded("CESL::file::relative: cannot resolve path", [&]() { return from_path(fs::relative(to_path(path), to_path(base))); });
 		}
 
-		cppString current_path()
+		String current_path()
 		{
-			return guarded("cppstr::file::current_path: cannot query cwd", []() { return from_path(fs::current_path()); });
+			return guarded("CESL::file::current_path: cannot query cwd", []() { return from_path(fs::current_path()); });
 		}
 
-		void set_current_path(const cppString& path)
+		void set_current_path(const String& path)
 		{
-			guarded("cppstr::file::set_current_path: cannot change cwd", [&]() { fs::current_path(to_path(path)); });
+			guarded("CESL::file::set_current_path: cannot change cwd", [&]() { fs::current_path(to_path(path)); });
 		}
 
-		cppString temp_directory()
+		String temp_directory()
 		{
-			return guarded("cppstr::file::temp_directory: cannot query temp path", []() { return from_path(fs::temp_directory_path()); });
+			return guarded("CESL::file::temp_directory: cannot query temp path", []() { return from_path(fs::temp_directory_path()); });
 		}
 
-		cppString home_directory()
+		String home_directory()
 		{
 			const char* value = std::getenv("USERPROFILE");
 			if (value == nullptr)
 				value = std::getenv("HOME");
-			return value != nullptr ? cppString{ ::String{ value } } : cppString{};
+			return value != nullptr ? String{ ::StdString{ value } } : String{};
 		}
 
 		// ---- lifecycle -------------------------------------------------------
 
-		bool create_directory(const cppString& path) noexcept
+		bool create_directory(const String& path) noexcept
 		{
 			try { return fs::create_directory(to_path(path)); }
 			catch (...) { return false; }
 		}
 
-		bool create_directories(const cppString& path) noexcept
+		bool create_directories(const String& path) noexcept
 		{
 			try { return fs::create_directories(to_path(path)); }
 			catch (...) { return false; }
 		}
 
-		bool remove(const cppString& path) noexcept
+		bool remove(const String& path) noexcept
 		{
 			try { std::error_code ec; return fs::remove(to_path(path), ec) && !ec; }
 			catch (...) { return false; }
 		}
 
-		std::uintmax_t remove_all(const cppString& path) noexcept
+		std::uintmax_t remove_all(const String& path) noexcept
 		{
 			try
 			{
@@ -309,7 +309,7 @@ namespace cppstr
 			catch (...) { return 0; }
 		}
 
-		bool copy(const cppString& from, const cppString& to, bool overwrite) noexcept
+		bool copy(const String& from, const String& to, bool overwrite) noexcept
 		{
 			try
 			{
@@ -339,7 +339,7 @@ namespace cppstr
 			catch (...) { return false; }
 		}
 
-		bool move(const cppString& from, const cppString& to, bool overwrite) noexcept
+		bool move(const String& from, const String& to, bool overwrite) noexcept
 		{
 			try
 			{
@@ -370,7 +370,7 @@ namespace cppstr
 			catch (...) { return false; }
 		}
 
-		bool touch(const cppString& path) noexcept
+		bool touch(const String& path) noexcept
 		{
 			try
 			{
@@ -387,55 +387,55 @@ namespace cppstr
 			catch (...) { return false; }
 		}
 
-		void truncate(const cppString& path, std::uintmax_t new_size)
+		void truncate(const String& path, std::uintmax_t new_size)
 		{
-			guarded("cppstr::file::truncate: cannot resize file", [&]()
+			guarded("CESL::file::truncate: cannot resize file", [&]()
 				{
 					std::error_code ec;
 					fs::resize_file(to_path(path), new_size, ec);
 					if (ec)
-						throw cppstr::Invalid_Operation("cppstr::file::truncate: cannot resize file");
+						throw CESL::Invalid_Operation("CESL::file::truncate: cannot resize file");
 				});
 		}
 
 		// ---- content ---------------------------------------------------------
 
-		cppString read_text(const cppString& path)
+		String read_text(const String& path)
 		{
-			return cppString{ read_all(path) };
+			return String{ read_all(path) };
 		}
 
-		void write_text(const cppString& path, const cppString& text, bool append)
+		void write_text(const String& path, const String& text, bool append)
 		{
 			write_all(path, text.s_str(), append);
 		}
 
-		void append_text(const cppString& path, const cppString& text)
+		void append_text(const String& path, const String& text)
 		{
 			write_text(path, text, true);
 		}
 
-		std::vector<cppString> read_lines(const cppString& path, bool keep_empty)
+		std::vector<String> read_lines(const String& path, bool keep_empty)
 		{
-			const ::String data = read_all(path);
-			std::vector<cppString> lines;
+			const ::StdString data = read_all(path);
+			std::vector<String> lines;
 			std::size_t cursor = 0;
 
 			while (cursor < data.size())
 			{
 				const std::size_t hit = data.find('\n', cursor);
-				::String line = hit == ::String::npos
+				::StdString line = hit == ::StdString::npos
 					? data.substr(cursor)
 					: data.substr(cursor, hit - cursor);
 
 				// Only a CR that belongs to a CRLF terminator is stripped. A CR at
 				// the end of a final line without a newline is data and must survive.
-				if (hit != ::String::npos && !line.empty() && line.back() == '\r')
+				if (hit != ::StdString::npos && !line.empty() && line.back() == '\r')
 					line.pop_back();
 				if (keep_empty || !line.empty())
-					lines.push_back(cppString{ std::move(line) });
+					lines.push_back(String{ std::move(line) });
 
-				if (hit == ::String::npos)
+				if (hit == ::StdString::npos)
 					break;
 				cursor = hit + 1;
 			}
@@ -443,11 +443,11 @@ namespace cppstr
 			return lines;
 		}
 
-		void write_lines(const cppString& path, const std::vector<cppString>& lines,
-			const cppString& newline)
+		void write_lines(const String& path, const std::vector<String>& lines,
+			const String& newline)
 		{
-			const ::String separator = newline.s_str();
-			::String buffer;
+			const ::StdString separator = newline.s_str();
+			::StdString buffer;
 			for (const auto& line : lines)
 			{
 				buffer += line.s_str();
@@ -456,36 +456,36 @@ namespace cppstr
 			write_all(path, buffer, false);
 		}
 
-		String read_bytes(const cppString& path)
+		StdString read_bytes(const String& path)
 		{
 			return read_all(path);
 		}
 
-		void write_bytes(const cppString& path, const String& bytes, bool append)
+		void write_bytes(const String& path, const StdString& bytes, bool append)
 		{
 			write_all(path, bytes, append);
 		}
 
-		String read_chunk(const cppString& path, std::uintmax_t offset, std::size_t length)
+		StdString read_chunk(const String& path, std::uintmax_t offset, std::size_t length)
 		{
-			return guarded("cppstr::file::read_chunk: cannot read file", [&]() -> String
+			return guarded("CESL::file::read_chunk: cannot read file", [&]() -> StdString
 				{
 					std::ifstream input{ to_path(path), std::ios::binary };
 					if (!input)
-						throw cppstr::Invalid_Operation("cppstr::file::read_chunk: cannot open file");
+						throw CESL::Invalid_Operation("CESL::file::read_chunk: cannot open file");
 
 					input.seekg(0, std::ios::end);
 					const auto end = input.tellg();
 					if (end < 0)
-						throw cppstr::Invalid_Operation("cppstr::file::read_chunk: cannot determine file size");
+						throw CESL::Invalid_Operation("CESL::file::read_chunk: cannot determine file size");
 					const auto total = static_cast<std::uintmax_t>(end);
 					if (offset > total)
-						throw cppstr::Index_Out_Of_Range("cppstr::file::read_chunk: offset past end of file");
+						throw CESL::Index_Out_Of_Range("CESL::file::read_chunk: offset past end of file");
 
 					const auto available = total - offset;
 					const std::size_t count = static_cast<std::size_t>(
 						std::min<std::uintmax_t>(length, available));
-					String buffer(count, '\0');
+					StdString buffer(count, '\0');
 					if (count == 0)
 						return buffer;
 
@@ -496,11 +496,11 @@ namespace cppstr
 				});
 		}
 
-		std::size_t for_each_line(const cppString& path,
-			const std::function<bool(const cppString&, std::size_t)>& visitor)
+		std::size_t for_each_line(const String& path,
+			const std::function<bool(const String&, std::size_t)>& visitor)
 		{
 			if (!visitor)
-				throw cppstr::Invalid_Argument("cppstr::file::for_each_line: visitor must not be empty");
+				throw CESL::Invalid_Argument("CESL::file::for_each_line: visitor must not be empty");
 
 			const auto lines = read_lines(path, true);
 			std::size_t visited = 0;
@@ -515,9 +515,9 @@ namespace cppstr
 			return visited;
 		}
 
-		void write_text_atomic(const cppString& path, const cppString& text)
+		void write_text_atomic(const String& path, const String& text)
 		{
-			const cppString temporary = path + cppString{ ".tmp" };
+			const String temporary = path + String{ ".tmp" };
 			try
 			{
 				write_all(temporary, text.s_str(), false);
@@ -531,12 +531,12 @@ namespace cppstr
 				// original content. MoveFileExW swaps in one atomic step.
 				if (!MoveFileExW(source.c_str(), target.c_str(),
 					MOVEFILE_REPLACE_EXISTING | MOVEFILE_WRITE_THROUGH))
-					throw cppstr::Invalid_Operation("cppstr::file::write_text_atomic: rename failed");
+					throw CESL::Invalid_Operation("CESL::file::write_text_atomic: rename failed");
 #else
 				std::error_code ec;
 				fs::rename(source, target, ec);
 				if (ec)
-					throw cppstr::Invalid_Operation("cppstr::file::write_text_atomic: rename failed");
+					throw CESL::Invalid_Operation("CESL::file::write_text_atomic: rename failed");
 #endif
 			}
 			catch (...)
@@ -549,13 +549,13 @@ namespace cppstr
 
 		// ---- directory listing ----------------------------------------------
 
-		std::vector<Entry> list(const cppString& directory, bool recursive)
+		std::vector<Entry> list(const String& directory, bool recursive)
 		{
-			return guarded("cppstr::file::list: cannot read directory", [&]() -> std::vector<Entry>
+			return guarded("CESL::file::list: cannot read directory", [&]() -> std::vector<Entry>
 				{
 					const auto root = to_path(directory);
 					if (!fs::is_directory(root))
-						throw cppstr::Invalid_Operation("cppstr::file::list: not a directory");
+						throw CESL::Invalid_Operation("CESL::file::list: not a directory");
 
 					std::vector<Entry> entries;
 					auto add = [&](const fs::directory_entry& item)
@@ -587,20 +587,20 @@ namespace cppstr
 				});
 		}
 
-		std::vector<cppString> find(const cppString& directory, const cppString& extension,
+		std::vector<String> find(const String& directory, const String& extension,
 			bool recursive)
 		{
-			cppString wanted = extension;
+			String wanted = extension;
 			if (!wanted.empty() && !wanted.startsWith("."))
-				wanted = cppString{ "." } + wanted;
+				wanted = String{ "." } + wanted;
 
-			const auto entries = cppstr::file::list(directory, recursive);
-			std::vector<cppString> matches;
+			const auto entries = CESL::file::list(directory, recursive);
+			std::vector<String> matches;
 			for (const auto& entry : entries)
 			{
 				if (!entry.is_regular)
 					continue;
-				if (wanted.empty() || cppstr::file::extension(entry.path) == wanted)
+				if (wanted.empty() || CESL::file::extension(entry.path) == wanted)
 					matches.push_back(entry.path);
 			}
 			return matches;
@@ -608,23 +608,23 @@ namespace cppstr
 
 		// ---- hashing ---------------------------------------------------------
 
-		cppString hash(const cppString& path, const cppString& algorithm)
+		String hash(const String& path, const String& algorithm)
 		{
-			const cppString name = algorithm.copyLower();
+			const String name = algorithm.copyLower();
 
 			// Validate before touching the filesystem: an unknown algorithm
 			// must report Invalid_Argument even when the file does not exist.
 			if (name != "md5" && name != "sha256" && name != "crc32"
 				&& name != "adler32" && name != "fnv1a64")
-				throw cppstr::Invalid_Argument("cppstr::file::hash: unknown algorithm");
+				throw CESL::Invalid_Argument("CESL::file::hash: unknown algorithm");
 
-			const cppString data{ read_bytes(path) };
+			const String data{ read_bytes(path) };
 
-			if (name == "md5")      return cppstr::checksum::md5_hex(data);
-			if (name == "sha256")   return cppstr::checksum::sha256_hex(data);
-			if (name == "crc32")    return cppstr::checksum::crc32_hex(data);
-			if (name == "adler32")  return cppstr::checksum::adler32_hex(data);
-			return cppstr::checksum::fnv1a64_hex(data);
+			if (name == "md5")      return CESL::checksum::md5_hex(data);
+			if (name == "sha256")   return CESL::checksum::sha256_hex(data);
+			if (name == "crc32")    return CESL::checksum::crc32_hex(data);
+			if (name == "adler32")  return CESL::checksum::adler32_hex(data);
+			return CESL::checksum::fnv1a64_hex(data);
 		}
 	}
 }

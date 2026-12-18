@@ -3,109 +3,109 @@
 
 cmake_minimum_required(VERSION 3.20)
 
-project(cppString
-    VERSION 10.0.1
-    DESCRIPTION "A modern C++23 string utility library"
+project(CESL
+    VERSION 11.0.0
+    DESCRIPTION "C++ Enhanced Support Library - modern C++23 utility modules"
     HOMEPAGE_URL "https://github.com/Xiaosunhub/cppString"
     LANGUAGES CXX)
 
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
-# Public headers live in include/cppString/ (including langcvt/),
+# Public headers live in include/CESL/String/ (including langcvt/),
 # implementations in src/. Only headers are installed, so consumers add just
-# <prefix>/include and write #include <cppString/xxx.h> or
-# #include <cppString/langcvt/pycvt.h>.
-file(GLOB CPPSTRING_SOURCES CONFIGURE_DEPENDS
+# <prefix>/include and write #include <CESL/String/xxx.h> or
+# #include <CESL/String/langcvt/pycvt.h>.
+file(GLOB CESL_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
-file(GLOB CPPSTRING_HEADERS CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/include/cppString/*.h")
-file(GLOB CPPSTRING_LANGCVT_HEADERS CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/include/cppString/langcvt/*.h")
+file(GLOB CESL_HEADERS CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/String/*.h")
+file(GLOB CESL_LANGCVT_HEADERS CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/String/langcvt/*.h")
 
-if(NOT CPPSTRING_SOURCES)
-    message(FATAL_ERROR "No cppString sources found in src/")
+if(NOT CESL_SOURCES)
+    message(FATAL_ERROR "No CESL sources found in src/")
 endif()
 
-add_library(cppString ${CPPSTRING_SOURCES})
-add_library(cppString::cppString ALIAS cppString)
+add_library(CESL ${CESL_SOURCES})
+add_library(CESL::CESL ALIAS CESL)
 
-target_compile_features(cppString PUBLIC cxx_std_23)
-target_include_directories(cppString
+target_compile_features(CESL PUBLIC cxx_std_23)
+target_include_directories(CESL
     PUBLIC
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include>
         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
     PRIVATE
         # Implementation files include their own headers by bare name.
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/cppString>)
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/String>)
 
 if(BUILD_SHARED_LIBS)
-    target_compile_definitions(cppString PUBLIC CPPSTRING_BUILD_SHARED)
-    target_compile_definitions(cppString PRIVATE CPPSTRING_EXPORTS)
-    set_target_properties(cppString PROPERTIES
+    target_compile_definitions(CESL PUBLIC CESL_BUILD_SHARED)
+    target_compile_definitions(CESL PRIVATE CESL_EXPORTS)
+    set_target_properties(CESL PROPERTIES
         CXX_VISIBILITY_PRESET hidden
         VISIBILITY_INLINES_HIDDEN ON)
 endif()
 
-set_target_properties(cppString PROPERTIES
+set_target_properties(CESL PROPERTIES
     VERSION ${PROJECT_VERSION}
     SOVERSION ${PROJECT_VERSION_MAJOR}
     POSITION_INDEPENDENT_CODE ON)
 
 if(MSVC)
-    target_compile_options(cppString PRIVATE /utf-8 /W4 /WX-)
+    target_compile_options(CESL PRIVATE /utf-8 /W4 /WX-)
 else()
-    target_compile_options(cppString PRIVATE -Wall -Wextra -Wno-unused-parameter)
+    target_compile_options(CESL PRIVATE -Wall -Wextra -Wno-unused-parameter)
 endif()
 
 # GCC before 9 keeps std::filesystem in a separate library.
 if(CMAKE_CXX_COMPILER_ID STREQUAL "GNU" AND CMAKE_CXX_COMPILER_VERSION VERSION_LESS 9.0)
-    target_link_libraries(cppString PUBLIC stdc++fs)
+    target_link_libraries(CESL PUBLIC stdc++fs)
 endif()
 
 # csurl.cpp uses WinHTTP on Windows (no curl / third-party dependency).
 # PUBLIC so consumers linking the static library also pick up the system lib.
 if(WIN32)
-    target_link_libraries(cppString PUBLIC winhttp)
+    target_link_libraries(CESL PUBLIC winhttp)
 endif()
 
 # ---- installation / package config (vcpkg friendly) ----
 
-install(TARGETS cppString
-    EXPORT cppStringTargets
+install(TARGETS CESL
+    EXPORT CESLTargets
     ARCHIVE  DESTINATION ${CMAKE_INSTALL_LIBDIR}
     LIBRARY  DESTINATION ${CMAKE_INSTALL_LIBDIR}
     RUNTIME  DESTINATION ${CMAKE_INSTALL_BINDIR}
     INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
-install(FILES ${CPPSTRING_HEADERS}
-    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/cppString)
+install(FILES ${CESL_HEADERS}
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/CESL/String)
 
-install(FILES ${CPPSTRING_LANGCVT_HEADERS}
-    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/cppString/langcvt)
+install(FILES ${CESL_LANGCVT_HEADERS}
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/CESL/String/langcvt)
 
 install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE"
-    DESTINATION ${CMAKE_INSTALL_DATADIR}/cppString
+    DESTINATION ${CMAKE_INSTALL_DATADIR}/CESL
     RENAME copyright)
 
-set(CPPSTRING_CMAKE_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/cppString")
+set(CESL_CMAKE_DIR "${CMAKE_INSTALL_LIBDIR}/cmake/CESL")
 
-install(EXPORT cppStringTargets
-    FILE cppStringTargets.cmake
-    NAMESPACE cppString::
-    DESTINATION ${CPPSTRING_CMAKE_DIR})
+install(EXPORT CESLTargets
+    FILE CESLTargets.cmake
+    NAMESPACE CESL::
+    DESTINATION ${CESL_CMAKE_DIR})
 
 configure_package_config_file(
-    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/cppStringConfig.cmake.in"
-    "${CMAKE_CURRENT_BINARY_DIR}/cppStringConfig.cmake"
-    INSTALL_DESTINATION ${CPPSTRING_CMAKE_DIR})
+    "${CMAKE_CURRENT_SOURCE_DIR}/cmake/CESLConfig.cmake.in"
+    "${CMAKE_CURRENT_BINARY_DIR}/CESLConfig.cmake"
+    INSTALL_DESTINATION ${CESL_CMAKE_DIR})
 
 write_basic_package_version_file(
-    "${CMAKE_CURRENT_BINARY_DIR}/cppStringConfigVersion.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/CESLConfigVersion.cmake"
     VERSION ${PROJECT_VERSION}
     COMPATIBILITY SameMajorVersion)
 
 install(FILES
-    "${CMAKE_CURRENT_BINARY_DIR}/cppStringConfig.cmake"
-    "${CMAKE_CURRENT_BINARY_DIR}/cppStringConfigVersion.cmake"
-    DESTINATION ${CPPSTRING_CMAKE_DIR})
+    "${CMAKE_CURRENT_BINARY_DIR}/CESLConfig.cmake"
+    "${CMAKE_CURRENT_BINARY_DIR}/CESLConfigVersion.cmake"
+    DESTINATION ${CESL_CMAKE_DIR})

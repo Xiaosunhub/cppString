@@ -10,16 +10,16 @@ namespace
 		return c == '/' || c == '\\';
 	}
 
-	bool is_drive_prefix(const String& s) noexcept
+	bool is_drive_prefix(const StdString& s) noexcept
 	{
 		return s.size() >= 2
 			&& std::isalpha(static_cast<unsigned char>(s[0]))
 			&& s[1] == ':';
 	}
 
-	String slashify(const String& src)
+	StdString slashify(const StdString& src)
 	{
-		String s = src;
+		StdString s = src;
 
 		for (auto& c : s)
 		{
@@ -31,9 +31,9 @@ namespace
 	}
 }
 
-bool cppstr::path::is_absolute(const cppString& p) noexcept
+bool CESL::path::is_absolute(const String& p) noexcept
 {
-	const String& s = p.s_str();
+	const StdString& s = p.s_str();
 
 	if (s.empty())
 		return false;
@@ -44,7 +44,7 @@ bool cppstr::path::is_absolute(const cppString& p) noexcept
 	return is_drive_prefix(s);
 }
 
-cppstr::cppString cppstr::path::join(const cppString& base, const cppString& child)
+CESL::String CESL::path::join(const String& base, const String& child)
 {
 	if (child.empty())
 		return normalize(base);
@@ -52,7 +52,7 @@ cppstr::cppString cppstr::path::join(const cppString& base, const cppString& chi
 	if (base.empty() || is_absolute(child))
 		return normalize(child);
 
-	cppString result{ base };
+	String result{ base };
 
 	if (!result.endsWith('/') && !result.endsWith('\\'))
 		result += '/';
@@ -62,14 +62,14 @@ cppstr::cppString cppstr::path::join(const cppString& base, const cppString& chi
 	return normalize(result);
 }
 
-cppstr::cppString cppstr::path::normalize(const cppString& p)
+CESL::String CESL::path::normalize(const String& p)
 {
-	String s = slashify(p.s_str());
+	StdString s = slashify(p.s_str());
 
 	if (s.empty())
-		return cppString{ "." };
+		return String{ "." };
 
-	String prefix;      // "C:" for drives, "" otherwise
+	StdString prefix;      // "C:" for drives, "" otherwise
 	bool absolute = false;
 	bool unc = false;
 
@@ -95,13 +95,13 @@ cppstr::cppString cppstr::path::normalize(const cppString& p)
 		pos = 1;
 	}
 
-	std::vector<String> parts;
+	std::vector<StdString> parts;
 
 	while (pos <= s.size())
 	{
 		const std::size_t end = s.find('/', pos);
 
-		String part = s.substr(pos, end == String::npos ? String::npos : end - pos);
+		StdString part = s.substr(pos, end == StdString::npos ? StdString::npos : end - pos);
 
 		if (!part.empty() && part != ".")
 		{
@@ -118,13 +118,13 @@ cppstr::cppString cppstr::path::normalize(const cppString& p)
 			}
 		}
 
-		if (end == String::npos)
+		if (end == StdString::npos)
 			break;
 
 		pos = end + 1;
 	}
 
-	String body;
+	StdString body;
 
 	for (std::size_t i = 0; i < parts.size(); ++i)
 	{
@@ -135,59 +135,59 @@ cppstr::cppString cppstr::path::normalize(const cppString& p)
 	}
 
 	if (unc)
-		return cppString{ "//" + body };
+		return String{ "//" + body };
 
 	if (absolute)
-		return cppString{ prefix + "/" + body };
+		return String{ prefix + "/" + body };
 
 	if (body.empty())
 	{
 		// A bare drive prefix ("C:") is a valid drive-relative path;
 		// only a truly empty path normalizes to ".".
-		return cppString{ prefix.empty() ? "." : prefix };
+		return String{ prefix.empty() ? "." : prefix };
 	}
 
-	return cppString{ prefix + body };
+	return String{ prefix + body };
 }
 
-cppstr::cppString cppstr::path::filename(const cppString& p)
+CESL::String CESL::path::filename(const String& p)
 {
-	String s = slashify(p.s_str());
+	StdString s = slashify(p.s_str());
 
 	while (!s.empty() && s.back() == '/')
 		s.pop_back();
 
 	const std::size_t sep = s.find_last_of('/');
 
-	return cppString{ sep == String::npos ? s : s.substr(sep + 1) };
+	return String{ sep == StdString::npos ? s : s.substr(sep + 1) };
 }
 
-cppstr::cppString cppstr::path::extension(const cppString& p)
+CESL::String CESL::path::extension(const String& p)
 {
-	const String name = filename(p).s_str();
+	const StdString name = filename(p).s_str();
 	const std::size_t dot = name.find_last_of('.');
 
-	if (dot == String::npos || dot == 0)
-		return cppString{};
+	if (dot == StdString::npos || dot == 0)
+		return String{};
 
-	return cppString{ name.substr(dot) };
+	return String{ name.substr(dot) };
 }
 
-cppstr::cppString cppstr::path::stem(const cppString& p)
+CESL::String CESL::path::stem(const String& p)
 {
-	const String name = filename(p).s_str();
+	const StdString name = filename(p).s_str();
 	const std::size_t dot = name.find_last_of('.');
 
-	if (dot == String::npos || dot == 0)
-		return cppString{ name };
+	if (dot == StdString::npos || dot == 0)
+		return String{ name };
 
-	return cppString{ name.substr(0, dot) };
+	return String{ name.substr(0, dot) };
 }
 
-cppstr::cppString cppstr::path::parent(const cppString& p)
+CESL::String CESL::path::parent(const String& p)
 {
-	cppString normalized{ normalize(p) };
-	const String& s = normalized.s_str();
+	String normalized{ normalize(p) };
+	const StdString& s = normalized.s_str();
 
 	// Already at a root: ".", "/", "//", "C:" or "C:/".
 	if (s == "." || s == "/" || s == "//"
@@ -196,9 +196,9 @@ cppstr::cppString cppstr::path::parent(const cppString& p)
 		return normalized;
 	}
 
-	String body = s;
+	StdString body = s;
 	bool absolute = false;
-	String prefix;
+	StdString prefix;
 
 	if (is_drive_prefix(body))
 	{
@@ -219,29 +219,29 @@ cppstr::cppString cppstr::path::parent(const cppString& p)
 
 	const std::size_t sep = body.find_last_of('/');
 
-	if (sep == String::npos)
-		return absolute ? cppString{ prefix + "/" } : cppString{ "." };
+	if (sep == StdString::npos)
+		return absolute ? String{ prefix + "/" } : String{ "." };
 
-	return cppString{ prefix + (absolute ? "/" : "") + body.substr(0, sep) };
+	return String{ prefix + (absolute ? "/" : "") + body.substr(0, sep) };
 }
 
 namespace
 {
 	// Split a normalized path into its root ("C:", "/", "//server" style
 	// prefixes stay attached conceptually) and its plain segments.
-	std::vector<String> segments_of(const String& normalized)
+	std::vector<StdString> segments_of(const StdString& normalized)
 	{
-		String body = normalized;
+		StdString body = normalized;
 
 		if (body.size() >= 2 && body[0] == '/' && body[1] == '/')
 		{
 			// UNC: keep "//server" as a single leading segment.
 			const std::size_t next = body.find('/', 2);
 
-			if (next == String::npos)
+			if (next == StdString::npos)
 				return { body };
 
-			std::vector<String> segs{ body.substr(0, next) };
+			std::vector<StdString> segs{ body.substr(0, next) };
 			body = body.substr(next + 1);
 
 			std::size_t pos = 0;
@@ -249,13 +249,13 @@ namespace
 			while (pos <= body.size())
 			{
 				const std::size_t end = body.find('/', pos);
-				String part = body.substr(pos,
-					end == String::npos ? String::npos : end - pos);
+				StdString part = body.substr(pos,
+					end == StdString::npos ? StdString::npos : end - pos);
 
 				if (!part.empty())
 					segs.push_back(std::move(part));
 
-				if (end == String::npos)
+				if (end == StdString::npos)
 					break;
 
 				pos = end + 1;
@@ -264,7 +264,7 @@ namespace
 			return segs;
 		}
 
-		std::vector<String> segs;
+		std::vector<StdString> segs;
 		std::size_t pos = 0;
 
 		if (body.size() >= 2
@@ -287,13 +287,13 @@ namespace
 		while (pos <= body.size())
 		{
 			const std::size_t end = body.find('/', pos);
-			String part = body.substr(pos,
-				end == String::npos ? String::npos : end - pos);
+			StdString part = body.substr(pos,
+				end == StdString::npos ? StdString::npos : end - pos);
 
 			if (!part.empty())
 				segs.push_back(std::move(part));
 
-			if (end == String::npos)
+			if (end == StdString::npos)
 				break;
 
 			pos = end + 1;
@@ -303,17 +303,17 @@ namespace
 	}
 }
 
-cppstr::cppString cppstr::path::relative(const cppString& from, const cppString& to)
+CESL::String CESL::path::relative(const String& from, const String& to)
 {
-	const String f = normalize(from).s_str();
-	const String t = normalize(to).s_str();
+	const StdString f = normalize(from).s_str();
+	const StdString t = normalize(to).s_str();
 
-	const bool f_abs = is_absolute(cppString{ f });
-	const bool t_abs = is_absolute(cppString{ t });
+	const bool f_abs = is_absolute(String{ f });
+	const bool t_abs = is_absolute(String{ t });
 
 	// Different absoluteness never mixes.
 	if (f_abs != t_abs)
-		return cppString{ t };
+		return String{ t };
 
 	const auto a = segments_of(f);
 	const auto b = segments_of(t);
@@ -326,7 +326,7 @@ cppstr::cppString cppstr::path::relative(const cppString& from, const cppString&
 				|| (a[0].size() >= 2 && a[0][0] == '/' && a[0][1] == '/'));
 
 		if (a_root && a[0] != b[0])
-			return cppString{ t };
+			return String{ t };
 	}
 
 	std::size_t common = 0;
@@ -334,7 +334,7 @@ cppstr::cppString cppstr::path::relative(const cppString& from, const cppString&
 	while (common < a.size() && common < b.size() && a[common] == b[common])
 		++common;
 
-	String result;
+	StdString result;
 
 	for (std::size_t i = common; i < a.size(); ++i)
 	{
@@ -352,5 +352,5 @@ cppstr::cppString cppstr::path::relative(const cppString& from, const cppString&
 		result += b[i];
 	}
 
-	return cppString{ result.empty() ? "." : result };
+	return String{ result.empty() ? "." : result };
 }

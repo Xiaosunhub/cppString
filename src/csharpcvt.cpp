@@ -19,14 +19,14 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#include <cppString/langcvt/c#cvt.h>
-#include <cppString/langcvt/langcvt.h>
+#include <CESL/String/langcvt/c#cvt.h>
+#include <CESL/String/langcvt/langcvt.h>
 
 namespace
 {
 	// The classic .NET Framework compilers are not on PATH; probe the well
 	// known installation locations as a fallback (Windows only).
-	std::vector<cppstr::cppString> compiler_candidates()
+	std::vector<CESL::String> compiler_candidates()
 	{
 #ifdef _WIN32
 		return {
@@ -40,21 +40,21 @@ namespace
 	}
 }
 
-namespace cppstr::csharpcvt
+namespace CESL::csharpcvt
 {
-	cppstr::cppString default_compiler()
+	CESL::String default_compiler()
 	{
-		for (const cppstr::cppString& candidate : compiler_candidates())
+		for (const CESL::String& candidate : compiler_candidates())
 		{
 			if (langcvt::interpreter_exists(candidate))
 				return candidate;
 		}
-		return cppstr::cppString{ "csc" };
+		return CESL::String{ "csc" };
 	}
 
-	langcvt::Result run(const cppstr::cppString& source, const Options& options)
+	langcvt::Result run(const CESL::String& source, const Options& options)
 	{
-		const cppstr::cppString compiler = options.compiler.empty()
+		const CESL::String compiler = options.compiler.empty()
 			? default_compiler()
 			: options.compiler;
 		if (compiler.empty())
@@ -64,12 +64,12 @@ namespace cppstr::csharpcvt
 			const std::filesystem::path& source_path,
 			const std::filesystem::path& executable_path)
 		{
-			std::vector<cppstr::cppString> argv;
+			std::vector<CESL::String> argv;
 			argv.push_back(compiler);
 			argv.push_back("/nologo");
-			for (const cppstr::cppString& argument : options.arguments)
+			for (const CESL::String& argument : options.arguments)
 				argv.push_back(argument);
-			argv.push_back(cppstr::cppString("/out:") +
+			argv.push_back(CESL::String("/out:") +
 				langcvt::native_path(executable_path).s_str().c_str());
 			argv.push_back(langcvt::native_path(source_path));
 			return argv;
@@ -79,7 +79,7 @@ namespace cppstr::csharpcvt
 			{}, options, "csharpcvt", options.runner);
 	}
 
-	cppstr::cppString eval(const cppstr::cppString& source, const Options& options)
+	CESL::String eval(const CESL::String& source, const Options& options)
 	{
 		return langcvt::eval_result(run(source, options), "C# execution");
 	}

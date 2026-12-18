@@ -30,7 +30,7 @@ namespace
 		return (c >= 'A' && c <= 'Z') || (c >= 'a' && c <= 'z');
 	}
 
-	bool all_digits(const String& s) noexcept
+	bool all_digits(const StdString& s) noexcept
 	{
 		if (s.empty())
 			return false;
@@ -44,41 +44,41 @@ namespace
 		return true;
 	}
 
-	void split_host_port(const String& authority, cppstr::cppString& host, cppstr::cppString& port)
+	void split_host_port(const StdString& authority, CESL::String& host, CESL::String& port)
 	{
 		if (!authority.empty() && authority.front() == '[')
 		{
 			const std::size_t close = authority.find(']');
 
-			if (close == String::npos)
+			if (close == StdString::npos)
 			{
-				host = cppstr::cppString{ authority };
+				host = CESL::String{ authority };
 				return;
 			}
 
-			host = cppstr::cppString{ authority.substr(0, close + 1) };
+			host = CESL::String{ authority.substr(0, close + 1) };
 
 			if (close + 1 < authority.size() && authority[close + 1] == ':')
-				port = cppstr::cppString{ authority.substr(close + 2) };
+				port = CESL::String{ authority.substr(close + 2) };
 
 			return;
 		}
 
 		const std::size_t colon = authority.rfind(':');
 
-		if (colon != String::npos && all_digits(authority.substr(colon + 1)))
+		if (colon != StdString::npos && all_digits(authority.substr(colon + 1)))
 		{
-			host = cppstr::cppString{ authority.substr(0, colon) };
-			port = cppstr::cppString{ authority.substr(colon + 1) };
+			host = CESL::String{ authority.substr(0, colon) };
+			port = CESL::String{ authority.substr(colon + 1) };
 		}
 		else
 		{
-			host = cppstr::cppString{ authority };
+			host = CESL::String{ authority };
 		}
 	}
 
 	// RFC 3986 section 5.2.4, implemented segment-wise.
-	String remove_dot_segments(const String& path)
+	StdString remove_dot_segments(const StdString& path)
 	{
 		const bool absolute = !path.empty() && path.front() == '/';
 		// RFC 3986 5.2.4 replaces a trailing "/." or "/.." with "/", so the
@@ -86,13 +86,13 @@ namespace
 		const bool trailing = (path.size() > 1 && path.back() == '/')
 			|| path.ends_with("/.") || path.ends_with("/..");
 
-		std::vector<String> stack;
+		std::vector<StdString> stack;
 		std::size_t pos = 0;
 
 		while (pos < path.size())
 		{
 			const std::size_t end = path.find('/', pos);
-			String part = path.substr(pos, end == String::npos ? String::npos : end - pos);
+			StdString part = path.substr(pos, end == StdString::npos ? StdString::npos : end - pos);
 
 			if (part == ".")
 			{
@@ -110,13 +110,13 @@ namespace
 				stack.push_back(std::move(part));
 			}
 
-			if (end == String::npos)
+			if (end == StdString::npos)
 				break;
 
 			pos = end + 1;
 		}
 
-		String result;
+		StdString result;
 
 		if (absolute)
 			result += '/';
@@ -135,37 +135,37 @@ namespace
 		return result;
 	}
 
-	String merge_paths(const String& base, const String& reference, bool base_has_authority)
+	StdString merge_paths(const StdString& base, const StdString& reference, bool base_has_authority)
 	{
 		// RFC 3986 5.2.3: with an authority and an empty base path the merged
 		// path must start with "/", otherwise host and path run together.
 		if (base_has_authority && base.empty())
-			return String{ "/" } + reference;
+			return StdString{ "/" } + reference;
 
-		if (!base.empty() && base.find('/') == String::npos)
+		if (!base.empty() && base.find('/') == StdString::npos)
 			return reference;
 
 		const std::size_t slash = base.rfind('/');
-		String merged = (slash == String::npos) ? String{} : base.substr(0, slash + 1);
+		StdString merged = (slash == StdString::npos) ? StdString{} : base.substr(0, slash + 1);
 		merged += reference;
 		return merged;
 	}
 }
 
-cppstr::url::Url::Url(const cppString& text)
+CESL::url::Url::Url(const String& text)
 {
-	String rest = text.s_str();
+	StdString rest = text.s_str();
 
-	if (const std::size_t hash = rest.find('#'); hash != String::npos)
+	if (const std::size_t hash = rest.find('#'); hash != StdString::npos)
 	{
-		m_fragment = cppString{ rest.substr(hash + 1) };
+		m_fragment = String{ rest.substr(hash + 1) };
 		m_has_fragment = true;
 		rest.resize(hash);
 	}
 
-	if (const std::size_t question = rest.find('?'); question != String::npos)
+	if (const std::size_t question = rest.find('?'); question != StdString::npos)
 	{
-		m_query = cppString{ rest.substr(question + 1) };
+		m_query = String{ rest.substr(question + 1) };
 		m_has_query = true;
 		rest.resize(question);
 	}
@@ -175,9 +175,9 @@ cppstr::url::Url::Url(const cppString& text)
 		const std::size_t colon = rest.find(':');
 		const std::size_t stop = rest.find_first_of("/?#");
 
-		if (colon != String::npos && (stop == String::npos || colon < stop))
+		if (colon != StdString::npos && (stop == StdString::npos || colon < stop))
 		{
-			m_scheme = cppString{ rest.substr(0, colon) };
+			m_scheme = String{ rest.substr(0, colon) };
 			rest = rest.substr(colon + 1);
 		}
 	}
@@ -188,41 +188,41 @@ cppstr::url::Url::Url(const cppString& text)
 		// is empty (e.g. "file:///tmp/a"). str() must keep the leading "//".
 		m_has_authority = true;
 		const std::size_t end = rest.find('/', 2);
-		String authority = rest.substr(2, end == String::npos ? String::npos : end - 2);
-		rest = (end == String::npos) ? String{} : rest.substr(end);
+		StdString authority = rest.substr(2, end == StdString::npos ? StdString::npos : end - 2);
+		rest = (end == StdString::npos) ? StdString{} : rest.substr(end);
 
-		if (const std::size_t at = authority.rfind('@'); at != String::npos)
+		if (const std::size_t at = authority.rfind('@'); at != StdString::npos)
 		{
-			m_userinfo = cppString{ authority.substr(0, at) };
+			m_userinfo = String{ authority.substr(0, at) };
 			authority = authority.substr(at + 1);
 		}
 
 		split_host_port(authority, m_host, m_port);
 	}
 
-	m_path = cppString{ rest };
+	m_path = String{ rest };
 }
 
-std::vector<std::pair<cppstr::cppString, cppstr::cppString>> cppstr::url::Url::query_params() const
+std::vector<std::pair<CESL::String, CESL::String>> CESL::url::Url::query_params() const
 {
-	std::vector<std::pair<cppString, cppString>> result;
-	const String& src = m_query.s_str();
+	std::vector<std::pair<String, String>> result;
+	const StdString& src = m_query.s_str();
 	std::size_t pos = 0;
 
 	while (pos <= src.size())
 	{
 		const std::size_t amp = src.find('&', pos);
-		String part = src.substr(pos, amp == String::npos ? String::npos : amp - pos);
+		StdString part = src.substr(pos, amp == StdString::npos ? StdString::npos : amp - pos);
 
 		if (!part.empty())
 		{
 			const std::size_t eq = part.find('=');
-			String key = (eq == String::npos) ? part : part.substr(0, eq);
-			String value = (eq == String::npos) ? String{} : part.substr(eq + 1);
-			result.emplace_back(decode(cppString{ key }), decode(cppString{ value }));
+			StdString key = (eq == StdString::npos) ? part : part.substr(0, eq);
+			StdString value = (eq == StdString::npos) ? StdString{} : part.substr(eq + 1);
+			result.emplace_back(decode(String{ key }), decode(String{ value }));
 		}
 
-		if (amp == String::npos)
+		if (amp == StdString::npos)
 			break;
 
 		pos = amp + 1;
@@ -231,10 +231,10 @@ std::vector<std::pair<cppstr::cppString, cppstr::cppString>> cppstr::url::Url::q
 	return result;
 }
 
-void cppstr::url::Url::set_query_params(
-	const std::vector<std::pair<cppString, cppString>>& params)
+void CESL::url::Url::set_query_params(
+	const std::vector<std::pair<String, String>>& params)
 {
-	String out;
+	StdString out;
 
 	for (std::size_t i = 0; i < params.size(); ++i)
 	{
@@ -246,11 +246,11 @@ void cppstr::url::Url::set_query_params(
 		out += encode(params[i].second).s_str();
 	}
 
-	m_query = cppString(std::move(out));
+	m_query = String(std::move(out));
 	m_has_query = true;
 }
 
-cppstr::cppString cppstr::url::Url::query_param(const cppString& key, const cppString& fallback) const
+CESL::String CESL::url::Url::query_param(const String& key, const String& fallback) const
 {
 	for (const auto& param : query_params())
 	{
@@ -261,7 +261,7 @@ cppstr::cppString cppstr::url::Url::query_param(const cppString& key, const cppS
 	return fallback;
 }
 
-bool cppstr::url::Url::has_query_param(const cppString& key) const
+bool CESL::url::Url::has_query_param(const String& key) const
 {
 	for (const auto& param : query_params())
 	{
@@ -272,10 +272,10 @@ bool cppstr::url::Url::has_query_param(const cppString& key) const
 	return false;
 }
 
-void cppstr::url::Url::set_query_param(const cppString& key, const cppString& value)
+void CESL::url::Url::set_query_param(const String& key, const String& value)
 {
 	const auto params = query_params();
-	std::vector<std::pair<cppString, cppString>> updated;
+	std::vector<std::pair<String, String>> updated;
 	updated.reserve(params.size());
 	bool replaced = false;
 
@@ -304,9 +304,9 @@ void cppstr::url::Url::set_query_param(const cppString& key, const cppString& va
 	set_query_params(updated);
 }
 
-cppstr::cppString cppstr::url::Url::str() const
+CESL::String CESL::url::Url::str() const
 {
-	String out;
+	StdString out;
 
 	if (!m_scheme.empty())
 	{
@@ -347,10 +347,10 @@ cppstr::cppString cppstr::url::Url::str() const
 		out += m_fragment.s_str();
 	}
 
-	return cppString(std::move(out));
+	return String(std::move(out));
 }
 
-cppstr::url::Url cppstr::url::Url::resolve(const cppString& reference) const
+CESL::url::Url CESL::url::Url::resolve(const String& reference) const
 {
 	Url ref{ reference };
 	Url result;
@@ -358,7 +358,7 @@ cppstr::url::Url cppstr::url::Url::resolve(const cppString& reference) const
 	if (!ref.m_scheme.empty())
 	{
 		result = ref;
-		result.m_path = cppString{ remove_dot_segments(ref.m_path.s_str()) };
+		result.m_path = String{ remove_dot_segments(ref.m_path.s_str()) };
 		return result;
 	}
 
@@ -374,7 +374,7 @@ cppstr::url::Url cppstr::url::Url::resolve(const cppString& reference) const
 		result.m_userinfo = ref.m_userinfo;
 		result.m_host = ref.m_host;
 		result.m_port = ref.m_port;
-		result.m_path = cppString{ remove_dot_segments(ref.m_path.s_str()) };
+		result.m_path = String{ remove_dot_segments(ref.m_path.s_str()) };
 		result.m_query = ref.m_query;
 		result.m_has_query = ref.m_has_query;
 		return result;
@@ -389,7 +389,7 @@ cppstr::url::Url cppstr::url::Url::resolve(const cppString& reference) const
 
 	if (ref.m_path.empty())
 	{
-		result.m_path = cppString{ remove_dot_segments(m_path.s_str()) };
+		result.m_path = String{ remove_dot_segments(m_path.s_str()) };
 
 		// RFC 3986 5.2.2: only an *undefined* query inherits the base query.
 		// "?" defines an empty query and must clear it.
@@ -406,11 +406,11 @@ cppstr::url::Url cppstr::url::Url::resolve(const cppString& reference) const
 	}
 	else
 	{
-		String merged = ref.m_path.s_str().front() == '/'
+		StdString merged = ref.m_path.s_str().front() == '/'
 			? ref.m_path.s_str()
 			: merge_paths(m_path.s_str(), ref.m_path.s_str(), has_authority());
 
-		result.m_path = cppString{ remove_dot_segments(merged) };
+		result.m_path = String{ remove_dot_segments(merged) };
 		result.m_query = ref.m_query;
 		result.m_has_query = ref.m_has_query;
 	}
@@ -418,17 +418,17 @@ cppstr::url::Url cppstr::url::Url::resolve(const cppString& reference) const
 	return result;
 }
 
-cppstr::url::Url cppstr::url::parse(const cppString& text)
+CESL::url::Url CESL::url::parse(const String& text)
 {
 	return Url{ text };
 }
 
-cppstr::cppString cppstr::url::encode(const cppString& text)
+CESL::String CESL::url::encode(const String& text)
 {
 	return coding::urlEncode(text);
 }
 
-cppstr::cppString cppstr::url::decode(const cppString& text)
+CESL::String CESL::url::decode(const String& text)
 {
 	return coding::urlDecode(text);
 }

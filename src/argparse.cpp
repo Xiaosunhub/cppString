@@ -21,16 +21,16 @@
 
 #include "argparse.h"
 
-using cppstr::ArgParser;
-using cppstr::cppString;
+using CESL::ArgParser;
+using CESL::String;
 
-ArgParser::ArgParser(cppString prog, cppString description)
+ArgParser::ArgParser(String prog, String description)
 	: m_prog(std::move(prog)), m_description(std::move(description))
 {
 	add_flag("help", 'h', "Show this help message and exit");
 }
 
-void ArgParser::add_flag(const cppString& name, char short_name, const cppString& help)
+void ArgParser::add_flag(const String& name, char short_name, const String& help)
 {
 	Entry e;
 	e.name = name;
@@ -40,8 +40,8 @@ void ArgParser::add_flag(const cppString& name, char short_name, const cppString
 	m_entries.push_back(std::move(e));
 }
 
-void ArgParser::add_option(const cppString& name, char short_name,
-	const cppString& help, const cppString& default_value)
+void ArgParser::add_option(const String& name, char short_name,
+	const String& help, const String& default_value)
 {
 	Entry e;
 	e.name = name;
@@ -51,7 +51,7 @@ void ArgParser::add_option(const cppString& name, char short_name,
 	m_entries.push_back(std::move(e));
 }
 
-void ArgParser::add_positional(const cppString& name, const cppString& help)
+void ArgParser::add_positional(const String& name, const String& help)
 {
 	Entry e;
 	e.name = name;
@@ -60,7 +60,7 @@ void ArgParser::add_positional(const cppString& name, const cppString& help)
 	m_entries.push_back(std::move(e));
 }
 
-const ArgParser::Entry* ArgParser::find_long(const cppString& name) const noexcept
+const ArgParser::Entry* ArgParser::find_long(const String& name) const noexcept
 {
 	for (const auto& e : m_entries)
 	{
@@ -84,7 +84,7 @@ const ArgParser::Entry* ArgParser::find_short(char c) const noexcept
 
 void ArgParser::parse(int argc, char** argv)
 {
-	std::vector<cppString> args;
+	std::vector<String> args;
 
 	for (int i = 1; i < argc; ++i)
 		args.emplace_back(argv[i]);
@@ -92,7 +92,7 @@ void ArgParser::parse(int argc, char** argv)
 	parse(args);
 }
 
-void ArgParser::parse(const std::vector<cppString>& args)
+void ArgParser::parse(const std::vector<String>& args)
 {
 	m_values.clear();
 	m_positionals.clear();
@@ -101,7 +101,7 @@ void ArgParser::parse(const std::vector<cppString>& args)
 
 	for (std::size_t i = 0; i < args.size(); ++i)
 	{
-		const cppString& arg = args[i];
+		const String& arg = args[i];
 
 		if (only_positional)
 		{
@@ -118,14 +118,14 @@ void ArgParser::parse(const std::vector<cppString>& args)
 		if (arg.startsWith("--"))
 		{
 			// --name or --name=value
-			cppString body = arg.substr(2);
-			cppString name = body;
-			cppString inline_value;
+			String body = arg.substr(2);
+			String name = body;
+			String inline_value;
 			bool has_inline = false;
 
 			const auto eq = body.s_str().find('=');
 
-			if (eq != String::npos)
+			if (eq != StdString::npos)
 			{
 				name = body.substr(0, eq);
 				inline_value = body.substr(eq + 1);
@@ -135,12 +135,12 @@ void ArgParser::parse(const std::vector<cppString>& args)
 			const Entry* e = find_long(name);
 
 			if (e == nullptr)
-				throw cppstr::Invalid_Argument("Unknown option: --" + name.s_str());
+				throw CESL::Invalid_Argument("Unknown option: --" + name.s_str());
 
 			if (e->is_flag)
 			{
 				if (has_inline)
-					throw cppstr::Invalid_Argument(
+					throw CESL::Invalid_Argument(
 						"Flag --" + name.s_str() + " does not take a value");
 
 				m_values[e->name] = "true";
@@ -154,7 +154,7 @@ void ArgParser::parse(const std::vector<cppString>& args)
 				else
 				{
 					if (i + 1 >= args.size())
-						throw cppstr::Invalid_Argument(
+						throw CESL::Invalid_Argument(
 							"Option --" + name.s_str() + " needs a value");
 
 					m_values[e->name] = args[++i];
@@ -173,7 +173,7 @@ void ArgParser::parse(const std::vector<cppString>& args)
 				const Entry* e = find_short(c);
 
 				if (e == nullptr)
-					throw cppstr::Invalid_Argument(String("Unknown option: -") + c);
+					throw CESL::Invalid_Argument(StdString("Unknown option: -") + c);
 
 				if (e->is_flag)
 				{
@@ -189,8 +189,8 @@ void ArgParser::parse(const std::vector<cppString>& args)
 				else
 				{
 					if (i + 1 >= args.size())
-						throw cppstr::Invalid_Argument(
-							String("Option -") + c + " needs a value");
+						throw CESL::Invalid_Argument(
+							StdString("Option -") + c + " needs a value");
 
 					m_values[e->name] = args[++i];
 				}
@@ -219,16 +219,16 @@ void ArgParser::parse(const std::vector<cppString>& args)
 	}
 
 	if (m_positionals.size() > declared)
-		throw cppstr::Invalid_Argument(
+		throw CESL::Invalid_Argument(
 			"Unexpected positional argument: " + m_positionals[declared].s_str());
 }
 
-bool ArgParser::has(const cppString& name) const
+bool ArgParser::has(const String& name) const
 {
 	return m_values.find(name) != m_values.end();
 }
 
-cppString ArgParser::get(const cppString& name) const
+String ArgParser::get(const String& name) const
 {
 	const auto it = m_values.find(name);
 
@@ -241,17 +241,17 @@ cppString ArgParser::get(const cppString& name) const
 			return e.default_value;
 	}
 
-	return cppString{};
+	return String{};
 }
 
-std::vector<cppString> ArgParser::positionals() const
+std::vector<String> ArgParser::positionals() const
 {
 	return m_positionals;
 }
 
-cppString ArgParser::help() const
+String ArgParser::help() const
 {
-	String out;
+	StdString out;
 
 	if (!m_prog.empty())
 	{
@@ -282,11 +282,11 @@ cppString ArgParser::help() const
 
 	// Option column width for alignment.
 	std::size_t width = 0;
-	std::vector<String> labels;
+	std::vector<StdString> labels;
 
 	for (const auto& e : m_entries)
 	{
-		String label;
+		StdString label;
 
 		if (e.is_positional)
 		{
@@ -294,7 +294,7 @@ cppString ArgParser::help() const
 		}
 		else
 		{
-			String opt = "  ";
+			StdString opt = "  ";
 
 			if (e.short_name != '\0')
 			{
@@ -340,5 +340,5 @@ cppString ArgParser::help() const
 		out += "\n";
 	}
 
-	return cppString(std::move(out));
+	return String(std::move(out));
 }

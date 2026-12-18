@@ -13,11 +13,11 @@
 #include <limits>
 #include <sstream>
 
-namespace cppstr::wpsword
+namespace CESL::wpsword
 {
 	namespace
 	{
-		using Bytes = String;
+		using Bytes = StdString;
 
 		void require(bool condition, const char* message)
 		{
@@ -372,7 +372,7 @@ namespace cppstr::wpsword
 			run.bold = flag_on(props, "b");
 			run.italic = flag_on(props, "i");
 			run.underline = flag_on(props, "u");
-			run.text = cppString(collect_text(xml));
+			run.text = String(collect_text(xml));
 			return run;
 		}
 
@@ -390,7 +390,7 @@ namespace cppstr::wpsword
 				const Span header = tag_header(props, style.begin);
 				const Bytes header_bytes = props.substr(header.begin,
 					header.end - header.begin);
-				paragraph.style = cppString(attribute(header_bytes, "val"));
+				paragraph.style = String(attribute(header_bytes, "val"));
 			}
 			paragraph.kind = kind_from_style(paragraph.style);
 
@@ -426,7 +426,7 @@ namespace cppstr::wpsword
 			Table table;
 			for_each_child(xml, "tr", [&](const Bytes& row_xml)
 			{
-				std::vector<cppString> row;
+				std::vector<String> row;
 				for_each_child(row_xml, "tc", [&](const Bytes& cell_xml)
 				{
 					Bytes text;
@@ -434,7 +434,7 @@ namespace cppstr::wpsword
 					{
 						const Paragraph paragraph = parse_paragraph(paragraph_xml);
 						if (!text.empty()) text.push_back('\n');
-						text += static_cast<String>(paragraph.text());
+						text += static_cast<StdString>(paragraph.text());
 					});
 					row.emplace_back(text);
 				});
@@ -443,10 +443,10 @@ namespace cppstr::wpsword
 			return table;
 		}
 
-		cppString markdown_escape(const cppString& text, bool table_cell = false)
+		String markdown_escape(const String& text, bool table_cell = false)
 		{
-			const String source = static_cast<String>(text);
-			String out;
+			const StdString source = static_cast<StdString>(text);
+			StdString out;
 			out.reserve(source.size());
 			for (const char ch : source)
 			{
@@ -460,11 +460,11 @@ namespace cppstr::wpsword
 				}
 				out.push_back(ch);
 			}
-			return cppString(out);
+			return String(out);
 		}
 	}
 
-	bool is_ooxml_package(const cppString& bytes) noexcept
+	bool is_ooxml_package(const String& bytes) noexcept
 	{
 		if (bytes.size() < 4) return false;
 		return bytes[0] == 'P' && bytes[1] == 'K' &&
@@ -472,9 +472,9 @@ namespace cppstr::wpsword
 			 (bytes[2] == '\x05' && bytes[3] == '\x06'));
 	}
 
-	ParagraphKind kind_from_style(const cppString& style)
+	ParagraphKind kind_from_style(const String& style)
 	{
-		String name = static_cast<String>(style);
+		StdString name = static_cast<StdString>(style);
 		std::transform(name.begin(), name.end(), name.begin(), [](unsigned char ch)
 		{
 			return static_cast<char>(ch >= 'A' && ch <= 'Z' ? ch + 32 : ch);
@@ -500,31 +500,31 @@ namespace cppstr::wpsword
 		return ParagraphKind::Normal;
 	}
 
-	cppString Run::markdown() const
+	String Run::markdown() const
 	{
-		const cppString escaped = markdown_escape(text);
-		cppString out = escaped;
-		if (bold) out = cppString("**") + out + "**";
-		if (italic) out = cppString("*") + out + "*";
-		if (underline) out = cppString("<u>") + out + "</u>";
+		const String escaped = markdown_escape(text);
+		String out = escaped;
+		if (bold) out = String("**") + out + "**";
+		if (italic) out = String("*") + out + "*";
+		if (underline) out = String("<u>") + out + "</u>";
 		return out;
 	}
 
-	cppString Paragraph::text() const
+	String Paragraph::text() const
 	{
-		String out;
+		StdString out;
 		for (const Run& run : runs)
-			out += static_cast<String>(run.text);
-		return cppString(out);
+			out += static_cast<StdString>(run.text);
+		return String(out);
 	}
 
-	cppString Paragraph::markdown() const
+	String Paragraph::markdown() const
 	{
-		String body;
+		StdString body;
 		for (const Run& run : runs)
-			body += static_cast<String>(run.markdown());
+			body += static_cast<StdString>(run.markdown());
 
-		String prefix;
+		StdString prefix;
 		switch (kind)
 		{
 		case ParagraphKind::Heading1: case ParagraphKind::Heading2:
@@ -542,7 +542,7 @@ namespace cppstr::wpsword
 		case ParagraphKind::ListNumber: prefix = "1. "; break;
 		default: break;
 		}
-		return cppString(prefix + body);
+		return String(prefix + body);
 	}
 
 	std::size_t Table::column_count() const noexcept
@@ -553,20 +553,20 @@ namespace cppstr::wpsword
 		return widest;
 	}
 
-	cppString Table::markdown() const
+	String Table::markdown() const
 	{
 		const std::size_t columns = column_count();
-		if (rows.empty() || columns == 0) return cppString();
+		if (rows.empty() || columns == 0) return String();
 
-		String out;
-		const auto emit_row = [&](const std::vector<cppString>& row)
+		StdString out;
+		const auto emit_row = [&](const std::vector<String>& row)
 		{
 			out.push_back('|');
 			for (std::size_t i = 0; i < columns; ++i)
 			{
 				out.push_back(' ');
-				out += static_cast<String>(i < row.size() ?
-					markdown_escape(row[i], true) : cppString());
+				out += static_cast<StdString>(i < row.size() ?
+					markdown_escape(row[i], true) : String());
 				out += " |";
 			}
 			out.push_back('\n');
@@ -577,7 +577,7 @@ namespace cppstr::wpsword
 		for (std::size_t i = 0; i < columns; ++i) out += " --- |";
 		out.push_back('\n');
 		for (std::size_t i = 1; i < rows.size(); ++i) emit_row(rows[i]);
-		return cppString(out);
+		return String(out);
 	}
 
 	void Document::append_paragraph(Paragraph paragraph)
@@ -618,14 +618,14 @@ namespace cppstr::wpsword
 		return result;
 	}
 
-	cppString Document::to_text() const
+	String Document::to_text() const
 	{
-		String out;
+		StdString out;
 		for (const Block& item : m_blocks)
 		{
 			if (!out.empty()) out += "\n\n";
 			if (item.kind == Block::Kind::Paragraph)
-				out += static_cast<String>(item.paragraph.text());
+				out += static_cast<StdString>(item.paragraph.text());
 			else
 			{
 				for (std::size_t row = 0; row < item.table.rows.size(); ++row)
@@ -635,41 +635,41 @@ namespace cppstr::wpsword
 						column < item.table.rows[row].size(); ++column)
 					{
 						if (column) out.push_back('\t');
-						out += static_cast<String>(item.table.rows[row][column]);
+						out += static_cast<StdString>(item.table.rows[row][column]);
 					}
 				}
 			}
 		}
-		return cppString(out);
+		return String(out);
 	}
 
-	cppString Document::to_markdown() const
+	String Document::to_markdown() const
 	{
-		String out;
+		StdString out;
 		for (const Block& item : m_blocks)
 		{
 			if (!out.empty()) out += "\n\n";
 			if (item.kind == Block::Kind::Table)
 			{
-				const String table = static_cast<String>(item.table.markdown());
+				const StdString table = static_cast<StdString>(item.table.markdown());
 				out += table;
 				if (!table.empty() && table.back() == '\n') out.pop_back();
 			}
 			else
 			{
-				const String text = static_cast<String>(item.paragraph.text());
+				const StdString text = static_cast<StdString>(item.paragraph.text());
 				if (item.paragraph.kind == ParagraphKind::Code)
 				{
 					out += "```\n" + text + "\n```";
 				}
 				else
-					out += static_cast<String>(item.paragraph.markdown());
+					out += static_cast<StdString>(item.paragraph.markdown());
 			}
 		}
-		return cppString(out);
+		return String(out);
 	}
 
-	Document Document::parse(const cppString& bytes)
+	Document Document::parse(const String& bytes)
 	{
 		require(is_ooxml_package(bytes),
 			"wpsword: legacy binary .doc/.wps or invalid package is not supported");
@@ -720,12 +720,12 @@ namespace cppstr::wpsword
 		return ordered;
 	}
 
-	Document Document::load(const String& path)
+	Document Document::load(const StdString& path)
 	{
 		try
 		{
-			const Bytes bytes = cppstr::file::read_bytes(path);
-			return parse(cppString(bytes));
+			const Bytes bytes = CESL::file::read_bytes(path);
+			return parse(String(bytes));
 		}
 		catch (const Invalid_Format&)
 		{
@@ -733,7 +733,7 @@ namespace cppstr::wpsword
 		}
 		catch (const std::exception& error)
 		{
-			throw Invalid_Operation(String("wpsword: cannot load document: ") +
+			throw Invalid_Operation(StdString("wpsword: cannot load document: ") +
 				error.what());
 		}
 	}

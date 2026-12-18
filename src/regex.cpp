@@ -24,7 +24,7 @@
 #include <string>
 #include <utility>
 
-namespace cppstr
+namespace CESL
 {
 	namespace regex
 	{
@@ -33,7 +33,7 @@ namespace cppstr
 
 		namespace
 		{
-			Rx compile(const cppString& pattern, Option options)
+			Rx compile(const String& pattern, Option options)
 			{
 				RxFlags flags = has(options, Option::extended)
 					? std::regex_constants::extended
@@ -47,32 +47,32 @@ namespace cppstr
 				}
 				catch (const std::regex_error& e)
 				{
-					throw cppstr::Invalid_Argument(String{ "cppstr::regex: invalid pattern: " } + e.what());
+					throw CESL::Invalid_Argument(StdString{ "CESL::regex: invalid pattern: " } + e.what());
 				}
 			}
 
-			Match to_match(const std::smatch& m, const String& s)
+			Match to_match(const std::smatch& m, const StdString& s)
 			{
 				Match item{};
-				item.value = cppString{ m[0].str() };
+				item.value = String{ m[0].str() };
 				item.position = static_cast<std::size_t>(m[0].first - s.cbegin());
 				item.length = static_cast<std::size_t>(m[0].second - m[0].first);
 				item.groups.reserve(m.size() > 0 ? m.size() - 1 : 0);
 				for (std::size_t g = 1; g < m.size(); ++g)
-					item.groups.push_back(cppString{ m[g].matched ? m[g].str() : String{} });
+					item.groups.push_back(String{ m[g].matched ? m[g].str() : StdString{} });
 				return item;
 			}
 
-			cppString expand(const cppString& replacement, const Match& m)
+			String expand(const String& replacement, const Match& m)
 			{
-				const String& r = replacement.s_str();
-				String out{};
+				const StdString& r = replacement.s_str();
+				StdString out{};
 				out.reserve(r.size());
 
 				auto append_group = [&](std::size_t index)
 				{
 					if (index > m.count())
-						throw cppstr::Invalid_Format("cppstr::regex: replacement references a missing capture group");
+						throw CESL::Invalid_Format("CESL::regex: replacement references a missing capture group");
 					out += m.group(index).s_str();
 				};
 
@@ -89,9 +89,9 @@ namespace cppstr
 						if (n == '{')
 						{
 							const std::size_t close = r.find('}', i + 2);
-							if (close != String::npos && close > i + 2 && close - i - 2 <= 3)
+							if (close != StdString::npos && close > i + 2 && close - i - 2 <= 3)
 							{
-								const String digits = r.substr(i + 2, close - i - 2);
+								const StdString digits = r.substr(i + 2, close - i - 2);
 								bool numeric = true;
 								for (const char d : digits)
 									if (d < '0' || d > '9') { numeric = false; break; }
@@ -127,59 +127,59 @@ namespace cppstr
 					++i;
 				}
 
-				return cppString{ std::move(out) };
+				return String{ std::move(out) };
 			}
 		}
 
-		cppString Match::group(std::size_t index) const
+		String Match::group(std::size_t index) const
 		{
 			if (index == 0)
 				return value;
 			if (index > groups.size())
-				throw cppstr::Index_Out_Of_Range("cppstr::regex::Match::group: index out of range");
+				throw CESL::Index_Out_Of_Range("CESL::regex::Match::group: index out of range");
 			return groups[index - 1];
 		}
 
-		cppString Match::operator[](std::size_t index) const
+		String Match::operator[](std::size_t index) const
 		{
 			return group(index);
 		}
 
-		cppString escape(const cppString& literal)
+		String escape(const String& literal)
 		{
-			static const String meta = R"(\.^$|()[]{}*+?)";
-			String out{};
+			static const StdString meta = R"(\.^$|()[]{}*+?)";
+			StdString out{};
 			out.reserve(literal.size() * 2);
 			for (const char c : literal.s_str())
 			{
-				if (meta.find(c) != String::npos)
+				if (meta.find(c) != StdString::npos)
 					out += '\\';
 				out += c;
 			}
-			return cppString{ std::move(out) };
+			return String{ std::move(out) };
 		}
 
-		bool is_match(const cppString& text, const cppString& pattern, Option options)
+		bool is_match(const String& text, const String& pattern, Option options)
 		{
 			const Rx re = compile(pattern, options);
-			const String& s = text.s_str();
+			const StdString& s = text.s_str();
 			return std::regex_search(s.cbegin(), s.cend(), re);
 		}
 
-		std::optional<Match> search(const cppString& text, const cppString& pattern, Option options)
+		std::optional<Match> search(const String& text, const String& pattern, Option options)
 		{
 			const Rx re = compile(pattern, options);
-			const String& s = text.s_str();
+			const StdString& s = text.s_str();
 			std::smatch m{};
 			if (!std::regex_search(s.cbegin(), s.cend(), m, re))
 				return std::nullopt;
 			return to_match(m, s);
 		}
 
-		std::optional<Match> match(const cppString& text, const cppString& pattern, Option options)
+		std::optional<Match> match(const String& text, const String& pattern, Option options)
 		{
 			const Rx re = compile(pattern, options);
-			const String& s = text.s_str();
+			const StdString& s = text.s_str();
 			std::smatch m{};
 			if (!std::regex_search(s.cbegin(), s.cend(), m, re,
 				std::regex_constants::match_continuous))
@@ -187,10 +187,10 @@ namespace cppstr
 			return to_match(m, s);
 		}
 
-		std::vector<Match> find_all(const cppString& text, const cppString& pattern, Option options)
+		std::vector<Match> find_all(const String& text, const String& pattern, Option options)
 		{
 			const Rx re = compile(pattern, options);
-			const String& s = text.s_str();
+			const StdString& s = text.s_str();
 			std::vector<Match> out{};
 			for (auto it = std::sregex_iterator(s.cbegin(), s.cend(), re);
 				it != std::sregex_iterator(); ++it)
@@ -198,33 +198,33 @@ namespace cppstr
 			return out;
 		}
 
-		std::size_t count(const cppString& text, const cppString& pattern, Option options)
+		std::size_t count(const String& text, const String& pattern, Option options)
 		{
 			return find_all(text, pattern, options).size();
 		}
 
-		cppString replace(const cppString& text, const cppString& pattern,
-			const cppString& replacement, Option options)
+		String replace(const String& text, const String& pattern,
+			const String& replacement, Option options)
 		{
 			const Rx re = compile(pattern, options);
-			const String& s = text.s_str();
+			const StdString& s = text.s_str();
 			std::smatch m{};
 			if (!std::regex_search(s.cbegin(), s.cend(), m, re))
 				return text;
 
 			const Match one = to_match(m, s);
-			String out = s.substr(0, one.position);
+			StdString out = s.substr(0, one.position);
 			out += expand(replacement, one).s_str();
 			out += s.substr(one.position + one.length);
-			return cppString{ std::move(out) };
+			return String{ std::move(out) };
 		}
 
-		cppString replace_all(const cppString& text, const cppString& pattern,
-			const cppString& replacement, Option options)
+		String replace_all(const String& text, const String& pattern,
+			const String& replacement, Option options)
 		{
 			const Rx re = compile(pattern, options);
-			const String& s = text.s_str();
-			String out{};
+			const StdString& s = text.s_str();
+			StdString out{};
 			out.reserve(s.size());
 			std::size_t last = 0;
 			bool matched = false;
@@ -244,15 +244,15 @@ namespace cppstr
 			if (!matched)
 				return text;
 			out += s.substr(last);
-			return cppString{ std::move(out) };
+			return String{ std::move(out) };
 		}
 
-		cppString replace_all(const cppString& text, const cppString& pattern,
-			const std::function<cppString(const Match&)>& transform, Option options)
+		String replace_all(const String& text, const String& pattern,
+			const std::function<String(const Match&)>& transform, Option options)
 		{
 			const Rx re = compile(pattern, options);
-			const String& s = text.s_str();
-			String out{};
+			const StdString& s = text.s_str();
+			StdString out{};
 			out.reserve(s.size());
 			std::size_t last = 0;
 			bool matched = false;
@@ -272,14 +272,14 @@ namespace cppstr
 			if (!matched)
 				return text;
 			out += s.substr(last);
-			return cppString{ std::move(out) };
+			return String{ std::move(out) };
 		}
 
-		std::vector<cppString> split(const cppString& text, const cppString& pattern, Option options)
+		std::vector<String> split(const String& text, const String& pattern, Option options)
 		{
 			const Rx re = compile(pattern, options);
-			const String& s = text.s_str();
-			std::vector<cppString> out{};
+			const StdString& s = text.s_str();
+			std::vector<String> out{};
 			std::size_t last = 0;
 
 			for (auto it = std::sregex_iterator(s.cbegin(), s.cend(), re);
@@ -288,11 +288,11 @@ namespace cppstr
 				const Match one = to_match(*it, s);
 				if (one.length == 0 || one.position < last)
 					continue;
-				out.push_back(cppString{ s.substr(last, one.position - last) });
+				out.push_back(String{ s.substr(last, one.position - last) });
 				last = one.position + one.length;
 			}
 
-			out.push_back(cppString{ s.substr(last) });
+			out.push_back(String{ s.substr(last) });
 			return out;
 		}
 	}

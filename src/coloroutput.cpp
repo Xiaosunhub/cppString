@@ -35,7 +35,7 @@
 #   include <windows.h>
 #endif
 
-namespace cppstr::coloroutput
+namespace CESL::coloroutput
 {
 	namespace
 	{
@@ -104,11 +104,11 @@ namespace cppstr::coloroutput
 				codes.push_back(bg < 8 ? 40 + bg : 100 + (bg - 8));
 		}
 
-		cppString wrap(const cppString& text, const Bytes& code)
+		String wrap(const String& text, const Bytes& code)
 		{
-			if (!enabled() || code.empty() || static_cast<String>(text).empty())
+			if (!enabled() || code.empty() || static_cast<StdString>(text).empty())
 				return text;
-			return cppString(code + static_cast<String>(text) + "\x1b[0m");
+			return String(code + static_cast<StdString>(text) + "\x1b[0m");
 		}
 	}
 
@@ -148,21 +148,21 @@ namespace cppstr::coloroutput
 #endif
 	}
 
-	cppString reset()
+	String reset()
 	{
-		return cppString("\x1b[0m");
+		return String("\x1b[0m");
 	}
 
-	cppString prefix(Color foreground, Color background,
+	String prefix(Color foreground, Color background,
 		std::initializer_list<Style> styles)
 	{
 		std::vector<int> codes;
 		append_styles(codes, styles);
 		append_colors(codes, foreground, background);
-		return cppString(sgr(codes));
+		return String(sgr(codes));
 	}
 
-	cppString prefix_rgb(int r, int g, int b, Color background,
+	String prefix_rgb(int r, int g, int b, Color background,
 		std::initializer_list<Style> styles)
 	{
 		std::vector<int> codes;
@@ -173,10 +173,10 @@ namespace cppstr::coloroutput
 		codes.push_back(clamp_byte(g));
 		codes.push_back(clamp_byte(b));
 		append_colors(codes, Color::Default, background);
-		return cppString(sgr(codes));
+		return String(sgr(codes));
 	}
 
-	cppString prefix256(int index, Color background,
+	String prefix256(int index, Color background,
 		std::initializer_list<Style> styles)
 	{
 		std::vector<int> codes;
@@ -185,91 +185,91 @@ namespace cppstr::coloroutput
 		codes.push_back(5);
 		codes.push_back(clamp_byte(index));
 		append_colors(codes, Color::Default, background);
-		return cppString(sgr(codes));
+		return String(sgr(codes));
 	}
 
-	cppString paint(const cppString& text, Color foreground,
+	String paint(const String& text, Color foreground,
 		Color background, std::initializer_list<Style> styles)
 	{
-		return wrap(text, static_cast<String>(prefix(foreground, background,
+		return wrap(text, static_cast<StdString>(prefix(foreground, background,
 			styles)));
 	}
 
-	cppString rgb(const cppString& text, int r, int g, int b,
+	String rgb(const String& text, int r, int g, int b,
 		std::initializer_list<Style> styles)
 	{
-		return wrap(text, static_cast<String>(prefix_rgb(r, g, b,
+		return wrap(text, static_cast<StdString>(prefix_rgb(r, g, b,
 			Color::Default, styles)));
 	}
 
-	cppString color256(const cppString& text, int index,
+	String color256(const String& text, int index,
 		std::initializer_list<Style> styles)
 	{
-		return wrap(text, static_cast<String>(prefix256(index,
+		return wrap(text, static_cast<StdString>(prefix256(index,
 			Color::Default, styles)));
 	}
 
-	cppString styled(const cppString& text,
+	String styled(const String& text,
 		std::initializer_list<Style> styles)
 	{
 		return paint(text, Color::Default, Color::Default, styles);
 	}
 
-	cppString red(const cppString& text)
+	String red(const String& text)
 	{
 		return paint(text, Color::Red);
 	}
 
-	cppString green(const cppString& text)
+	String green(const String& text)
 	{
 		return paint(text, Color::Green);
 	}
 
-	cppString yellow(const cppString& text)
+	String yellow(const String& text)
 	{
 		return paint(text, Color::Yellow);
 	}
 
-	cppString blue(const cppString& text)
+	String blue(const String& text)
 	{
 		return paint(text, Color::Blue);
 	}
 
-	cppString magenta(const cppString& text)
+	String magenta(const String& text)
 	{
 		return paint(text, Color::Magenta);
 	}
 
-	cppString cyan(const cppString& text)
+	String cyan(const String& text)
 	{
 		return paint(text, Color::Cyan);
 	}
 
-	cppString white(const cppString& text)
+	String white(const String& text)
 	{
 		return paint(text, Color::White);
 	}
 
-	cppString gray(const cppString& text)
+	String gray(const String& text)
 	{
 		return paint(text, Color::BrightBlack);
 	}
 
-	cppString bold(const cppString& text)
+	String bold(const String& text)
 	{
 		return styled(text, {Style::Bold});
 	}
 
-	cppString underline(const cppString& text)
+	String underline(const String& text)
 	{
 		return styled(text, {Style::Underline});
 	}
 
-	std::ostream& write(std::ostream& stream, const cppString& text,
+	std::ostream& write(std::ostream& stream, const String& text,
 		Color foreground, Color background,
 		std::initializer_list<Style> styles)
 	{
-		stream << static_cast<String>(paint(text, foreground, background,
+		stream << static_cast<StdString>(paint(text, foreground, background,
 			styles));
 		return stream;
 	}

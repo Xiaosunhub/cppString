@@ -45,11 +45,11 @@ namespace
 	}
 }
 
-cppstr::cppString cppstr::coding::toBase64(const cppString& data)
+CESL::String CESL::coding::toBase64(const String& data)
 {
-	const String& src = data.s_str();
+	const StdString& src = data.s_str();
 
-	cppString result;
+	String result;
 	result.reserve(((src.size() + 2) / 3) * 4);
 
 	std::size_t i = 0;
@@ -94,11 +94,11 @@ cppstr::cppString cppstr::coding::toBase64(const cppString& data)
 	return result;
 }
 
-cppstr::cppString cppstr::coding::fromBase64(const cppString& text)
+CESL::String CESL::coding::fromBase64(const String& text)
 {
-	const String& src = text.s_str();
+	const StdString& src = text.s_str();
 
-	String bytes;
+	StdString bytes;
 	bytes.reserve((src.size() / 4) * 3);
 
 	unsigned int accumulator = 0;
@@ -116,7 +116,7 @@ cppstr::cppString cppstr::coding::fromBase64(const cppString& text)
 
 		const int value = base64_value(c);
 		if (value < 0)
-			throw cppstr::Invalid_Conversion("Invalid base64 character in fromBase64.");
+			throw CESL::Invalid_Conversion("Invalid base64 character in fromBase64.");
 
 		accumulator = (accumulator << 6) | static_cast<unsigned int>(value);
 		bits += 6;
@@ -128,14 +128,14 @@ cppstr::cppString cppstr::coding::fromBase64(const cppString& text)
 		}
 	}
 
-	return cppString(bytes);
+	return String(bytes);
 }
 
-cppstr::cppString cppstr::coding::toHex(const cppString& data, bool uppercase)
+CESL::String CESL::coding::toHex(const String& data, bool uppercase)
 {
-	const String& src = data.s_str();
+	const StdString& src = data.s_str();
 
-	cppString result;
+	String result;
 	result.reserve(src.size() * 2);
 
 	for (char raw : src)
@@ -148,11 +148,11 @@ cppstr::cppString cppstr::coding::toHex(const cppString& data, bool uppercase)
 	return result;
 }
 
-cppstr::cppString cppstr::coding::fromHex(const cppString& text)
+CESL::String CESL::coding::fromHex(const String& text)
 {
-	const String& src = text.s_str();
+	const StdString& src = text.s_str();
 
-	String bytes;
+	StdString bytes;
 	bytes.reserve(src.size() / 2);
 
 	int high = -1;
@@ -166,7 +166,7 @@ cppstr::cppString cppstr::coding::fromHex(const cppString& text)
 
 		const int value = hex_value(c);
 		if (value < 0)
-			throw cppstr::Invalid_Conversion("Invalid hex character in fromHex.");
+			throw CESL::Invalid_Conversion("Invalid hex character in fromHex.");
 
 		if (high < 0)
 		{
@@ -180,16 +180,16 @@ cppstr::cppString cppstr::coding::fromHex(const cppString& text)
 	}
 
 	if (high >= 0)
-		throw cppstr::Invalid_Conversion("Odd number of hex digits in fromHex.");
+		throw CESL::Invalid_Conversion("Odd number of hex digits in fromHex.");
 
-	return cppString(bytes);
+	return String(bytes);
 }
 
-cppstr::cppString cppstr::coding::urlEncode(const cppString& data)
+CESL::String CESL::coding::urlEncode(const String& data)
 {
-	const String& src = data.s_str();
+	const StdString& src = data.s_str();
 
-	cppString result;
+	String result;
 	result.reserve(src.size());
 
 	for (char raw : src)
@@ -211,11 +211,11 @@ cppstr::cppString cppstr::coding::urlEncode(const cppString& data)
 	return result;
 }
 
-cppstr::cppString cppstr::coding::urlDecode(const cppString& text)
+CESL::String CESL::coding::urlDecode(const String& text)
 {
-	const String& src = text.s_str();
+	const StdString& src = text.s_str();
 
-	String bytes;
+	StdString bytes;
 	bytes.reserve(src.size());
 
 	for (std::size_t i = 0; i < src.size(); ++i)
@@ -229,13 +229,13 @@ cppstr::cppString cppstr::coding::urlDecode(const cppString& text)
 		else if (c == '%')
 		{
 			if (i + 2 >= src.size())
-				throw cppstr::Invalid_Conversion("Truncated percent sequence in urlDecode.");
+				throw CESL::Invalid_Conversion("Truncated percent sequence in urlDecode.");
 
 			const int high = hex_value(static_cast<unsigned char>(src[i + 1]));
 			const int low = hex_value(static_cast<unsigned char>(src[i + 2]));
 
 			if (high < 0 || low < 0)
-				throw cppstr::Invalid_Conversion("Invalid percent sequence in urlDecode.");
+				throw CESL::Invalid_Conversion("Invalid percent sequence in urlDecode.");
 
 			bytes += static_cast<char>((high << 4) | low);
 			i += 2;
@@ -246,25 +246,25 @@ cppstr::cppString cppstr::coding::urlDecode(const cppString& text)
 		}
 	}
 
-	return cppString(bytes);
+	return String(bytes);
 }
 
 namespace
 {
-	bool all_digits_in(const String& src, const char* digits)
+	bool all_digits_in(const StdString& src, const char* digits)
 	{
-		return !src.empty() && src.find_first_not_of(digits) == String::npos;
+		return !src.empty() && src.find_first_not_of(digits) == StdString::npos;
 	}
 }
 
-bool cppstr::coding::is_binary(const cppString& text) noexcept
+bool CESL::coding::is_binary(const String& text) noexcept
 {
 	return all_digits_in(text.s_str(), "01");
 }
 
-cppstr::cppString cppstr::coding::toBinary(const cppString& data)
+CESL::String CESL::coding::toBinary(const String& data)
 {
-	String bits;
+	StdString bits;
 	bits.reserve(data.size() * 8);
 
 	for (const char c : data.s_str())
@@ -275,22 +275,22 @@ cppstr::cppString cppstr::coding::toBinary(const cppString& data)
 			bits += static_cast<char>('0' + ((byte >> shift) & 1));
 	}
 
-	return cppString(std::move(bits));
+	return String(std::move(bits));
 }
 
-cppstr::cppString cppstr::coding::fromBinary(const cppString& text)
+CESL::String CESL::coding::fromBinary(const String& text)
 {
-	const String& src = text.s_str();
+	const StdString& src = text.s_str();
 
 	if (src.size() % 8 != 0)
-		throw cppstr::Invalid_Conversion("Binary text length must be a multiple of 8 in fromBinary.");
+		throw CESL::Invalid_Conversion("Binary text length must be a multiple of 8 in fromBinary.");
 
 	// An empty text is a valid empty payload (0 bytes), so the digit check
 	// applies only when there is at least one digit to validate.
 	if (!src.empty() && !all_digits_in(src, "01"))
-		throw cppstr::Invalid_Conversion("Binary text may only contain '0' and '1' in fromBinary.");
+		throw CESL::Invalid_Conversion("Binary text may only contain '0' and '1' in fromBinary.");
 
-	String bytes;
+	StdString bytes;
 	bytes.reserve(src.size() / 8);
 
 	for (std::size_t i = 0; i < src.size(); i += 8)
@@ -303,17 +303,17 @@ cppstr::cppString cppstr::coding::fromBinary(const cppString& text)
 		bytes += static_cast<char>(byte);
 	}
 
-	return cppString(std::move(bytes));
+	return String(std::move(bytes));
 }
 
-bool cppstr::coding::is_octal(const cppString& text) noexcept
+bool CESL::coding::is_octal(const String& text) noexcept
 {
 	return all_digits_in(text.s_str(), "01234567");
 }
 
-cppstr::cppString cppstr::coding::toOctal(const cppString& data)
+CESL::String CESL::coding::toOctal(const String& data)
 {
-	String digits;
+	StdString digits;
 	digits.reserve(data.size() * 3);
 
 	for (const char c : data.s_str())
@@ -325,22 +325,22 @@ cppstr::cppString cppstr::coding::toOctal(const cppString& data)
 		digits += static_cast<char>('0' + (byte & 7));
 	}
 
-	return cppString(std::move(digits));
+	return String(std::move(digits));
 }
 
-cppstr::cppString cppstr::coding::fromOctal(const cppString& text)
+CESL::String CESL::coding::fromOctal(const String& text)
 {
-	const String& src = text.s_str();
+	const StdString& src = text.s_str();
 
 	if (src.size() % 3 != 0)
-		throw cppstr::Invalid_Conversion("Octal text length must be a multiple of 3 in fromOctal.");
+		throw CESL::Invalid_Conversion("Octal text length must be a multiple of 3 in fromOctal.");
 
 	// An empty text is a valid empty payload (0 bytes), so the digit check
 	// applies only when there is at least one digit to validate.
 	if (!src.empty() && !all_digits_in(src, "01234567"))
-		throw cppstr::Invalid_Conversion("Octal text may only contain digits 0-7 in fromOctal.");
+		throw CESL::Invalid_Conversion("Octal text may only contain digits 0-7 in fromOctal.");
 
-	String bytes;
+	StdString bytes;
 	bytes.reserve(src.size() / 3);
 
 	for (std::size_t i = 0; i < src.size(); i += 3)
@@ -351,20 +351,20 @@ cppstr::cppString cppstr::coding::fromOctal(const cppString& text)
 		bytes += static_cast<char>(byte);
 	}
 
-	return cppString(std::move(bytes));
+	return String(std::move(bytes));
 }
 
-cppstr::cppString cppstr::coding::toBase(unsigned long long value, unsigned base)
+CESL::String CESL::coding::toBase(unsigned long long value, unsigned base)
 {
 	if (base < 2 || base > 36)
-		throw cppstr::Invalid_Argument("Base must be between 2 and 36 in toBase.");
+		throw CESL::Invalid_Argument("Base must be between 2 and 36 in toBase.");
 
 	if (value == 0)
-		return cppString{ "0" };
+		return String{ "0" };
 
 	static constexpr char DIGITS[] = "0123456789abcdefghijklmnopqrstuvwxyz";
 
-	String result;
+	StdString result;
 
 	while (value > 0)
 	{
@@ -374,18 +374,18 @@ cppstr::cppString cppstr::coding::toBase(unsigned long long value, unsigned base
 
 	std::ranges::reverse(result);
 
-	return cppString(std::move(result));
+	return String(std::move(result));
 }
 
-long long cppstr::coding::fromBase(const cppString& text, unsigned base)
+long long CESL::coding::fromBase(const String& text, unsigned base)
 {
 	if (base < 2 || base > 36)
-		throw cppstr::Invalid_Argument("Base must be between 2 and 36 in fromBase.");
+		throw CESL::Invalid_Argument("Base must be between 2 and 36 in fromBase.");
 
-	String src = text.s_str();
+	StdString src = text.s_str();
 
 	if (src.empty())
-		throw cppstr::Invalid_Conversion("Cannot convert empty string in fromBase.");
+		throw CESL::Invalid_Conversion("Cannot convert empty string in fromBase.");
 
 	bool negative = false;
 	std::size_t i = 0;
@@ -396,7 +396,7 @@ long long cppstr::coding::fromBase(const cppString& text, unsigned base)
 		i = 1;
 
 		if (src.size() == 1)
-			throw cppstr::Invalid_Conversion("Sign-only string in fromBase.");
+			throw CESL::Invalid_Conversion("Sign-only string in fromBase.");
 	}
 
 	unsigned long long value = 0;
@@ -410,15 +410,15 @@ long long cppstr::coding::fromBase(const cppString& text, unsigned base)
 		else if (c >= 'a' && c <= 'z') digit = static_cast<unsigned>(c - 'a' + 10);
 		else if (c >= 'A' && c <= 'Z') digit = static_cast<unsigned>(c - 'A' + 10);
 		else
-			throw cppstr::Invalid_Conversion("Invalid character in fromBase.");
+			throw CESL::Invalid_Conversion("Invalid character in fromBase.");
 
 		if (digit >= base)
-			throw cppstr::Invalid_Conversion("Digit out of range for the given base in fromBase.");
+			throw CESL::Invalid_Conversion("Digit out of range for the given base in fromBase.");
 
 		const unsigned long long next = value * base + digit;
 
 		if (next / base != value || next < value)
-			throw cppstr::Invalid_Conversion("Overflow in fromBase.");
+			throw CESL::Invalid_Conversion("Overflow in fromBase.");
 
 		value = next;
 	}
@@ -427,7 +427,7 @@ long long cppstr::coding::fromBase(const cppString& text, unsigned base)
 		static_cast<unsigned long long>(std::numeric_limits<long long>::max());
 
 	if (value > (negative ? ULL_MAX_AS_LL + 1ULL : ULL_MAX_AS_LL))
-		throw cppstr::Invalid_Conversion("Overflow in fromBase.");
+		throw CESL::Invalid_Conversion("Overflow in fromBase.");
 
 	if (negative)
 		return static_cast<long long>(0ULL - value);
@@ -448,11 +448,11 @@ namespace
 	}
 }
 
-cppstr::cppString cppstr::coding::toBase32(const cppString& data)
+CESL::String CESL::coding::toBase32(const String& data)
 {
-	const String& src = data.s_str();
+	const StdString& src = data.s_str();
 
-	String result;
+	StdString result;
 	result.reserve((src.size() + 4) / 5 * 8);
 
 	std::uint32_t acc = 0;
@@ -476,14 +476,14 @@ cppstr::cppString cppstr::coding::toBase32(const cppString& data)
 	while (result.size() % 8 != 0)
 		result += '=';
 
-	return cppString(std::move(result));
+	return String(std::move(result));
 }
 
-cppstr::cppString cppstr::coding::fromBase32(const cppString& text)
+CESL::String CESL::coding::fromBase32(const String& text)
 {
-	const String& src = text.s_str();
+	const StdString& src = text.s_str();
 
-	String result;
+	StdString result;
 	result.reserve(src.size() * 5 / 8);
 
 	std::uint32_t acc = 0;
@@ -499,12 +499,12 @@ cppstr::cppString cppstr::coding::fromBase32(const cppString& text)
 		}
 
 		if (padded)
-			throw cppstr::Invalid_Conversion("Data after '=' padding in fromBase32.");
+			throw CESL::Invalid_Conversion("Data after '=' padding in fromBase32.");
 
 		const int value = base32_value(static_cast<unsigned char>(ch));
 
 		if (value < 0)
-			throw cppstr::Invalid_Conversion("Invalid base32 character in fromBase32.");
+			throw CESL::Invalid_Conversion("Invalid base32 character in fromBase32.");
 
 		acc = (acc << 5) | static_cast<std::uint32_t>(value);
 		bits += 5;
@@ -516,7 +516,7 @@ cppstr::cppString cppstr::coding::fromBase32(const cppString& text)
 		}
 	}
 
-	return cppString(std::move(result));
+	return String(std::move(result));
 }
 
 namespace
@@ -535,11 +535,11 @@ namespace
 	}
 }
 
-cppstr::cppString cppstr::coding::toBase64Url(const cppString& data)
+CESL::String CESL::coding::toBase64Url(const String& data)
 {
-	const String& src = data.s_str();
+	const StdString& src = data.s_str();
 
-	cppString result;
+	String result;
 	result.reserve((src.size() * 8 + 5) / 6);
 
 	std::size_t i = 0;
@@ -581,18 +581,18 @@ cppstr::cppString cppstr::coding::toBase64Url(const cppString& data)
 	return result;
 }
 
-cppstr::cppString cppstr::coding::fromBase64Url(const cppString& text)
+CESL::String CESL::coding::fromBase64Url(const String& text)
 {
-	String src = text.s_str();
+	StdString src = text.s_str();
 
 	// Tolerate optional padding, then validate the length class.
 	while (!src.empty() && src.back() == '=')
 		src.pop_back();
 
 	if (src.size() % 4 == 1)
-		throw cppstr::Invalid_Conversion("Invalid base64url length in fromBase64Url.");
+		throw CESL::Invalid_Conversion("Invalid base64url length in fromBase64Url.");
 
-	cppString result;
+	String result;
 	result.reserve((src.size() * 6) / 8);
 
 	unsigned accumulator = 0;
@@ -603,7 +603,7 @@ cppstr::cppString cppstr::coding::fromBase64Url(const cppString& text)
 		const int value = base64url_value(static_cast<unsigned char>(ch));
 
 		if (value < 0)
-			throw cppstr::Invalid_Conversion("Invalid character in base64url text in fromBase64Url.");
+			throw CESL::Invalid_Conversion("Invalid character in base64url text in fromBase64Url.");
 
 		accumulator = (accumulator << 6) | static_cast<unsigned>(value);
 		bits += 6;
@@ -636,19 +636,19 @@ namespace
 	}
 }
 
-cppstr::cppString cppstr::coding::rot13(const cppString& text)
+CESL::String CESL::coding::rot13(const String& text)
 {
 	return caesar(text, 13);
 }
 
-cppstr::cppString cppstr::coding::caesar(const cppString& text, int shift)
+CESL::String CESL::coding::caesar(const String& text, int shift)
 {
-	String result = text.s_str();
+	StdString result = text.s_str();
 
 	for (auto& c : result)
 		c = caesar_shift(c, shift);
 
-	return cppString(std::move(result));
+	return String(std::move(result));
 }
 
 // ---- Morse code ----
@@ -678,7 +678,7 @@ namespace
 		}
 	}
 
-	char morse_to_char(const String& group)
+	char morse_to_char(const StdString& group)
 	{
 		for (char c = 'A'; c <= 'Z'; ++c)
 		{
@@ -702,9 +702,9 @@ namespace
 	}
 }
 
-cppstr::cppString cppstr::coding::toMorse(const cppString& text)
+CESL::String CESL::coding::toMorse(const String& text)
 {
-	String result;
+	StdString result;
 	bool first_letter_of_word = true;
 
 	for (const char c : text.s_str())
@@ -722,7 +722,7 @@ cppstr::cppString cppstr::coding::toMorse(const cppString& text)
 		const char* code = morse_of(c);
 
 		if (code == nullptr)
-			throw cppstr::Invalid_Conversion("Character has no Morse equivalent in toMorse.");
+			throw CESL::Invalid_Conversion("Character has no Morse equivalent in toMorse.");
 
 		if (!first_letter_of_word)
 			result += ' ';
@@ -735,15 +735,15 @@ cppstr::cppString cppstr::coding::toMorse(const cppString& text)
 	if (result.size() >= 3 && result.compare(result.size() - 3, 3, " / ") == 0)
 		result.resize(result.size() - 3);
 
-	return cppString(std::move(result));
+	return String(std::move(result));
 }
 
-cppstr::cppString cppstr::coding::fromMorse(const cppString& text)
+CESL::String CESL::coding::fromMorse(const String& text)
 {
-	String result;
+	StdString result;
 
 	std::istringstream stream{ text.s_str() };
-	String group;
+	StdString group;
 
 	while (stream >> group)
 	{
@@ -758,12 +758,12 @@ cppstr::cppString cppstr::coding::fromMorse(const cppString& text)
 		const char decoded = morse_to_char(group);
 
 		if (decoded == '\0')
-			throw cppstr::Invalid_Conversion("Unknown Morse group in fromMorse.");
+			throw CESL::Invalid_Conversion("Unknown Morse group in fromMorse.");
 
 		result += decoded;
 	}
 
-	return cppString(std::move(result));
+	return String(std::move(result));
 }
 
 namespace
@@ -783,9 +783,9 @@ namespace
 	}
 }
 
-cppstr::cppString cppstr::coding::toBase58(const cppString& data)
+CESL::String CESL::coding::toBase58(const String& data)
 {
-	String work = data.s_str(); // mutable copy: divided in place below
+	StdString work = data.s_str(); // mutable copy: divided in place below
 
 	// Count leading zero bytes; each becomes one '1'.
 	std::size_t zeros = 0;
@@ -794,7 +794,7 @@ cppstr::cppString cppstr::coding::toBase58(const cppString& data)
 		++zeros;
 
 	// Big-endian base-256 -> base-58 via repeated division.
-	String digits; // little-endian base-58 digits
+	StdString digits; // little-endian base-58 digits
 	std::size_t start = zeros;
 
 	while (start < work.size())
@@ -815,17 +815,17 @@ cppstr::cppString cppstr::coding::toBase58(const cppString& data)
 			++start;
 	}
 
-	String result(zeros, '1');
+	StdString result(zeros, '1');
 
 	for (std::size_t i = digits.size(); i-- > 0;)
 		result += digits[i];
 
-	return cppString(std::move(result));
+	return String(std::move(result));
 }
 
-cppstr::cppString cppstr::coding::fromBase58(const cppString& text)
+CESL::String CESL::coding::fromBase58(const String& text)
 {
-	const String& src = text.s_str();
+	const StdString& src = text.s_str();
 
 	std::size_t ones = 0;
 
@@ -834,7 +834,7 @@ cppstr::cppString cppstr::coding::fromBase58(const cppString& text)
 
 	// Map to base-58 digit values (most significant first) up front;
 	// the division loop below keeps working in digit space.
-	String digits;
+	StdString digits;
 	digits.reserve(src.size() - ones);
 
 	for (std::size_t i = ones; i < src.size(); ++i)
@@ -842,12 +842,12 @@ cppstr::cppString cppstr::coding::fromBase58(const cppString& text)
 		const int d = base58_value(static_cast<unsigned char>(src[i]));
 
 		if (d < 0)
-			throw cppstr::Invalid_Conversion("Invalid base58 character in fromBase58.");
+			throw CESL::Invalid_Conversion("Invalid base58 character in fromBase58.");
 
 		digits += static_cast<char>(d);
 	}
 
-	String bytes; // little-endian base-256
+	StdString bytes; // little-endian base-256
 	std::size_t start = 0;
 
 	while (start < digits.size())
@@ -868,10 +868,10 @@ cppstr::cppString cppstr::coding::fromBase58(const cppString& text)
 			++start;
 	}
 
-	String result(ones, '\0');
+	StdString result(ones, '\0');
 
 	for (std::size_t i = bytes.size(); i-- > 0;)
 		result += bytes[i];
 
-	return cppString(std::move(result));
+	return String(std::move(result));
 }

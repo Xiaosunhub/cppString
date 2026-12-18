@@ -28,7 +28,7 @@ namespace
 	const char ESC = '\x1b';
 
 	// Byte length of a recognised escape sequence starting at pos, or 0.
-	std::size_t escape_length(const String& s, std::size_t pos) noexcept
+	std::size_t escape_length(const StdString& s, std::size_t pos) noexcept
 	{
 		if (pos + 1 >= s.size() || s[pos] != ESC)
 			return 0;
@@ -79,14 +79,14 @@ namespace
 		return 1; // continuation byte or invalid lead: treat as one column
 	}
 
-	std::size_t chunk_width(const String& chunk)
+	std::size_t chunk_width(const StdString& chunk)
 	{
-		return cppstr::utf8::display_width(cppstr::cppString{ chunk });
+		return CESL::utf8::display_width(CESL::String{ chunk });
 	}
 
-	String sgr_prefix(const std::vector<int>& codes)
+	StdString sgr_prefix(const std::vector<int>& codes)
 	{
-		String out;
+		StdString out;
 		out += ESC;
 		out += '[';
 
@@ -103,15 +103,15 @@ namespace
 	}
 }
 
-cppstr::cppString cppstr::ansi::reset()
+CESL::String CESL::ansi::reset()
 {
-	return cppString{ "\x1b[0m" };
+	return String{ "\x1b[0m" };
 }
 
-cppstr::cppString cppstr::ansi::strip(const cppString& s)
+CESL::String CESL::ansi::strip(const String& s)
 {
-	const String& src = s.s_str();
-	String out;
+	const StdString& src = s.s_str();
+	StdString out;
 	out.reserve(src.size());
 
 	for (std::size_t i = 0; i < src.size();)
@@ -129,12 +129,12 @@ cppstr::cppString cppstr::ansi::strip(const cppString& s)
 		}
 	}
 
-	return cppString(std::move(out));
+	return String(std::move(out));
 }
 
-bool cppstr::ansi::has_ansi(const cppString& s) noexcept
+bool CESL::ansi::has_ansi(const String& s) noexcept
 {
-	const String& src = s.s_str();
+	const StdString& src = s.s_str();
 
 	for (std::size_t i = 0; i + 1 < src.size(); ++i)
 	{
@@ -145,21 +145,21 @@ bool cppstr::ansi::has_ansi(const cppString& s) noexcept
 	return false;
 }
 
-std::size_t cppstr::ansi::visible_width(const cppString& s)
+std::size_t CESL::ansi::visible_width(const String& s)
 {
 	return utf8::display_width(strip(s));
 }
 
-cppstr::cppString cppstr::ansi::truncate(const cppString& s, std::size_t max_width,
-	const cppString& suffix)
+CESL::String CESL::ansi::truncate(const String& s, std::size_t max_width,
+	const String& suffix)
 {
-	const String& src = s.s_str();
-	const String tail = suffix.s_str();
+	const StdString& src = s.s_str();
+	const StdString tail = suffix.s_str();
 	const std::size_t tail_width = tail.empty() ? 0 : chunk_width(tail);
 	const std::size_t reserve = tail_width <= max_width ? tail_width : 0;
 	const std::size_t budget = max_width - reserve;
 
-	String out;
+	StdString out;
 	std::size_t width = 0;
 	bool truncated = false;
 
@@ -179,7 +179,7 @@ cppstr::cppString cppstr::ansi::truncate(const cppString& s, std::size_t max_wid
 			codepoint_length(static_cast<unsigned char>(src[i])),
 			src.size() - i);
 
-		const String chunk = src.substr(i, bytes);
+		const StdString chunk = src.substr(i, bytes);
 		const std::size_t w = chunk_width(chunk);
 
 		if (width + w > budget)
@@ -201,10 +201,10 @@ cppstr::cppString cppstr::ansi::truncate(const cppString& s, std::size_t max_wid
 			out += reset().s_str();
 	}
 
-	return cppString(std::move(out));
+	return String(std::move(out));
 }
 
-cppstr::cppString cppstr::ansi::pad(const cppString& s, std::size_t width, Align align, char fill)
+CESL::String CESL::ansi::pad(const String& s, std::size_t width, Align align, char fill)
 {
 	const std::size_t current = visible_width(s);
 
@@ -229,41 +229,41 @@ cppstr::cppString cppstr::ansi::pad(const cppString& s, std::size_t width, Align
 		left = padding;
 	}
 
-	String out(left, fill);
+	StdString out(left, fill);
 	out += s.s_str();
-	out += String(right, fill);
-	return cppString(std::move(out));
+	out += StdString(right, fill);
+	return String(std::move(out));
 }
 
-cppstr::cppString cppstr::ansi::style(const cppString& s, const std::vector<int>& codes)
+CESL::String CESL::ansi::style(const String& s, const std::vector<int>& codes)
 {
-	String out = sgr_prefix(codes);
+	StdString out = sgr_prefix(codes);
 	out += s.s_str();
 	out += "\x1b[0m";
-	return cppString(std::move(out));
+	return String(std::move(out));
 }
 
-cppstr::cppString cppstr::ansi::fg(const cppString& s, int color256)
+CESL::String CESL::ansi::fg(const String& s, int color256)
 {
 	return style(s, { 38, 5, color256 });
 }
 
-cppstr::cppString cppstr::ansi::rgb(const cppString& s, int r, int g, int b)
+CESL::String CESL::ansi::rgb(const String& s, int r, int g, int b)
 {
 	return style(s, { 38, 2, r, g, b });
 }
 
-cppstr::cppString cppstr::ansi::bold(const cppString& s)
+CESL::String CESL::ansi::bold(const String& s)
 {
 	return style(s, { 1 });
 }
 
-cppstr::cppString cppstr::ansi::underline(const cppString& s)
+CESL::String CESL::ansi::underline(const String& s)
 {
 	return style(s, { 4 });
 }
 
-cppstr::cppString cppstr::ansi::inverse(const cppString& s)
+CESL::String CESL::ansi::inverse(const String& s)
 {
 	return style(s, { 7 });
 }

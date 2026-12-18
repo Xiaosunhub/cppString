@@ -43,7 +43,7 @@
 #   include <cerrno>
 #endif
 
-namespace cppstr
+namespace CESL
 {
 	namespace exec
 	{
@@ -51,11 +51,11 @@ namespace cppstr
 		{
 			// Map a human-friendly actuator name to a shell. Accepts a bare
 			// name, a path and an optional .exe suffix ("C:\\...\\CMD.EXE").
-			bool resolve_actuator(const String& actuator, Shell& shell)
+			bool resolve_actuator(const StdString& actuator, Shell& shell)
 			{
-				String name = actuator;
+				StdString name = actuator;
 				const std::size_t separator = name.find_last_of("\\/");
-				if (separator != String::npos)
+				if (separator != StdString::npos)
 					name = name.substr(separator + 1);
 
 				for (char& c : name)
@@ -96,7 +96,7 @@ namespace cppstr
 #ifdef _WIN32
 			// All paths, command lines and captured text are UTF-8 in the
 			// public API; Windows entry points need UTF-16 instead.
-			std::wstring widen(const String& text)
+			std::wstring widen(const StdString& text)
 			{
 				if (text.empty())
 					return std::wstring{};
@@ -114,12 +114,12 @@ namespace cppstr
 
 			// Windows command-line quoting rules (backslashes only double up
 			// immediately before a quote or at the very end of the argument).
-			String quote_win(const String& text)
+			StdString quote_win(const StdString& text)
 			{
-				if (!text.empty() && text.find_first_of(" \t\n\v\"") == String::npos)
+				if (!text.empty() && text.find_first_of(" \t\n\v\"") == StdString::npos)
 					return text;
 
-				String out;
+				StdString out;
 				out.reserve(text.size() + 2);
 				out += '"';
 
@@ -154,10 +154,10 @@ namespace cppstr
 
 			// PowerShell's -EncodedCommand expects UTF-16LE text in base64.
 			// Encoding the command avoids every quoting pitfall of -Command.
-			String utf16le_bytes(const String& text)
+			StdString utf16le_bytes(const StdString& text)
 			{
 				const std::wstring units = widen(text);
-				String bytes;
+				StdString bytes;
 				bytes.reserve(units.size() * 2);
 
 				for (const wchar_t unit : units)
@@ -170,12 +170,12 @@ namespace cppstr
 				return bytes;
 			}
 
-			String encoded_command(const String& text)
+			StdString encoded_command(const StdString& text)
 			{
-				return cppstr::coding::toBase64(cppString{ utf16le_bytes(text) }).s_str();
+				return CESL::coding::toBase64(String{ utf16le_bytes(text) }).s_str();
 			}
 
-			String make_command_line(Shell shell, const String& command)
+			StdString make_command_line(Shell shell, const StdString& command)
 			{
 				switch (shell)
 				{
@@ -209,7 +209,7 @@ namespace cppstr
 
 			// Peek first: ReadFile on a synchronous pipe blocks when empty,
 			// which would deadlock while the child waits on a full stderr pipe.
-			void drain(HANDLE handle, String& sink)
+			void drain(HANDLE handle, StdString& sink)
 			{
 				if (!handle)
 					return;
@@ -231,7 +231,7 @@ namespace cppstr
 				}
 			}
 
-			Result launch(const String& command_line, const String& working_dir,
+			Result launch(const StdString& command_line, const StdString& working_dir,
 				std::chrono::milliseconds timeout, bool merge_stderr_flag)
 			{
 				Result result{};
@@ -306,7 +306,7 @@ namespace cppstr
 				if (!created)
 				{
 					close_all();
-					result.err = cppString{ "cppstr::exec: could not start the process" };
+					result.err = String{ "CESL::exec: could not start the process" };
 					return result;
 				}
 
@@ -321,7 +321,7 @@ namespace cppstr
 				if (job && !AssignProcessToJobObject(job, pi.hProcess))
 					close_handle(job);
 
-				String out_buf, err_buf;
+				StdString out_buf, err_buf;
 				const auto deadline = std::chrono::steady_clock::now() + timeout;
 
 				for (;;)
@@ -359,14 +359,14 @@ namespace cppstr
 				close_handle(job);
 				close_all();
 
-				result.out = cppString{ std::move(out_buf) };
-				result.err = cppString{ std::move(err_buf) };
+				result.out = String{ std::move(out_buf) };
+				result.err = String{ std::move(err_buf) };
 				return result;
 			}
 #else
-			String quote_posix(const String& text)
+			StdString quote_posix(const StdString& text)
 			{
-				String out = "'";
+				StdString out = "'";
 				for (const char c : text)
 				{
 					if (c == '\'')
@@ -378,7 +378,7 @@ namespace cppstr
 				return out;
 			}
 
-			std::vector<String> shell_argv(Shell shell, const String& command)
+			std::vector<StdString> shell_argv(Shell shell, const StdString& command)
 			{
 				switch (shell)
 				{
@@ -396,10 +396,10 @@ namespace cppstr
 				}
 			}
 
-			String make_command_line(Shell shell, const String& command)
+			StdString make_command_line(Shell shell, const StdString& command)
 			{
-				const std::vector<String> argv = shell_argv(shell, command);
-				String out;
+				const std::vector<StdString> argv = shell_argv(shell, command);
+				StdString out;
 				for (std::size_t i = 0; i < argv.size(); ++i)
 				{
 					if (i != 0)
@@ -416,7 +416,7 @@ namespace cppstr
 					::fcntl(fd, F_SETFL, flags | O_NONBLOCK);
 			}
 
-			void drain_fd(int fd, String& sink)
+			void drain_fd(int fd, StdString& sink)
 			{
 				if (fd < 0)
 					return;
@@ -442,13 +442,13 @@ namespace cppstr
 				}
 			}
 
-			Result launch_argv(const std::vector<String>& argv, const String& working_dir,
+			Result launch_argv(const std::vector<StdString>& argv, const StdString& working_dir,
 				std::chrono::milliseconds timeout, bool merge_stderr_flag)
 			{
 				Result result{};
 				if (argv.empty() || argv[0].empty())
 				{
-					result.err = cppString{ "cppstr::exec: empty argument vector" };
+					result.err = String{ "CESL::exec: empty argument vector" };
 					return result;
 				}
 
@@ -501,7 +501,7 @@ namespace cppstr
 
 					std::vector<char*> raw;
 					raw.reserve(argv.size() + 1);
-					for (const String& item : argv)
+					for (const StdString& item : argv)
 						raw.push_back(const_cast<char*>(item.c_str()));
 					raw.push_back(nullptr);
 
@@ -517,7 +517,7 @@ namespace cppstr
 				set_nonblocking(err_pipe[0]);
 				result.started = true;
 
-				String out_buf, err_buf;
+				StdString out_buf, err_buf;
 				const auto deadline = std::chrono::steady_clock::now() + timeout;
 				int status = 0;
 				bool reaped = false;
@@ -577,45 +577,45 @@ namespace cppstr
 				else if (WIFSIGNALED(status))
 					result.exit_code = 128 + WTERMSIG(status);
 
-				result.out = cppString{ std::move(out_buf) };
-				result.err = cppString{ std::move(err_buf) };
+				result.out = String{ std::move(out_buf) };
+				result.err = String{ std::move(err_buf) };
 				return result;
 			}
 #endif
 		}
 
-		cppString Result::output() const
+		String Result::output() const
 		{
-			String combined = out.s_str();
+			StdString combined = out.s_str();
 			combined += err.s_str();
-			return cppString{ std::move(combined) };
+			return String{ std::move(combined) };
 		}
 
-		cppString build_command(Shell shell, const cppString& command)
+		String build_command(Shell shell, const String& command)
 		{
-			return cppString{ make_command_line(shell, command.s_str()) };
+			return String{ make_command_line(shell, command.s_str()) };
 		}
 
-		cppString quote(const cppString& argument)
+		String quote(const String& argument)
 		{
 #ifdef _WIN32
-			return cppString{ quote_win(argument.s_str()) };
+			return String{ quote_win(argument.s_str()) };
 #else
-			return cppString{ quote_posix(argument.s_str()) };
+			return String{ quote_posix(argument.s_str()) };
 #endif
 		}
 
-		Result run(const cppString& command, const Options& options)
+		Result run(const String& command, const Options& options)
 		{
 #ifdef _WIN32
 			return launch(make_command_line(options.shell, command.s_str()),
 				options.working_directory.s_str(), options.timeout, options.merge_stderr);
 #else
-			const std::vector<String> argv = shell_argv(options.shell, command.s_str());
+			const std::vector<StdString> argv = shell_argv(options.shell, command.s_str());
 			if (argv.empty())
 			{
 				Result result{};
-				result.err = cppString{ "cppstr::exec: cmd.exe is unavailable on this platform" };
+				result.err = String{ "CESL::exec: cmd.exe is unavailable on this platform" };
 				return result;
 			}
 			return launch_argv(argv, options.working_directory.s_str(),
@@ -623,24 +623,24 @@ namespace cppstr
 #endif
 		}
 
-		Result cmd(const cppString& command, const Options& options)
+		Result cmd(const String& command, const Options& options)
 		{
 			Options copy = options;
 			copy.shell = Shell::cmd;
 			return run(command, copy);
 		}
 
-		Result powershell(const cppString& command, const Options& options)
+		Result powershell(const String& command, const Options& options)
 		{
 			Options copy = options;
 			copy.shell = Shell::powershell;
 			return run(command, copy);
 		}
 
-		Result invoke(const std::vector<cppString>& argv, const Options& options)
+		Result invoke(const std::vector<String>& argv, const Options& options)
 		{
 #ifdef _WIN32
-			String line;
+			StdString line;
 			for (std::size_t i = 0; i < argv.size(); ++i)
 			{
 				if (i != 0)
@@ -650,56 +650,56 @@ namespace cppstr
 			return launch(line, options.working_directory.s_str(),
 				options.timeout, options.merge_stderr);
 #else
-			std::vector<String> raw;
+			std::vector<StdString> raw;
 			raw.reserve(argv.size());
-			for (const cppString& item : argv)
+			for (const String& item : argv)
 				raw.push_back(item.s_str());
 			return launch_argv(raw, options.working_directory.s_str(),
 				options.timeout, options.merge_stderr);
 #endif
 		}
 
-		cppString capture(const cppString& command, const Options& options)
+		String capture(const String& command, const Options& options)
 		{
 			const Result result = run(command, options);
 			if (!result.started)
-				throw cppstr::Invalid_Operation("cppstr::exec::capture: process could not be started");
+				throw CESL::Invalid_Operation("CESL::exec::capture: process could not be started");
 			if (result.timed_out)
-				throw cppstr::Invalid_Operation("cppstr::exec::capture: process timed out");
+				throw CESL::Invalid_Operation("CESL::exec::capture: process timed out");
 			return result.out;
 		}
 
-		bool execute(const cppString& command)
+		bool execute(const String& command)
 		{
 			return run(command, options_for(Shell::automatic)).ok();
 		}
 
-		bool execute(const cppString& actuator, const cppString& command)
+		bool execute(const String& actuator, const String& command)
 		{
 			Shell shell = Shell::automatic;
 			if (!resolve_actuator(actuator.s_str(), shell))
-				throw cppstr::Invalid_Argument(
-					"cppstr::exec::execute: unsupported actuator (use cmd.exe, powershell.exe, pwsh, sh or bash)");
+				throw CESL::Invalid_Argument(
+					"CESL::exec::execute: unsupported actuator (use cmd.exe, powershell.exe, pwsh, sh or bash)");
 			return run(command, options_for(shell)).ok();
 		}
 
-		cppString getExecResult(const cppString& command)
+		String getExecResult(const String& command)
 		{
 			return run(command, options_for(Shell::automatic)).output();
 		}
 
-		cppString getExecResult(const cppString& actuator, const cppString& command)
+		String getExecResult(const String& actuator, const String& command)
 		{
 			Shell shell = Shell::automatic;
 			if (!resolve_actuator(actuator.s_str(), shell))
-				throw cppstr::Invalid_Argument(
-					"cppstr::exec::getExecResult: unsupported actuator (use cmd.exe, powershell.exe, pwsh, sh or bash)");
+				throw CESL::Invalid_Argument(
+					"CESL::exec::getExecResult: unsupported actuator (use cmd.exe, powershell.exe, pwsh, sh or bash)");
 			return run(command, options_for(shell)).output();
 		}
 
-		bool exists(const cppString& program)
+		bool exists(const String& program)
 		{
-			const String& name = program.s_str();
+			const StdString& name = program.s_str();
 			if (name.empty())
 				return false;
 
@@ -713,25 +713,25 @@ namespace cppstr
 				static_cast<DWORD>(buffer.size()), buffer.data(), nullptr);
 			return length > 0 && length < buffer.size();
 #else
-			if (name.find('/') != String::npos)
+			if (name.find('/') != StdString::npos)
 				return ::access(name.c_str(), X_OK) == 0;
 
 			const char* environment = std::getenv("PATH");
 			if (!environment)
 				return false;
 
-			const String path{ environment };
+			const StdString path{ environment };
 			std::size_t pos = 0;
 			while (pos <= path.size())
 			{
 				const std::size_t colon = path.find(':', pos);
-				String directory = path.substr(pos,
-					colon == String::npos ? String::npos : colon - pos);
+				StdString directory = path.substr(pos,
+					colon == StdString::npos ? StdString::npos : colon - pos);
 				if (directory.empty())
 					directory = ".";
 				if (::access((directory + "/" + name).c_str(), X_OK) == 0)
 					return true;
-				if (colon == String::npos)
+				if (colon == StdString::npos)
 					break;
 				pos = colon + 1;
 			}

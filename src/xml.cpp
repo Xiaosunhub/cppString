@@ -26,7 +26,7 @@
 #include <cstring>
 #include <utility>
 
-namespace cppstr::xml {
+namespace CESL::xml {
 
 namespace
 {
@@ -38,13 +38,13 @@ namespace
 			throw Invalid_Format(message);
 	}
 
-	bool starts_with(const cppString& data, std::size_t at, const char* prefix)
+	bool starts_with(const String& data, std::size_t at, const char* prefix)
 	{
 		const std::size_t n = std::strlen(prefix);
 		return at + n <= data.size() && data.substr(at, n) == prefix;
 	}
 
-	void skip_ws(const cppString& data, std::size_t& at)
+	void skip_ws(const String& data, std::size_t& at)
 	{
 		while (at < data.size() && std::isspace(static_cast<unsigned char>(data[at])))
 			++at;
@@ -53,19 +53,19 @@ namespace
 	// Skips <!-- comment --> / <![CDATA[ ... ]]> / <!DOCTYPE ...>.
 	// The caller has consumed "<!". Returns false when this is not a
 	// recognised bang construct (i.e. a regular tag follows).
-	bool skip_bang(const cppString& data, std::size_t& at)
+	bool skip_bang(const String& data, std::size_t& at)
 	{
 		if (starts_with(data, at, "--"))
 		{
 			const std::size_t end = data.find("-->", at + 2);
-			require(end != cppString::npos, "xml: unterminated comment");
+			require(end != String::npos, "xml: unterminated comment");
 			at = end + 3;
 			return true;
 		}
 		if (starts_with(data, at, "[CDATA["))
 		{
 			const std::size_t end = data.find("]]>", at + 7);
-			require(end != cppString::npos, "xml: unterminated CDATA section");
+			require(end != String::npos, "xml: unterminated CDATA section");
 			at = end + 3;
 			return true;
 		}
@@ -96,23 +96,23 @@ namespace
 
 	// Skips <? ... ?> (declaration / processing instruction). When
 	// capture is non-null the body between the delimiters is stored.
-	void skip_pi(const cppString& data, std::size_t& at, cppString* capture = nullptr)
+	void skip_pi(const String& data, std::size_t& at, String* capture = nullptr)
 	{
 		const std::size_t end = data.find("?>", at);
-		require(end != cppString::npos, "xml: unterminated processing instruction");
+		require(end != String::npos, "xml: unterminated processing instruction");
 		if (capture != nullptr)
 			*capture = data.substr(at, end - at);
 		at = end + 2;
 	}
 
 	// Reads a quoted attribute value starting at the quote character.
-	cppString read_quoted(const cppString& data, std::size_t& at)
+	String read_quoted(const String& data, std::size_t& at)
 	{
 		require(at < data.size(), "xml: attribute value expected");
 		const char quote = data[at];
 		require(quote == '"' || quote == '\'', "xml: bad attribute quote");
 		++at;
-		cppString out;
+		String out;
 		while (at < data.size() && data[at] != quote)
 			out.push_back(data[at++]);
 		require(at < data.size(), "xml: unterminated attribute value");
@@ -131,7 +131,7 @@ namespace
 			|| ch == '-' || ch == '.';
 	}
 
-	cppString read_name(const cppString& data, std::size_t& at)
+	String read_name(const String& data, std::size_t& at)
 	{
 		require(at < data.size() && is_name_start(data[at]),
 			"xml: element or attribute name expected");
@@ -141,14 +141,14 @@ namespace
 		return data.substr(begin, at - begin);
 	}
 
-	Element parse_element(const cppString& data, std::size_t& at, int depth);
+	Element parse_element(const String& data, std::size_t& at, int depth);
 }
 
 // ---- escape / unescape --------------------------------------------------
 
-cppString escape(const cppString& text)
+String escape(const String& text)
 {
-	cppString out;
+	String out;
 	out.reserve(text.size() + text.size() / 4);
 	for (const char ch : text)
 	{
@@ -165,9 +165,9 @@ cppString escape(const cppString& text)
 	return out;
 }
 
-cppString unescape(const cppString& text)
+String unescape(const String& text)
 {
-	cppString out;
+	String out;
 	out.reserve(text.size());
 	for (std::size_t i = 0; i < text.size(); ++i)
 	{
@@ -181,13 +181,13 @@ cppString unescape(const cppString& text)
 		// Longer references are legal when zero-padded; the bound only
 		// keeps hostile input from scanning arbitrarily far. Overflow
 		// is rejected by the digit loops below.
-		if (semi == cppString::npos || semi - i > 32)
+		if (semi == String::npos || semi - i > 32)
 		{
 			out.push_back(text[i]);
 			continue;
 		}
 
-		const cppString entity = text.substr(i + 1, semi - i - 1);
+		const String entity = text.substr(i + 1, semi - i - 1);
 		if (entity == "amp") { out.push_back('&'); i = semi; continue; }
 		else if (entity == "lt") { out.push_back('<'); i = semi; continue; }
 		else if (entity == "gt") { out.push_back('>'); i = semi; continue; }
@@ -267,9 +267,9 @@ cppString unescape(const cppString& text)
 
 // ---- Element ------------------------------------------------------------
 
-Element::Element(cppString name) : m_name(std::move(name)) {}
+Element::Element(String name) : m_name(std::move(name)) {}
 
-const cppString* Element::attribute(const cppString& name) const
+const String* Element::attribute(const String& name) const
 {
 	for (const auto& attr : m_attributes)
 	{
@@ -279,12 +279,12 @@ const cppString* Element::attribute(const cppString& name) const
 	return nullptr;
 }
 
-bool Element::has_attribute(const cppString& name) const
+bool Element::has_attribute(const String& name) const
 {
 	return attribute(name) != nullptr;
 }
 
-void Element::set_attribute(cppString name, cppString value)
+void Element::set_attribute(String name, String value)
 {
 	for (auto& attr : m_attributes)
 	{
@@ -297,7 +297,7 @@ void Element::set_attribute(cppString name, cppString value)
 	m_attributes.emplace_back(std::move(name), std::move(value));
 }
 
-void Element::remove_attribute(const cppString& name)
+void Element::remove_attribute(const String& name)
 {
 	for (std::size_t i = 0; i < m_attributes.size(); ++i)
 	{
@@ -310,12 +310,12 @@ void Element::remove_attribute(const cppString& name)
 	}
 }
 
-const cppString& Element::attribute_name(std::size_t index) const
+const String& Element::attribute_name(std::size_t index) const
 {
 	return m_attributes.at(index).first;
 }
 
-const cppString& Element::attribute_value(std::size_t index) const
+const String& Element::attribute_value(std::size_t index) const
 {
 	return m_attributes.at(index).second;
 }
@@ -326,13 +326,13 @@ Element& Element::add_child(Element element)
 	return m_children.back();
 }
 
-Element& Element::add_child(cppString name)
+Element& Element::add_child(String name)
 {
 	m_children.emplace_back(std::move(name));
 	return m_children.back();
 }
 
-const Element* Element::find(const cppString& name) const
+const Element* Element::find(const String& name) const
 {
 	for (const Element& child : m_children)
 	{
@@ -347,14 +347,14 @@ const Element* Element::find(std::initializer_list<const char*> path) const
 	const Element* current = this;
 	for (const char* step : path)
 	{
-		current = current->find(cppString(step));
+		current = current->find(String(step));
 		if (current == nullptr)
 			return nullptr;
 	}
 	return current;
 }
 
-const Element* Element::find_descendant(const cppString& name) const
+const Element* Element::find_descendant(const String& name) const
 {
 	for (const Element& child : m_children)
 	{
@@ -367,14 +367,14 @@ const Element* Element::find_descendant(const cppString& name) const
 	return nullptr;
 }
 
-cppString Element::flattened_text() const
+String Element::flattened_text() const
 {
-	cppString out;
+	String out;
 	flattened_text_impl(out);
 	return out;
 }
 
-void Element::flattened_text_impl(cppString& out) const
+void Element::flattened_text_impl(String& out) const
 {
 	if (!m_text.empty())
 	{
@@ -388,14 +388,14 @@ void Element::flattened_text_impl(cppString& out) const
 		child.flattened_text_impl(out);
 }
 
-cppString Element::to_xml(bool pretty) const
+String Element::to_xml(bool pretty) const
 {
-	cppString out;
+	String out;
 	to_xml_impl(out, 0, pretty);
 	return out;
 }
 
-void Element::to_xml_impl(cppString& out, int depth, bool pretty) const
+void Element::to_xml_impl(String& out, int depth, bool pretty) const
 {
 	const auto indent = [&]()
 	{
@@ -451,8 +451,8 @@ namespace
 {
 	// Parses the element with `name` already consumed; `at` points right
 	// after the name (before whitespace / attributes / '>' / '/>').
-	Element parse_element_impl(const cppString& data, std::size_t& at,
-		cppString name, int depth)
+	Element parse_element_impl(const String& data, std::size_t& at,
+		String name, int depth)
 	{
 		require(depth <= static_cast<int>(kMaxDepth),
 			"xml: element nesting too deep");
@@ -477,7 +477,7 @@ namespace
 				return element; // self-closing
 			}
 
-			const cppString attr_name = read_name(data, at);
+			const String attr_name = read_name(data, at);
 			skip_ws(data, at);
 			require(at < data.size() && data[at] == '=',
 				"xml: '=' expected after attribute name");
@@ -496,7 +496,7 @@ namespace
 			{
 				// Closing tag: verify it matches.
 				at += 2;
-				const cppString close = read_name(data, at);
+				const String close = read_name(data, at);
 				require(close == element.name(),
 					"xml: mismatched closing tag");
 				skip_ws(data, at);
@@ -518,7 +518,7 @@ namespace
 				{
 					at += 9;
 					const std::size_t end = data.find("]]>", at);
-					require(end != cppString::npos,
+					require(end != String::npos,
 						"xml: unterminated CDATA section");
 					element.append_text(data.substr(at, end - at));
 					at = end + 3;
@@ -539,7 +539,7 @@ namespace
 
 				// Child element.
 				++at; // '<'
-				const cppString child_name = read_name(data, at);
+				const String child_name = read_name(data, at);
 				Element child = parse_element_impl(data, at,
 					std::move(child_name), depth + 1);
 				element.add_child(std::move(child));
@@ -556,7 +556,7 @@ namespace
 	}
 }
 
-Document Document::parse(const cppString& bytes)
+Document Document::parse(const String& bytes)
 {
 	std::size_t at = 0;
 	Document document;
@@ -570,7 +570,7 @@ Document Document::parse(const cppString& bytes)
 		if (starts_with(bytes, at, "<?"))
 		{
 			at += 2;
-			cppString body;
+			String body;
 			skip_pi(bytes, at, &body);
 			// Detect the XML declaration (not a PI).
 			if (body.size() >= 3 &&
@@ -580,10 +580,10 @@ Document Document::parse(const cppString& bytes)
 			{
 				// encoding="..." pseudo-attribute.
 				const std::size_t enc = body.find("encoding");
-				if (enc != cppString::npos)
+				if (enc != String::npos)
 				{
 					std::size_t q = body.find('=', enc);
-					require(q != cppString::npos,
+					require(q != String::npos,
 						"xml: malformed XML declaration");
 					++q;
 					while (q < body.size() && std::isspace(
@@ -618,7 +618,7 @@ Document Document::parse(const cppString& bytes)
 		bytes[at + 1] != '!' && bytes[at + 1] != '/',
 		"xml: root element expected");
 	++at; // '<'
-	const cppString root_name = read_name(bytes, at);
+	const String root_name = read_name(bytes, at);
 	document.m_root = parse_element_impl(bytes, at,
 		std::move(root_name), 1);
 
@@ -640,7 +640,7 @@ Document Document::parse(const cppString& bytes)
 	return document;
 }
 
-Document Document::create(cppString root_name)
+Document Document::create(String root_name)
 {
 	Document document;
 	document.m_root = Element(std::move(root_name));
@@ -650,9 +650,9 @@ Document Document::create(cppString root_name)
 const Element& Document::root() const { return m_root; }
 Element& Document::root() { return m_root; }
 
-cppString Document::to_xml(bool pretty) const
+String Document::to_xml(bool pretty) const
 {
-	cppString out = R"(<?xml version="1.0" encoding="UTF-8" standalone="yes"?>)";
+	String out = R"(<?xml version="1.0" encoding="UTF-8" standalone="yes"?>)";
 	if (!m_encoding.empty())
 		out = "<?xml version=\"1.0\" encoding=\"" +
 			m_encoding + "\" standalone=\"yes\"?>";
@@ -662,4 +662,4 @@ cppString Document::to_xml(bool pretty) const
 	return out;
 }
 
-} // namespace cppstr::xml
+} // namespace CESL::xml

@@ -12,7 +12,7 @@ namespace
 	}
 
 	// Parses "a.b.c.d" strictly. Returns false on any deviation.
-	bool parse_ipv4(const String& s) noexcept
+	bool parse_ipv4(const StdString& s) noexcept
 	{
 		if (s.empty())
 			return false;
@@ -23,8 +23,8 @@ namespace
 		while (true)
 		{
 			const std::size_t dot = s.find('.', start);
-			const String group = s.substr(start,
-				dot == String::npos ? String::npos : dot - start);
+			const StdString group = s.substr(start,
+				dot == StdString::npos ? StdString::npos : dot - start);
 
 			if (group.empty() || group.size() > 3)
 				return false;
@@ -45,7 +45,7 @@ namespace
 
 			++groups;
 
-			if (dot == String::npos)
+			if (dot == StdString::npos)
 				break;
 
 			start = dot + 1;
@@ -55,19 +55,19 @@ namespace
 	}
 }
 
-bool cppstr::validate::is_ipv4(const cppString& s) noexcept
+bool CESL::validate::is_ipv4(const String& s) noexcept
 {
 	return parse_ipv4(s.s_str());
 }
 
-bool cppstr::validate::is_ipv6(const cppString& s) noexcept
+bool CESL::validate::is_ipv6(const String& s) noexcept
 {
-	const String& src = s.s_str();
+	const StdString& src = s.s_str();
 
 	if (src.empty() || src.size() > 45)
 		return false;
 
-	std::vector<String> groups;
+	std::vector<StdString> groups;
 	std::size_t pos = 0;
 	bool compressed = false;
 
@@ -89,9 +89,9 @@ bool cppstr::validate::is_ipv6(const cppString& s) noexcept
 		while (end < src.size() && src[end] != ':')
 			++end;
 
-		const String group = src.substr(pos, end - pos);
+		const StdString group = src.substr(pos, end - pos);
 
-		if (group.find('.') != String::npos) // embedded IPv4 tail, must be last
+		if (group.find('.') != StdString::npos) // embedded IPv4 tail, must be last
 		{
 			if (end != src.size() || !parse_ipv4(group))
 				return false;
@@ -138,26 +138,26 @@ bool cppstr::validate::is_ipv6(const cppString& s) noexcept
 	return compressed ? groups.size() < 8 : groups.size() == 8;
 }
 
-bool cppstr::validate::is_email(const cppString& s) noexcept
+bool CESL::validate::is_email(const String& s) noexcept
 {
-	const String& src = s.s_str();
+	const StdString& src = s.s_str();
 	const std::size_t at = src.find('@');
 
-	if (at == String::npos || at == 0 || at + 1 >= src.size())
+	if (at == StdString::npos || at == 0 || at + 1 >= src.size())
 		return false;
 
-	if (src.find('@', at + 1) != String::npos)
+	if (src.find('@', at + 1) != StdString::npos)
 		return false; // exactly one '@'
 
-	const String local = src.substr(0, at);
-	const String domain = src.substr(at + 1);
+	const StdString local = src.substr(0, at);
+	const StdString domain = src.substr(at + 1);
 
 	if (local.size() > 64)
 		return false;
 
 	// Local part: no spaces, no control characters, not starting/ending with '.',
 	// no consecutive dots. Everything else is tolerated on purpose.
-	if (local.front() == '.' || local.back() == '.' || local.find("..") != String::npos)
+	if (local.front() == '.' || local.back() == '.' || local.find("..") != StdString::npos)
 		return false;
 
 	for (const char c : local)
@@ -167,10 +167,10 @@ bool cppstr::validate::is_email(const cppString& s) noexcept
 			return false;
 	}
 
-	if (domain.find("..") != String::npos || domain.front() == '.' || domain.back() == '.')
+	if (domain.find("..") != StdString::npos || domain.front() == '.' || domain.back() == '.')
 		return false;
 
-	if (domain.find('.') == String::npos)
+	if (domain.find('.') == StdString::npos)
 		return false; // require at least one dot: "user@localhost" is not an e-mail here
 
 	for (const char c : domain)
@@ -184,9 +184,9 @@ bool cppstr::validate::is_email(const cppString& s) noexcept
 	return true;
 }
 
-bool cppstr::validate::is_uuid(const cppString& s) noexcept
+bool CESL::validate::is_uuid(const String& s) noexcept
 {
-	const String& src = s.s_str();
+	const StdString& src = s.s_str();
 
 	if (src.size() != 36)
 		return false;
@@ -209,12 +209,12 @@ bool cppstr::validate::is_uuid(const cppString& s) noexcept
 	return true;
 }
 
-bool cppstr::validate::is_url(const cppString& s) noexcept
+bool CESL::validate::is_url(const String& s) noexcept
 {
-	const String& src = s.s_str();
+	const StdString& src = s.s_str();
 	const std::size_t scheme_end = src.find("://");
 
-	if (scheme_end == String::npos || scheme_end == 0)
+	if (scheme_end == StdString::npos || scheme_end == 0)
 		return false;
 
 	if (!std::isalpha(static_cast<unsigned char>(src[0])))
@@ -244,9 +244,9 @@ bool cppstr::validate::is_url(const cppString& s) noexcept
 	return true;
 }
 
-bool cppstr::validate::is_mac_address(const cppString& s) noexcept
+bool CESL::validate::is_mac_address(const String& s) noexcept
 {
-	const String& src = s.s_str();
+	const StdString& src = s.s_str();
 
 	if (src.size() != 17)
 		return false;
@@ -272,9 +272,9 @@ bool cppstr::validate::is_mac_address(const cppString& s) noexcept
 	return true;
 }
 
-bool cppstr::validate::is_hex_color(const cppString& s) noexcept
+bool CESL::validate::is_hex_color(const String& s) noexcept
 {
-	const String& src = s.s_str();
+	const StdString& src = s.s_str();
 
 	if (src.empty() || src[0] != '#')
 		return false;
@@ -293,9 +293,9 @@ bool cppstr::validate::is_hex_color(const cppString& s) noexcept
 	return true;
 }
 
-bool cppstr::validate::is_luhn(const cppString& s) noexcept
+bool CESL::validate::is_luhn(const String& s) noexcept
 {
-	const String& src = s.s_str();
+	const StdString& src = s.s_str();
 
 	int sum = 0;
 	int digits = 0;
@@ -330,7 +330,7 @@ bool cppstr::validate::is_luhn(const cppString& s) noexcept
 	return digits >= 2 && sum % 10 == 0;
 }
 
-bool cppstr::validate::is_ascii(const cppString& s) noexcept
+bool CESL::validate::is_ascii(const String& s) noexcept
 {
 	for (const char c : s.s_str())
 	{
@@ -341,9 +341,9 @@ bool cppstr::validate::is_ascii(const cppString& s) noexcept
 	return true;
 }
 
-bool cppstr::validate::is_strong_password(const cppString& s) noexcept
+bool CESL::validate::is_strong_password(const String& s) noexcept
 {
-	const String& src = s.s_str();
+	const StdString& src = s.s_str();
 
 	if (src.size() < 8)
 		return false;
@@ -411,9 +411,9 @@ namespace
 	}
 }
 
-bool cppstr::validate::is_iban(const cppString& s) noexcept
+bool CESL::validate::is_iban(const String& s) noexcept
 {
-	String compact;
+	StdString compact;
 	compact.reserve(s.s_str().size());
 
 	for (char c : s.s_str())
@@ -444,7 +444,7 @@ bool cppstr::validate::is_iban(const cppString& s) noexcept
 
 	// Move the country code and check digits to the end, expand letters
 	// (A=10 .. Z=35) and verify the mod-97 remainder equals 1.
-	const String rearranged = compact.substr(4) + compact.substr(0, 4);
+	const StdString rearranged = compact.substr(4) + compact.substr(0, 4);
 	int remainder = 0;
 
 	for (const char c : rearranged)
@@ -458,16 +458,16 @@ bool cppstr::validate::is_iban(const cppString& s) noexcept
 	return remainder == 1;
 }
 
-bool cppstr::validate::is_jwt(const cppString& s) noexcept
+bool CESL::validate::is_jwt(const String& s) noexcept
 {
-	const String& src = s.s_str();
+	const StdString& src = s.s_str();
 	std::size_t segments = 0;
 	std::size_t start = 0;
 
 	while (true)
 	{
 		const std::size_t dot = src.find('.', start);
-		const std::size_t end = dot == String::npos ? src.size() : dot;
+		const std::size_t end = dot == StdString::npos ? src.size() : dot;
 
 		if (end == start)
 			return false;
@@ -480,7 +480,7 @@ bool cppstr::validate::is_jwt(const cppString& s) noexcept
 
 		++segments;
 
-		if (dot == String::npos)
+		if (dot == StdString::npos)
 			break;
 
 		start = dot + 1;
@@ -489,9 +489,9 @@ bool cppstr::validate::is_jwt(const cppString& s) noexcept
 	return segments == 3;
 }
 
-bool cppstr::validate::is_base64(const cppString& s) noexcept
+bool CESL::validate::is_base64(const String& s) noexcept
 {
-	const String& src = s.s_str();
+	const StdString& src = s.s_str();
 
 	if (src.empty() || src.size() % 4 != 0)
 		return false;
@@ -524,9 +524,9 @@ bool cppstr::validate::is_base64(const cppString& s) noexcept
 	return true;
 }
 
-bool cppstr::validate::is_hostname(const cppString& s) noexcept
+bool CESL::validate::is_hostname(const String& s) noexcept
 {
-	String text = s.s_str();
+	StdString text = s.s_str();
 
 	if (text.empty())
 		return false;
@@ -542,7 +542,7 @@ bool cppstr::validate::is_hostname(const cppString& s) noexcept
 	while (true)
 	{
 		const std::size_t dot = text.find('.', start);
-		const std::size_t end = dot == String::npos ? text.size() : dot;
+		const std::size_t end = dot == StdString::npos ? text.size() : dot;
 		const std::size_t length = end - start;
 
 		if (length == 0 || length > 63)
@@ -557,7 +557,7 @@ bool cppstr::validate::is_hostname(const cppString& s) noexcept
 		if (text[start] == '-' || text[end - 1] == '-')
 			return false;
 
-		if (dot == String::npos)
+		if (dot == StdString::npos)
 			break;
 
 		start = dot + 1;
@@ -566,11 +566,11 @@ bool cppstr::validate::is_hostname(const cppString& s) noexcept
 	return true;
 }
 
-bool cppstr::validate::is_json(const cppString& s) noexcept
+bool CESL::validate::is_json(const String& s) noexcept
 {
 	try
 	{
-		(void)cppstr::json::parse(s);
+		(void)CESL::json::parse(s);
 		return true;
 	}
 	catch (...)
@@ -579,9 +579,9 @@ bool cppstr::validate::is_json(const cppString& s) noexcept
 	}
 }
 
-bool cppstr::validate::is_date(const cppString& s) noexcept
+bool CESL::validate::is_date(const String& s) noexcept
 {
-	const String& src = s.s_str();
+	const StdString& src = s.s_str();
 
 	if (src.size() != 10)
 		return false;
@@ -618,9 +618,9 @@ bool cppstr::validate::is_date(const cppString& s) noexcept
 }
 
 
-bool cppstr::validate::is_slug(const cppString& s) noexcept
+bool CESL::validate::is_slug(const String& s) noexcept
 {
-	const String& v = s.s_str();
+	const StdString& v = s.s_str();
 	if (v.empty())
 		return false;
 
@@ -645,16 +645,16 @@ bool cppstr::validate::is_slug(const cppString& s) noexcept
 	return !hyphen;
 }
 
-bool cppstr::validate::is_ipv4_cidr(const cppString& s) noexcept
+bool CESL::validate::is_ipv4_cidr(const String& s) noexcept
 {
-	const String& v = s.s_str();
+	const StdString& v = s.s_str();
 	const std::size_t slash = v.find('/');
-	if (slash == String::npos)
+	if (slash == StdString::npos)
 		return false;
-	if (!is_ipv4(cppString{ v.substr(0, slash) }))
+	if (!is_ipv4(String{ v.substr(0, slash) }))
 		return false;
 
-	const String prefix = v.substr(slash + 1);
+	const StdString prefix = v.substr(slash + 1);
 	if (prefix.empty() || prefix.size() > 2)
 		return false;
 	// Keep the mask canonical: "/0" is valid, "/01" and "/00" are not.

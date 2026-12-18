@@ -19,25 +19,25 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#include <cppString/langcvt/rustcvt.h>
-#include <cppString/langcvt/langcvt.h>
+#include <CESL/String/langcvt/rustcvt.h>
+#include <CESL/String/langcvt/langcvt.h>
 
-namespace cppstr::rustcvt
+namespace CESL::rustcvt
 {
-	cppstr::cppString default_compiler()
+	CESL::String default_compiler()
 	{
 		const char* candidates[] = { "rustc" };
 		for (const char* candidate : candidates)
 		{
 			if (langcvt::interpreter_exists(candidate))
-				return cppstr::cppString{ candidate };
+				return CESL::String{ candidate };
 		}
-		return cppstr::cppString{ candidates[0] };
+		return CESL::String{ candidates[0] };
 	}
 
-	langcvt::Result run(const cppstr::cppString& source, const Options& options)
+	langcvt::Result run(const CESL::String& source, const Options& options)
 	{
-		const cppstr::cppString compiler = options.compiler.empty()
+		const CESL::String compiler = options.compiler.empty()
 			? default_compiler()
 			: options.compiler;
 		if (compiler.empty())
@@ -47,9 +47,9 @@ namespace cppstr::rustcvt
 			const std::filesystem::path& source_path,
 			const std::filesystem::path& executable_path)
 		{
-			std::vector<cppstr::cppString> argv;
+			std::vector<CESL::String> argv;
 			argv.push_back(compiler);
-			for (const cppstr::cppString& argument : options.arguments)
+			for (const CESL::String& argument : options.arguments)
 				argv.push_back(argument);
 			argv.push_back("-o");
 			argv.push_back(langcvt::native_path(executable_path));
@@ -61,7 +61,7 @@ namespace cppstr::rustcvt
 			{}, options, "rustcvt");
 	}
 
-	cppstr::cppString eval(const cppstr::cppString& source, const Options& options)
+	CESL::String eval(const CESL::String& source, const Options& options)
 	{
 		return langcvt::eval_result(run(source, options), "Rust execution");
 	}

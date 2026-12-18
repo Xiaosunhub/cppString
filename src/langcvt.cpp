@@ -19,8 +19,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#include <cppString/langcvt/langcvt.h>
-#include <cppString/exec.h>
+#include <CESL/String/langcvt/langcvt.h>
+#include <CESL/String/exec.h>
 #include <atomic>
 #include <cctype>
 #include <chrono>
@@ -29,14 +29,14 @@
 #include <string>
 #include <system_error>
 
-namespace cppstr::langcvt
+namespace CESL::langcvt
 {
-	bool interpreter_exists(const cppString& program)
+	bool interpreter_exists(const String& program)
 	{
 		return exec::exists(program);
 	}
 
-	Result run_argv(const std::vector<cppString>& argv, const CommonOptions& options)
+	Result run_argv(const std::vector<String>& argv, const CommonOptions& options)
 	{
 		exec::Options eo;
 		eo.working_directory = options.working_directory;
@@ -45,12 +45,12 @@ namespace cppstr::langcvt
 		return exec::invoke(argv, eo);
 	}
 
-	cppString eval_result(const Result& result, const char* action)
+	String eval_result(const Result& result, const char* action)
 	{
 		if (result.ok())
 			return result.out;
 
-		cppString message = cppString("langcvt: ") + action + " failed";
+		String message = String("langcvt: ") + action + " failed";
 		if (!result.out.empty())
 			message += "\nstdout: " + result.out;
 		if (!result.err.empty())
@@ -80,8 +80,8 @@ namespace cppstr::langcvt
 		}
 		if (error)
 		{
-			const cppString message =
-				cppString("langcvt: cannot create temporary directory: ") +
+			const String message =
+				String("langcvt: cannot create temporary directory: ") +
 				error.message().c_str();
 			throw Invalid_Operation(message.s_str());
 		}
@@ -93,7 +93,7 @@ namespace cppstr::langcvt
 		std::filesystem::remove_all(directory, ignored);
 	}
 
-	bool is_msvc_driver(const cppString& driver)
+	bool is_msvc_driver(const String& driver)
 	{
 		std::string name = driver.s_str();
 		for (char& c : name)
@@ -103,27 +103,27 @@ namespace cppstr::langcvt
 		return stem == "cl" || stem == "clang-cl";
 	}
 
-	cppString native_path(const std::filesystem::path& path)
+	String native_path(const std::filesystem::path& path)
 	{
 		std::filesystem::path preferred = path;
 		preferred.make_preferred();
-		return cppString{ preferred.string() };
+		return String{ preferred.string() };
 	}
 
 	Result compile_and_run(
-		const cppString& source,
-		const cppString& source_name,
-		const std::function<std::vector<cppString>(
+		const String& source,
+		const String& source_name,
+		const std::function<std::vector<String>(
 			const std::filesystem::path&,
 			const std::filesystem::path&)>& plan,
-		const std::vector<cppString>& run_arguments,
+		const std::vector<String>& run_arguments,
 		const CommonOptions& options,
 		const char* module_name,
-		const cppString& runner)
+		const String& runner)
 	{
 		if (source.empty())
 			throw Invalid_Argument(
-				(cppString(module_name) + ": source code must not be empty.")
+				(String(module_name) + ": source code must not be empty.")
 					.s_str());
 
 		temp_workspace workspace;
@@ -140,20 +140,20 @@ namespace cppstr::langcvt
 			std::ofstream stream(source_path, std::ios::binary);
 			if (!stream)
 				throw Invalid_Operation(
-					(cppString(module_name) +
+					(String(module_name) +
 						": cannot create temporary source file.").s_str());
 			stream << source.s_str();
 			if (!stream)
 				throw Invalid_Operation(
-					(cppString(module_name) +
+					(String(module_name) +
 						": cannot write temporary source file.").s_str());
 		}
 
-		const std::vector<cppString> compile_argv =
+		const std::vector<String> compile_argv =
 			plan(source_path, executable_path);
 		if (compile_argv.empty() || compile_argv[0].empty())
 			throw Invalid_Argument(
-				(cppString(module_name) +
+				(String(module_name) +
 					": compile command must not be empty.").s_str());
 
 		// Compile step: diagnostics go to their own streams so they can be
@@ -166,11 +166,11 @@ namespace cppstr::langcvt
 		if (!compiled.ok())
 			return compiled;
 
-		std::vector<cppString> argv;
+		std::vector<String> argv;
 		if (!runner.empty())
 			argv.push_back(runner);
 		argv.push_back(native_path(executable_path));
-		for (const cppString& argument : run_arguments)
+		for (const String& argument : run_arguments)
 			argv.push_back(argument);
 		return run_argv(argv, options);
 	}

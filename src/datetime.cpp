@@ -26,7 +26,7 @@
 #include <string>
 #include <utility>
 
-namespace cppstr
+namespace CESL
 {
 	namespace datetime
 	{
@@ -51,7 +51,7 @@ namespace cppstr
 				return (r != 0 && ((r < 0) != (b < 0))) ? q - 1 : q;
 			}
 
-			void append_number(String& out, long long value, int width)
+			void append_number(StdString& out, long long value, int width)
 			{
 				char buffer[64]{};
 				if (value < 0)
@@ -61,7 +61,7 @@ namespace cppstr
 				out += buffer;
 			}
 
-			bool read_digits(const String& s, std::size_t& pos, std::size_t count, int& out) noexcept
+			bool read_digits(const StdString& s, std::size_t& pos, std::size_t count, int& out) noexcept
 			{
 				if (pos + count > s.size())
 					return false;
@@ -91,12 +91,12 @@ namespace cppstr
 			void require_valid(const DateTime& dt, const char* where)
 			{
 				if (!is_valid(dt))
-					throw cppstr::Invalid_Conversion(String{ where } + ": invalid date/time");
+					throw CESL::Invalid_Conversion(StdString{ where } + ": invalid date/time");
 			}
 
-			cppString offset_suffix(const DateTime& dt, bool force)
+			String offset_suffix(const DateTime& dt, bool force)
 			{
-				String out{};
+				StdString out{};
 				if (!dt.has_offset)
 				{
 					if (force)
@@ -114,7 +114,7 @@ namespace cppstr
 					out += ':';
 					append_number(out, abs % 60, 2);
 				}
-				return cppString{ std::move(out) };
+				return String{ std::move(out) };
 			}
 		}
 
@@ -215,14 +215,14 @@ namespace cppstr
 
 		std::int64_t to_unix(const DateTime& dt)
 		{
-			require_valid(dt, "cppstr::datetime::to_unix");
+			require_valid(dt, "CESL::datetime::to_unix");
 			return to_unix_raw(dt);
 		}
 
 		DateTime from_unix(std::int64_t seconds, int offset_minutes)
 		{
 			if (offset_minutes < -14 * 60 || offset_minutes > 14 * 60)
-				throw cppstr::Invalid_Argument("cppstr::datetime::from_unix: UTC offset out of range");
+				throw CESL::Invalid_Argument("CESL::datetime::from_unix: UTC offset out of range");
 
 			const std::int64_t local = seconds + static_cast<std::int64_t>(offset_minutes) * 60;
 			const std::int64_t days = floor_div(local, 86400);
@@ -238,9 +238,9 @@ namespace cppstr
 			return dt;
 		}
 
-		std::optional<DateTime> parse(const cppString& text)
+		std::optional<DateTime> parse(const String& text)
 		{
-			const String& s = text.s_str();
+			const StdString& s = text.s_str();
 			std::size_t p = 0;
 			int v = 0;
 			DateTime dt{};
@@ -328,12 +328,12 @@ namespace cppstr
 			return dt;
 		}
 
-		cppString format(const DateTime& dt, const cppString& pattern)
+		String format(const DateTime& dt, const String& pattern)
 		{
-			require_valid(dt, "cppstr::datetime::format");
-			const String& p = pattern.s_str();
+			require_valid(dt, "CESL::datetime::format");
+			const StdString& p = pattern.s_str();
 			const int wd = weekday(dt);
-			String out{};
+			StdString out{};
 			out.reserve(p.size() + 16);
 
 			for (std::size_t i = 0; i < p.size();)
@@ -369,35 +369,35 @@ namespace cppstr
 				}
 			}
 
-			return cppString{ std::move(out) };
+			return String{ std::move(out) };
 		}
 
-		cppString to_iso8601(const DateTime& dt)
+		String to_iso8601(const DateTime& dt)
 		{
-			require_valid(dt, "cppstr::datetime::to_iso8601");
-			const cppString base = format(dt, "%Y-%m-%dT%H:%M:%S");
-			String out = base.s_str();
+			require_valid(dt, "CESL::datetime::to_iso8601");
+			const String base = format(dt, "%Y-%m-%dT%H:%M:%S");
+			StdString out = base.s_str();
 			if (dt.millisecond != 0)
 			{
 				out += '.';
 				append_number(out, dt.millisecond, 3);
 			}
 			out += offset_suffix(dt, false).s_str();
-			return cppString{ std::move(out) };
+			return String{ std::move(out) };
 		}
 
-		cppString to_rfc3339(const DateTime& dt)
+		String to_rfc3339(const DateTime& dt)
 		{
-			require_valid(dt, "cppstr::datetime::to_rfc3339");
-			const cppString base = format(dt, "%Y-%m-%dT%H:%M:%S");
-			String out = base.s_str();
+			require_valid(dt, "CESL::datetime::to_rfc3339");
+			const String base = format(dt, "%Y-%m-%dT%H:%M:%S");
+			StdString out = base.s_str();
 			if (dt.millisecond != 0)
 			{
 				out += '.';
 				append_number(out, dt.millisecond, 3);
 			}
 			out += offset_suffix(dt, true).s_str();
-			return cppString{ std::move(out) };
+			return String{ std::move(out) };
 		}
 
 		int weekday(const DateTime& dt) noexcept
@@ -417,7 +417,7 @@ namespace cppstr
 
 		DateTime add_days(DateTime dt, int days)
 		{
-			require_valid(dt, "cppstr::datetime::add_days");
+			require_valid(dt, "CESL::datetime::add_days");
 			DateTime out = civil_from_days(days_from_civil(dt.year, dt.month, dt.day) + days);
 			out.hour = dt.hour;
 			out.minute = dt.minute;
@@ -489,7 +489,7 @@ namespace cppstr
 			return dt;
 		}
 
-		cppString relative(std::int64_t timestamp, std::int64_t now)
+		String relative(std::int64_t timestamp, std::int64_t now)
 		{
 			// Subtract as unsigned: a signed "now - timestamp" can overflow
 			// for extreme inputs, and negating INT64_MIN is undefined.
@@ -498,9 +498,9 @@ namespace cppstr
 				? static_cast<std::uint64_t>(timestamp) - static_cast<std::uint64_t>(now)
 				: static_cast<std::uint64_t>(now) - static_cast<std::uint64_t>(timestamp);
 
-			auto phrase = [&](std::uint64_t n, const char* unit) -> cppString
+			auto phrase = [&](std::uint64_t n, const char* unit) -> String
 			{
-				String s{};
+				StdString s{};
 				if (future)
 					s += "in ";
 				s += std::to_string(n);
@@ -510,22 +510,22 @@ namespace cppstr
 					s += 's';
 				if (!future)
 					s += " ago";
-				return cppString{ std::move(s) };
+				return String{ std::move(s) };
 			};
 
-			if (magnitude < 10)  return cppString{ "just now" };
+			if (magnitude < 10)  return String{ "just now" };
 			if (magnitude < 60)  return phrase(magnitude, "second");
 			if (magnitude < 3600) return phrase(magnitude / 60, "minute");
 			if (magnitude < 86400) return phrase(magnitude / 3600, "hour");
 			if (magnitude < 2 * 86400)
-				return cppString{ future ? "tomorrow" : "yesterday" };
+				return String{ future ? "tomorrow" : "yesterday" };
 			if (magnitude < 7 * 86400)   return phrase(magnitude / 86400, "day");
 			if (magnitude < 30 * 86400)  return phrase(magnitude / (7 * 86400), "week");
 			if (magnitude < 365 * 86400) return phrase(magnitude / (30 * 86400), "month");
 			return phrase(magnitude / (365 * 86400), "year");
 		}
 
-		cppString duration(std::int64_t seconds)
+		String duration(std::int64_t seconds)
 		{
 			const bool negative = seconds < 0;
 			// -INT64_MIN overflows; the unsigned difference yields the exact
@@ -533,7 +533,7 @@ namespace cppstr
 			std::uint64_t v = negative
 				? 0ULL - static_cast<std::uint64_t>(seconds)
 				: static_cast<std::uint64_t>(seconds);
-			String out{};
+			StdString out{};
 			if (negative)
 				out += '-';
 
@@ -554,7 +554,7 @@ namespace cppstr
 			append_number(out, static_cast<long long>(minutes), 2);
 			out += ':';
 			append_number(out, static_cast<long long>(secs), 2);
-			return cppString{ std::move(out) };
+			return String{ std::move(out) };
 		}
 	}
 }

@@ -16,7 +16,7 @@ namespace
 	}
 }
 
-bool cppstr::utf8::is_valid(const cppString& s)
+bool CESL::utf8::is_valid(const String& s)
 {
 	const auto* bytes = reinterpret_cast<const unsigned char*>(s.data());
 	const std::size_t len = s.size();
@@ -64,7 +64,7 @@ bool cppstr::utf8::is_valid(const cppString& s)
 	return true;
 }
 
-std::size_t cppstr::utf8::length(const cppString& s)
+std::size_t CESL::utf8::length(const String& s)
 {
 	const auto* bytes = reinterpret_cast<const unsigned char*>(s.data());
 	const std::size_t len = s.size();
@@ -79,7 +79,7 @@ std::size_t cppstr::utf8::length(const cppString& s)
 	return count;
 }
 
-std::size_t cppstr::utf8::offset(const cppString& s, std::size_t char_index)
+std::size_t CESL::utf8::offset(const String& s, std::size_t char_index)
 {
 	const auto* bytes = reinterpret_cast<const unsigned char*>(s.data());
 	const std::size_t len = s.size();
@@ -96,53 +96,53 @@ std::size_t cppstr::utf8::offset(const cppString& s, std::size_t char_index)
 		++count;
 	}
 
-	return (count == char_index) ? len : cppString::npos;
+	return (count == char_index) ? len : String::npos;
 }
 
-cppstr::cppString cppstr::utf8::sub(const cppString& s, std::size_t start)
+CESL::String CESL::utf8::sub(const String& s, std::size_t start)
 {
 	if (s.is_empty())
-		throw cppstr::Empty_String("Cannot call utf8::sub on an empty string.");
+		throw CESL::Empty_String("Cannot call utf8::sub on an empty string.");
 
 	const std::size_t count = length(s);
 
 	if (start >= count)
-		throw cppstr::Index_Out_Of_Range("Start index out of range in utf8::sub.");
+		throw CESL::Index_Out_Of_Range("Start index out of range in utf8::sub.");
 
 	if (start == 0)
 		return s;
 
-	return cppString(s.s_str().substr(offset(s, start)));
+	return String(s.s_str().substr(offset(s, start)));
 }
 
-cppstr::cppString cppstr::utf8::sub(const cppString& s, std::size_t start, std::size_t len)
+CESL::String CESL::utf8::sub(const String& s, std::size_t start, std::size_t len)
 {
 	if (s.is_empty())
-		throw cppstr::Empty_String("Cannot call utf8::sub on an empty string.");
+		throw CESL::Empty_String("Cannot call utf8::sub on an empty string.");
 
 	const std::size_t count = length(s);
 
 	if (start >= count)
-		throw cppstr::Index_Out_Of_Range("Start index out of range in utf8::sub.");
+		throw CESL::Index_Out_Of_Range("Start index out of range in utf8::sub.");
 
 	if (len == 0)
-		return cppString{};
+		return String{};
 
 	// Compare without adding: start + len can wrap for very large lengths.
 	if (len > count - start)
-		throw cppstr::Index_Out_Of_Range("Length exceeds string bounds in utf8::sub.");
+		throw CESL::Index_Out_Of_Range("Length exceeds string bounds in utf8::sub.");
 
 	const std::size_t start_byte = offset(s, start);
 	const std::size_t end_byte = offset(s, start + len);
 
-	return cppString(s.s_str().substr(start_byte, end_byte - start_byte));
+	return String(s.s_str().substr(start_byte, end_byte - start_byte));
 }
 
-std::vector<cppstr::cppString> cppstr::utf8::chars(const cppString& s)
+std::vector<CESL::String> CESL::utf8::chars(const String& s)
 {
-	std::vector<cppString> result;
+	std::vector<String> result;
 
-	const String& str = s.s_str();
+	const StdString& str = s.s_str();
 	std::size_t i = 0;
 
 	while (i < str.size())
@@ -158,11 +158,11 @@ std::vector<cppstr::cppString> cppstr::utf8::chars(const cppString& s)
 	return result;
 }
 
-std::vector<char32_t> cppstr::utf8::codepoints(const cppString& s)
+std::vector<char32_t> CESL::utf8::codepoints(const String& s)
 {
 	std::vector<char32_t> result;
 
-	const String& str = s.s_str();
+	const StdString& str = s.s_str();
 	std::size_t i = 0;
 
 	while (i < str.size())
@@ -171,10 +171,10 @@ std::vector<char32_t> cppstr::utf8::codepoints(const cppString& s)
 		const std::size_t step = sequence_length(lead);
 
 		if (step == 1 && lead > 0x7F)
-			throw cppstr::Invalid_Conversion("Invalid UTF-8 lead byte in utf8::codepoints.");
+			throw CESL::Invalid_Conversion("Invalid UTF-8 lead byte in utf8::codepoints.");
 
 		if (i + step > str.size())
-			throw cppstr::Invalid_Conversion("Truncated UTF-8 sequence in utf8::codepoints.");
+			throw CESL::Invalid_Conversion("Truncated UTF-8 sequence in utf8::codepoints.");
 
 		char32_t cp = 0;
 		switch (step)
@@ -189,7 +189,7 @@ std::vector<char32_t> cppstr::utf8::codepoints(const cppString& s)
 		{
 			const unsigned char c = static_cast<unsigned char>(str[i + j]);
 			if ((c & 0xC0) != 0x80)
-				throw cppstr::Invalid_Conversion("Invalid UTF-8 continuation byte in utf8::codepoints.");
+				throw CESL::Invalid_Conversion("Invalid UTF-8 continuation byte in utf8::codepoints.");
 
 			cp = (cp << 6) | (c & 0x3F);
 		}
@@ -201,9 +201,9 @@ std::vector<char32_t> cppstr::utf8::codepoints(const cppString& s)
 	return result;
 }
 
-cppstr::cppString cppstr::utf8::from_codepoint(char32_t cp)
+CESL::String CESL::utf8::from_codepoint(char32_t cp)
 {
-	String out;
+	StdString out;
 
 	if (cp <= 0x7F)
 	{
@@ -217,7 +217,7 @@ cppstr::cppString cppstr::utf8::from_codepoint(char32_t cp)
 	else if (cp <= 0xFFFF)
 	{
 		if (cp >= 0xD800 && cp <= 0xDFFF)
-			throw cppstr::Invalid_Argument("Surrogate code points cannot be encoded.");
+			throw CESL::Invalid_Argument("Surrogate code points cannot be encoded.");
 
 		out += static_cast<char>(0xE0 | (cp >> 12));
 		out += static_cast<char>(0x80 | ((cp >> 6) & 0x3F));
@@ -232,22 +232,22 @@ cppstr::cppString cppstr::utf8::from_codepoint(char32_t cp)
 	}
 	else
 	{
-		throw cppstr::Invalid_Argument("Code point out of Unicode range.");
+		throw CESL::Invalid_Argument("Code point out of Unicode range.");
 	}
 
-	return cppString(out);
+	return String(out);
 }
 
-cppstr::cppString cppstr::utf8::reverse(const cppString& s)
+CESL::String CESL::utf8::reverse(const String& s)
 {
 	auto parts = chars(s);
 	std::reverse(parts.begin(), parts.end());
 
-	String out;
+	StdString out;
 	for (const auto& part : parts)
 		out += part.s_str();
 
-	return cppString(out);
+	return String(out);
 }
 
 namespace
@@ -280,7 +280,7 @@ namespace
 	}
 }
 
-std::size_t cppstr::utf8::display_width(const cppString& s)
+std::size_t CESL::utf8::display_width(const String& s)
 {
 	std::size_t width = 0;
 
@@ -297,15 +297,15 @@ std::size_t cppstr::utf8::display_width(const cppString& s)
 
 // ---- display-width helpers (5.1) ----
 
-cppstr::cppString cppstr::utf8::truncate_by_width(const cppString& s, std::size_t max_width,
-	const cppString& suffix)
+CESL::String CESL::utf8::truncate_by_width(const String& s, std::size_t max_width,
+	const String& suffix)
 {
 	const auto characters = chars(s);
 	const std::size_t suffix_width = display_width(suffix);
 	const bool fits = !suffix.empty() && suffix_width <= max_width;
 	const std::size_t budget = fits ? max_width - suffix_width : max_width;
 
-	String out;
+	StdString out;
 	std::size_t width = 0;
 	bool cut = false;
 
@@ -326,10 +326,10 @@ cppstr::cppString cppstr::utf8::truncate_by_width(const cppString& s, std::size_
 	if (cut && fits)
 		out += suffix.s_str();
 
-	return cppString(std::move(out));
+	return String(std::move(out));
 }
 
-cppstr::cppString cppstr::utf8::pad_by_width(const cppString& s, std::size_t width,
+CESL::String CESL::utf8::pad_by_width(const String& s, std::size_t width,
 	Alignment align, char fill)
 {
 	const std::size_t current = display_width(s);
@@ -355,37 +355,37 @@ cppstr::cppString cppstr::utf8::pad_by_width(const cppString& s, std::size_t wid
 		left = padding;
 	}
 
-	String out(left, fill);
+	StdString out(left, fill);
 	out += s.s_str();
-	out += String(right, fill);
-	return cppString(std::move(out));
+	out += StdString(right, fill);
+	return String(std::move(out));
 }
 
 
-bool cppstr::utf8::has_bom(const cppString& s) noexcept
+bool CESL::utf8::has_bom(const String& s) noexcept
 {
-	const String& data = s.s_str();
+	const StdString& data = s.s_str();
 	return data.size() >= 3
 		&& static_cast<unsigned char>(data[0]) == 0xEF
 		&& static_cast<unsigned char>(data[1]) == 0xBB
 		&& static_cast<unsigned char>(data[2]) == 0xBF;
 }
 
-cppstr::cppString cppstr::utf8::strip_bom(const cppString& s)
+CESL::String CESL::utf8::strip_bom(const String& s)
 {
 	if (!has_bom(s))
 		return s;
-	return cppString{ s.s_str().substr(3) };
+	return String{ s.s_str().substr(3) };
 }
 
-cppstr::cppString cppstr::utf8::add_bom(const cppString& s)
+CESL::String CESL::utf8::add_bom(const String& s)
 {
 	if (has_bom(s))
 		return s;
-	String out{};
+	StdString out{};
 	out += static_cast<char>(0xEF);
 	out += static_cast<char>(0xBB);
 	out += static_cast<char>(0xBF);
 	out += s.s_str();
-	return cppString{ std::move(out) };
+	return String{ std::move(out) };
 }

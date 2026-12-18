@@ -27,7 +27,7 @@
 #include <string>
 #include <utility>
 
-namespace cppstr::translate
+namespace CESL::translate
 {
 	namespace
 	{
@@ -342,38 +342,38 @@ namespace cppstr::translate
 		{
 			Dictionary result;
 			for (const Pair& pair : kPairs)
-				result.add(cppString(pair.chinese), cppString(pair.english),
+				result.add(String(pair.chinese), String(pair.english),
 					Language::Chinese, Language::English);
 			for (const Pair& pair : kPairs)
 			{
-				if (!result.contains(cppString(pair.english), Language::English,
+				if (!result.contains(String(pair.english), Language::English,
 					Language::Chinese))
-					result.add(cppString(pair.english), cppString(pair.chinese),
+					result.add(String(pair.english), String(pair.chinese),
 						Language::English, Language::Chinese);
 			}
 			return result;
 		}
 	}
 
-	cppString language_code(Language language)
+	String language_code(Language language)
 	{
 		switch (language)
 		{
-		case Language::Auto: return cppString("auto");
-		case Language::Chinese: return cppString("zh");
-		case Language::English: return cppString("en");
-		case Language::Japanese: return cppString("ja");
-		case Language::Korean: return cppString("ko");
-		case Language::French: return cppString("fr");
-		case Language::German: return cppString("de");
-		case Language::Spanish: return cppString("es");
+		case Language::Auto: return String("auto");
+		case Language::Chinese: return String("zh");
+		case Language::English: return String("en");
+		case Language::Japanese: return String("ja");
+		case Language::Korean: return String("ko");
+		case Language::French: return String("fr");
+		case Language::German: return String("de");
+		case Language::Spanish: return String("es");
 		}
-		return cppString("auto");
+		return String("auto");
 	}
 
-	Language language_from_code(const cppString& code)
+	Language language_from_code(const String& code)
 	{
-		const Bytes text = static_cast<String>(code);
+		const Bytes text = static_cast<StdString>(code);
 		if (text == "zh" || text == "cn" || text == "chinese") return Language::Chinese;
 		if (text == "en" || text == "english") return Language::English;
 		if (text == "ja" || text == "jp" || text == "japanese") return Language::Japanese;
@@ -384,25 +384,25 @@ namespace cppstr::translate
 		return Language::Auto;
 	}
 
-	cppString language_name(Language language)
+	String language_name(Language language)
 	{
 		switch (language)
 		{
-		case Language::Auto: return cppString("auto");
-		case Language::Chinese: return cppString("Chinese");
-		case Language::English: return cppString("English");
-		case Language::Japanese: return cppString("Japanese");
-		case Language::Korean: return cppString("Korean");
-		case Language::French: return cppString("French");
-		case Language::German: return cppString("German");
-		case Language::Spanish: return cppString("Spanish");
+		case Language::Auto: return String("auto");
+		case Language::Chinese: return String("Chinese");
+		case Language::English: return String("English");
+		case Language::Japanese: return String("Japanese");
+		case Language::Korean: return String("Korean");
+		case Language::French: return String("French");
+		case Language::German: return String("German");
+		case Language::Spanish: return String("Spanish");
 		}
-		return cppString("auto");
+		return String("auto");
 	}
 
-	Language detect(const cppString& text)
+	Language detect(const String& text)
 	{
-		const Bytes bytes = static_cast<String>(text);
+		const Bytes bytes = static_cast<StdString>(text);
 		for (std::size_t at = 0; at < bytes.size();)
 		{
 			const std::uint32_t cp = codepoint_at(bytes, at);
@@ -415,11 +415,11 @@ namespace cppstr::translate
 		return Language::English;
 	}
 
-	bool Dictionary::add(cppString source, cppString target,
+	bool Dictionary::add(String source, String target,
 		Language from, Language to)
 	{
-		const Bytes source_text = static_cast<String>(source);
-		const Bytes target_text = static_cast<String>(target);
+		const Bytes source_text = static_cast<StdString>(source);
+		const Bytes target_text = static_cast<StdString>(target);
 		// TSV dump/load must stay lossless, so entries cannot contain the
 		// field or record separators.
 		const auto has_separator = [](const Bytes& value)
@@ -439,7 +439,7 @@ namespace cppstr::translate
 		return true;
 	}
 
-	bool Dictionary::remove(const cppString& source, Language from, Language to)
+	bool Dictionary::remove(const String& source, Language from, Language to)
 	{
 		const auto before = m_entries.size();
 		m_entries.erase(std::remove_if(m_entries.begin(), m_entries.end(),
@@ -451,7 +451,7 @@ namespace cppstr::translate
 		return m_entries.size() != before;
 	}
 
-	const cppString* Dictionary::lookup(const cppString& source,
+	const String* Dictionary::lookup(const String& source,
 		Language from, Language to) const
 	{
 		for (const Entry& entry : m_entries)
@@ -462,7 +462,7 @@ namespace cppstr::translate
 		return nullptr;
 	}
 
-	bool Dictionary::contains(const cppString& source,
+	bool Dictionary::contains(const String& source,
 		Language from, Language to) const
 	{
 		return lookup(source, from, to) != nullptr;
@@ -480,16 +480,16 @@ namespace cppstr::translate
 		std::stable_sort(result.begin(), result.end(), [](const Entry& a,
 			const Entry& b)
 		{
-			return static_cast<String>(a.source).size() >
-				static_cast<String>(b.source).size();
+			return static_cast<StdString>(a.source).size() >
+				static_cast<StdString>(b.source).size();
 		});
 		return result;
 	}
 
-	bool Dictionary::load_tsv(const cppString& text)
+	bool Dictionary::load_tsv(const String& text)
 	{
 		bool ok = true;
-		const Bytes raw = static_cast<String>(text);
+		const Bytes raw = static_cast<StdString>(text);
 		std::size_t start = 0;
 		while (start <= raw.size())
 		{
@@ -512,32 +512,32 @@ namespace cppstr::translate
 				field_start = tab + 1;
 			}
 			const Language from = count >= 3 ?
-				language_from_code(cppString(fields[2])) : Language::Chinese;
+				language_from_code(String(fields[2])) : Language::Chinese;
 			const Language to = count >= 4 ?
-				language_from_code(cppString(fields[3])) : Language::English;
+				language_from_code(String(fields[3])) : Language::English;
 			if (count < 2 || fields[0].empty() || fields[1].empty() ||
 				from == Language::Auto || to == Language::Auto ||
-				!add(cppString(fields[0]), cppString(fields[1]), from, to))
+				!add(String(fields[0]), String(fields[1]), from, to))
 				ok = false;
 		}
 		return ok;
 	}
 
-	cppString Dictionary::dump_tsv() const
+	String Dictionary::dump_tsv() const
 	{
 		Bytes out;
 		for (const Entry& entry : m_entries)
 		{
-			out += static_cast<String>(entry.source);
+			out += static_cast<StdString>(entry.source);
 			out.push_back('\t');
-			out += static_cast<String>(entry.target);
+			out += static_cast<StdString>(entry.target);
 			out.push_back('\t');
-			out += static_cast<String>(language_code(entry.from));
+			out += static_cast<StdString>(language_code(entry.from));
 			out.push_back('\t');
-			out += static_cast<String>(language_code(entry.to));
+			out += static_cast<StdString>(language_code(entry.to));
 			out.push_back('\n');
 		}
-		return cppString(out);
+		return String(out);
 	}
 
 	const Dictionary& builtin_dictionary()
@@ -547,25 +547,25 @@ namespace cppstr::translate
 	}
 
 	void Translator::set_backend(
-		std::function<cppString(const cppString&, Language, Language)> backend)
+		std::function<String(const String&, Language, Language)> backend)
 	{
 		m_backend = std::move(backend);
 	}
 
-	cppString Translator::translate(const cppString& text,
+	String Translator::translate(const String& text,
 		Language from, Language to) const
 	{
 		Language source = from;
 		Language target = to;
 		if (source == Language::Auto) source = detect(text);
 		if (target == Language::Auto) target = counterpart(source);
-		if (source == target || static_cast<String>(text).empty())
+		if (source == target || static_cast<StdString>(text).empty())
 			return text;
 
 		if (m_backend)
 		{
-			const cppString result = m_backend(text, source, target);
-			if (!static_cast<String>(result).empty()) return result;
+			const String result = m_backend(text, source, target);
+			if (!static_cast<StdString>(result).empty()) return result;
 		}
 
 		std::vector<Entry> rules;
@@ -580,11 +580,11 @@ namespace cppstr::translate
 		std::stable_sort(rules.begin(), rules.end(), [](const Entry& a,
 			const Entry& b)
 		{
-			return static_cast<String>(a.source).size() >
-				static_cast<String>(b.source).size();
+			return static_cast<StdString>(a.source).size() >
+				static_cast<StdString>(b.source).size();
 		});
 
-		const Bytes input = static_cast<String>(text);
+		const Bytes input = static_cast<StdString>(text);
 		const bool fold = is_latin(source);
 		Bytes out;
 		Kind previous = Kind::None;
@@ -594,9 +594,9 @@ namespace cppstr::translate
 			bool matched = false;
 			for (const Entry& rule : rules)
 			{
-				const Bytes key = static_cast<String>(rule.source);
+				const Bytes key = static_cast<StdString>(rule.source);
 				if (!match_at(input, at, key, fold)) continue;
-				Bytes replacement = static_cast<String>(rule.target);
+				Bytes replacement = static_cast<StdString>(rule.target);
 				if (fold && !key.empty() && std::isupper(
 					static_cast<unsigned char>(key[0])) &&
 					std::islower(static_cast<unsigned char>(replacement[0])))
@@ -636,30 +636,30 @@ namespace cppstr::translate
 		if (is_latin(target) && !out.empty() &&
 			std::islower(static_cast<unsigned char>(out[0])))
 			capitalize_first(out);
-		return cppString(out);
+		return String(out);
 	}
 
-	cppString Translator::to_english(const cppString& text, Language from) const
+	String Translator::to_english(const String& text, Language from) const
 	{
 		return translate(text, from, Language::English);
 	}
 
-	cppString Translator::to_chinese(const cppString& text, Language from) const
+	String Translator::to_chinese(const String& text, Language from) const
 	{
 		return translate(text, from, Language::Chinese);
 	}
 
-	cppString translate(const cppString& text, Language from, Language to)
+	String translate(const String& text, Language from, Language to)
 	{
 		return Translator{}.translate(text, from, to);
 	}
 
-	cppString to_english(const cppString& text, Language from)
+	String to_english(const String& text, Language from)
 	{
 		return Translator{}.to_english(text, from);
 	}
 
-	cppString to_chinese(const cppString& text, Language from)
+	String to_chinese(const String& text, Language from)
 	{
 		return Translator{}.to_chinese(text, from);
 	}

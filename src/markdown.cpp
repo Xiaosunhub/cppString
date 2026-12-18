@@ -7,11 +7,11 @@
 #include <algorithm>
 #include <cctype>
 
-namespace cppstr::markdown
+namespace CESL::markdown
 {
 	namespace
 	{
-		using Bytes = String;
+		using Bytes = StdString;
 
 		void require(bool condition, const char* message)
 		{
@@ -128,7 +128,7 @@ namespace cppstr::markdown
 			{
 				if (!plain.empty())
 				{
-					result.push_back(Inline::literal(cppString(plain)));
+					result.push_back(Inline::literal(String(plain)));
 					plain.clear();
 				}
 			};
@@ -145,8 +145,8 @@ namespace cppstr::markdown
 				if (ch == '\n')
 				{
 					flush();
-					result.push_back(Inline{ InlineKind::LineBreak, cppString{},
-						cppString{}, cppString{} });
+					result.push_back(Inline{ InlineKind::LineBreak, String{},
+						String{}, String{} });
 					++at;
 					continue;
 				}
@@ -159,7 +159,7 @@ namespace cppstr::markdown
 					if (close != Bytes::npos)
 					{
 						flush();
-						result.push_back(Inline::code(cppString(
+						result.push_back(Inline::code(String(
 							trim(text.substr(at + count, close - at - count)))));
 						at = close + count;
 						continue;
@@ -174,10 +174,10 @@ namespace cppstr::markdown
 					if (used)
 					{
 						flush();
-						result.push_back(ch == '!' ? Inline::image(cppString(label),
-							cppString(target), cppString(title)) :
-							Inline::link(cppString(label), cppString(target),
-								cppString(title)));
+						result.push_back(ch == '!' ? Inline::image(String(label),
+							String(target), String(title)) :
+							Inline::link(String(label), String(target),
+								String(title)));
 						at += used;
 						continue;
 					}
@@ -192,8 +192,8 @@ namespace cppstr::markdown
 						flush();
 						const Bytes body = text.substr(at + mark.size(),
 							close - at - mark.size());
-						result.push_back(strong ? Inline::strong(cppString(body)) :
-							Inline::emphasis(cppString(body)));
+						result.push_back(strong ? Inline::strong(String(body)) :
+							Inline::emphasis(String(body)));
 						at = close + mark.size();
 						continue;
 					}
@@ -207,7 +207,7 @@ namespace cppstr::markdown
 
 		std::vector<Inline> text_inlines(const Bytes& text)
 		{
-			return { Inline::literal(cppString(text)) };
+			return { Inline::literal(String(text)) };
 		}
 
 		bool starts_block(const Bytes& line)
@@ -224,16 +224,16 @@ namespace cppstr::markdown
 		}
 	}
 
-	std::vector<cppString> split_lines(const cppString& text)
+	std::vector<String> split_lines(const String& text)
 	{
-		const Bytes source = static_cast<String>(text);
-		std::vector<cppString> lines;
+		const Bytes source = static_cast<StdString>(text);
+		std::vector<String> lines;
 		std::size_t start = 0;
 		for (std::size_t at = 0; at < source.size();)
 		{
 			if (source[at] == '\r' || source[at] == '\n')
 			{
-				lines.push_back(cppString(source.substr(start, at - start)));
+				lines.push_back(String(source.substr(start, at - start)));
 				if (source[at] == '\r' && at + 1 < source.size() &&
 					source[at + 1] == '\n')
 					++at;
@@ -244,13 +244,13 @@ namespace cppstr::markdown
 				++at;
 		}
 		if (start < source.size())
-			lines.push_back(cppString(source.substr(start)));
+			lines.push_back(String(source.substr(start)));
 		return lines;
 	}
 
-	cppString escape_html(const cppString& text, bool attribute)
+	String escape_html(const String& text, bool attribute)
 	{
-		const Bytes source = static_cast<String>(text);
+		const Bytes source = static_cast<StdString>(text);
 		Bytes out;
 		out.reserve(source.size());
 		for (const char ch : source)
@@ -261,10 +261,10 @@ namespace cppstr::markdown
 			else if (attribute && ch == '"') out += "&quot;";
 			else out.push_back(ch);
 		}
-		return cppString(out);
+		return String(out);
 	}
 
-	Inline Inline::literal(cppString value)
+	Inline Inline::literal(String value)
 	{
 		Inline item;
 		item.kind = InlineKind::Text;
@@ -272,28 +272,28 @@ namespace cppstr::markdown
 		return item;
 	}
 
-	Inline Inline::emphasis(cppString value)
+	Inline Inline::emphasis(String value)
 	{
 		Inline item = literal(std::move(value));
 		item.kind = InlineKind::Emphasis;
 		return item;
 	}
 
-	Inline Inline::strong(cppString value)
+	Inline Inline::strong(String value)
 	{
 		Inline item = literal(std::move(value));
 		item.kind = InlineKind::Strong;
 		return item;
 	}
 
-	Inline Inline::code(cppString value)
+	Inline Inline::code(String value)
 	{
 		Inline item = literal(std::move(value));
 		item.kind = InlineKind::CodeSpan;
 		return item;
 	}
 
-	Inline Inline::link(cppString label, cppString destination, cppString title)
+	Inline Inline::link(String label, String destination, String title)
 	{
 		Inline item = literal(std::move(label));
 		item.kind = InlineKind::Link;
@@ -302,87 +302,87 @@ namespace cppstr::markdown
 		return item;
 	}
 
-	Inline Inline::image(cppString label, cppString destination, cppString title)
+	Inline Inline::image(String label, String destination, String title)
 	{
 		Inline item = link(std::move(label), std::move(destination), std::move(title));
 		item.kind = InlineKind::Image;
 		return item;
 	}
 
-	cppString Inline::plain() const
+	String Inline::plain() const
 	{
 		return text;
 	}
 
-	cppString Inline::html() const
+	String Inline::html() const
 	{
 		switch (kind)
 		{
 		case InlineKind::Text:
 			return escape_html(text);
 		case InlineKind::Emphasis:
-			return cppString("<em>") + escape_html(text) + "</em>";
+			return String("<em>") + escape_html(text) + "</em>";
 		case InlineKind::Strong:
-			return cppString("<strong>") + escape_html(text) + "</strong>";
+			return String("<strong>") + escape_html(text) + "</strong>";
 		case InlineKind::CodeSpan:
-			return cppString("<code>") + escape_html(text) + "</code>";
+			return String("<code>") + escape_html(text) + "</code>";
 		case InlineKind::Link:
 		{
-			cppString out = "<a href=\"" + escape_html(target, true) + String(1, '"');
+			String out = "<a href=\"" + escape_html(target, true) + StdString(1, '"');
 			if (!title.empty())
-				out += cppString(" title=\"") + escape_html(title, true) + String(1, '"');
-			return out + String(1, '>') + escape_html(text) + "</a>";
+				out += String(" title=\"") + escape_html(title, true) + StdString(1, '"');
+			return out + StdString(1, '>') + escape_html(text) + "</a>";
 		}
 		case InlineKind::Image:
 		{
-			cppString out = "<img src=\"" + escape_html(target, true) +
-				cppString("\" alt=\"") + escape_html(text, true) + String(1, '"');
+			String out = "<img src=\"" + escape_html(target, true) +
+				String("\" alt=\"") + escape_html(text, true) + StdString(1, '"');
 			if (!title.empty())
-				out += cppString(" title=\"") + escape_html(title, true) + String(1, '"');
+				out += String(" title=\"") + escape_html(title, true) + StdString(1, '"');
 			return out + " />";
 		}
 		case InlineKind::LineBreak:
-			return cppString("<br />");
+			return String("<br />");
 		}
-		return cppString();
+		return String();
 	}
 
-	cppString Inline::markdown() const
+	String Inline::markdown() const
 	{
 		switch (kind)
 		{
 		case InlineKind::Text:
 			return text;
 		case InlineKind::Emphasis:
-			return cppString("*") + text + String(1, '*');
+			return String("*") + text + StdString(1, '*');
 		case InlineKind::Strong:
-			return cppString("**") + text + "**";
+			return String("**") + text + "**";
 		case InlineKind::CodeSpan:
-			return cppString("`") + text + String(1, '`');
+			return String("`") + text + StdString(1, '`');
 		case InlineKind::Link:
 		case InlineKind::Image:
 		{
-			cppString out = kind == InlineKind::Image ? "![" : "[";
+			String out = kind == InlineKind::Image ? "![" : "[";
 			out += text + "](" + target;
-			if (!title.empty()) out += cppString(" \"") + title + String(1, '"');
-			return out + String(1, ')');
+			if (!title.empty()) out += String(" \"") + title + StdString(1, '"');
+			return out + StdString(1, ')');
 		}
 		case InlineKind::LineBreak:
-			return cppString("\n");
+			return String("\n");
 		}
-		return cppString();
+		return String();
 	}
 
-	cppString Block::plain() const
+	String Block::plain() const
 	{
 		Bytes out;
 		if (kind == BlockKind::CodeBlock)
-			out = static_cast<String>(code);
+			out = static_cast<StdString>(code);
 		else if (kind == BlockKind::List)
 		{
 			for (const auto& item : items)
 			{
-				for (const Inline& part : item) out += static_cast<String>(part.plain());
+				for (const Inline& part : item) out += static_cast<StdString>(part.plain());
 				out.push_back('\n');
 			}
 		}
@@ -393,23 +393,23 @@ namespace cppstr::markdown
 				for (std::size_t i = 0; i < row.size(); ++i)
 				{
 					if (i) out.push_back('\t');
-					out += static_cast<String>(row[i].plain());
+					out += static_cast<StdString>(row[i].plain());
 				}
 				out.push_back('\n');
 			}
 		}
 		else
-			for (const Inline& part : inlines) out += static_cast<String>(part.plain());
-		return cppString(out);
+			for (const Inline& part : inlines) out += static_cast<StdString>(part.plain());
+		return String(out);
 	}
 
-	cppString Block::html() const
+	String Block::html() const
 	{
 		const auto inline_html = [](const std::vector<Inline>& parts)
 		{
 			Bytes out;
-			for (const Inline& part : parts) out += static_cast<String>(part.html());
-			return cppString(out);
+			for (const Inline& part : parts) out += static_cast<StdString>(part.html());
+			return String(out);
 		};
 
 		switch (kind)
@@ -418,42 +418,42 @@ namespace cppstr::markdown
 		{
 			const Bytes number = std::to_string(level);
 			const Bytes tag = "<h" + number + '>';
-			return cppString(tag + static_cast<String>(inline_html(inlines)) +
+			return String(tag + static_cast<StdString>(inline_html(inlines)) +
 				"</h" + number + '>');
 		}
 		case BlockKind::Paragraph:
-			return cppString("<p>") + inline_html(inlines) + "</p>";
+			return String("<p>") + inline_html(inlines) + "</p>";
 		case BlockKind::Quote:
-			return cppString("<blockquote><p>") + inline_html(inlines) +
+			return String("<blockquote><p>") + inline_html(inlines) +
 				"</p></blockquote>";
 		case BlockKind::CodeBlock:
 		{
-			cppString opening = "<pre><code";
-			const Bytes info_text = trim(static_cast<String>(info));
+			String opening = "<pre><code";
+			const Bytes info_text = trim(static_cast<StdString>(info));
 			if (!info_text.empty())
 			{
 				const std::size_t space = info_text.find_first_of(" \t");
 				const Bytes language = info_text.substr(0, space);
-				opening += cppString(" class=\"language-") +
-					escape_html(cppString(language), true) + String(1, '"');
+				opening += String(" class=\"language-") +
+					escape_html(String(language), true) + StdString(1, '"');
 			}
-			return opening + String(1, '>') + escape_html(code) + "</code></pre>";
+			return opening + StdString(1, '>') + escape_html(code) + "</code></pre>";
 		}
 		case BlockKind::List:
 		{
-			cppString out = ordered ? "<ol>" : "<ul>";
+			String out = ordered ? "<ol>" : "<ul>";
 			for (const auto& item : items)
-				out += cppString("<li>") + inline_html(item) + "</li>";
+				out += String("<li>") + inline_html(item) + "</li>";
 			return out + (ordered ? "</ol>" : "</ul>");
 		}
 		case BlockKind::Table:
 		{
-			cppString out = "<table>";
+			String out = "<table>";
 			if (has_header && !rows.empty())
 			{
 				out += "<thead><tr>";
 				for (const Inline& cell : rows.front())
-					out += cppString("<th>") + cell.html() + "</th>";
+					out += String("<th>") + cell.html() + "</th>";
 				out += "</tr></thead>";
 			}
 			out += "<tbody>";
@@ -462,36 +462,36 @@ namespace cppstr::markdown
 			{
 				out += "<tr>";
 				for (const Inline& cell : rows[i])
-					out += cppString("<td>") + cell.html() + "</td>";
+					out += String("<td>") + cell.html() + "</td>";
 				out += "</tr>";
 			}
 			return out + "</tbody></table>";
 		}
 		case BlockKind::Rule:
-			return cppString("<hr />");
+			return String("<hr />");
 		}
-		return cppString();
+		return String();
 	}
 
-	cppString Block::markdown() const
+	String Block::markdown() const
 	{
 		const auto inline_markdown = [](const std::vector<Inline>& parts)
 		{
 			Bytes out;
-			for (const Inline& part : parts) out += static_cast<String>(part.markdown());
-			return cppString(out);
+			for (const Inline& part : parts) out += static_cast<StdString>(part.markdown());
+			return String(out);
 		};
 
 		switch (kind)
 		{
 		case BlockKind::Heading:
-			return cppString(Bytes(level, '#')) + String(1, ' ') +
+			return String(Bytes(level, '#')) + StdString(1, ' ') +
 				inline_markdown(inlines);
 		case BlockKind::Paragraph:
 			return inline_markdown(inlines);
 		case BlockKind::Quote:
 		{
-			const String body = static_cast<String>(inline_markdown(inlines));
+			const StdString body = static_cast<StdString>(inline_markdown(inlines));
 			Bytes out;
 			std::size_t start = 0;
 			do
@@ -503,29 +503,29 @@ namespace cppstr::markdown
 				out.push_back('\n');
 				start = end + 1;
 			} while (start < body.size());
-			return cppString(out);
+			return String(out);
 		}
 		case BlockKind::CodeBlock:
-			return cppString("```") + info + String(1, '\n') + code + "\n```";
+			return String("```") + info + StdString(1, '\n') + code + "\n```";
 		case BlockKind::List:
 		{
 			Bytes out;
 			for (std::size_t i = 0; i < items.size(); ++i)
 			{
 				if (i) out.push_back('\n');
-				out += static_cast<String>(ordered ?
-					cppString(static_cast<int>(i + 1)) + ". " : cppString("- "));
-				out += static_cast<String>(inline_markdown(items[i]));
+				out += static_cast<StdString>(ordered ?
+					String(static_cast<int>(i + 1)) + ". " : String("- "));
+				out += static_cast<StdString>(inline_markdown(items[i]));
 			}
-			return cppString(out);
+			return String(out);
 		}
 		case BlockKind::Table:
 		{
-			if (rows.empty()) return cppString();
+			if (rows.empty()) return String();
 			const std::size_t columns = rows.front().size();
 			Bytes out = "|";
 			for (const Inline& cell : rows.front())
-				out += ' ' + static_cast<String>(cell.markdown()) + " |";
+				out += ' ' + static_cast<StdString>(cell.markdown()) + " |";
 			out += "\n|";
 			for (std::size_t i = 0; i < columns; ++i) out += " --- |";
 			const std::size_t first = has_header ? 1 : 0;
@@ -536,16 +536,16 @@ namespace cppstr::markdown
 				{
 					out.push_back(' ');
 					if (column < rows[i].size())
-						out += static_cast<String>(rows[i][column].markdown());
+						out += static_cast<StdString>(rows[i][column].markdown());
 					out += " |";
 				}
 			}
-			return cppString(out);
+			return String(out);
 		}
 		case BlockKind::Rule:
-			return cppString("---");
+			return String("---");
 		}
-		return cppString();
+		return String();
 	}
 
 	void Document::append(Block block)
@@ -565,46 +565,46 @@ namespace cppstr::markdown
 		return m_blocks[index];
 	}
 
-	cppString Document::to_text() const
+	String Document::to_text() const
 	{
 		Bytes out;
 		for (const Block& item : m_blocks)
 		{
 			if (!out.empty()) out += "\n\n";
-			out += static_cast<String>(item.plain());
+			out += static_cast<StdString>(item.plain());
 		}
-		return cppString(out);
+		return String(out);
 	}
 
-	cppString Document::to_html() const
+	String Document::to_html() const
 	{
 		Bytes out;
 		for (const Block& item : m_blocks)
 		{
 			if (!out.empty()) out.push_back('\n');
-			out += static_cast<String>(item.html());
+			out += static_cast<StdString>(item.html());
 		}
-		return cppString(out);
+		return String(out);
 	}
 
-	cppString Document::to_markdown() const
+	String Document::to_markdown() const
 	{
 		Bytes out;
 		for (const Block& item : m_blocks)
 		{
 			if (!out.empty()) out += "\n\n";
-			out += static_cast<String>(item.markdown());
+			out += static_cast<StdString>(item.markdown());
 		}
-		return cppString(out);
+		return String(out);
 	}
 
-	Document Document::parse(const cppString& text)
+	Document Document::parse(const String& text)
 	{
-		const std::vector<cppString> source_lines = split_lines(text);
+		const std::vector<String> source_lines = split_lines(text);
 		std::vector<Bytes> lines;
 		lines.reserve(source_lines.size());
-		for (const cppString& line : source_lines)
-			lines.push_back(static_cast<String>(line));
+		for (const String& line : source_lines)
+			lines.push_back(static_cast<StdString>(line));
 
 		Document document;
 		std::size_t index = 0;
@@ -639,7 +639,7 @@ namespace cppstr::markdown
 			{
 				Block block;
 				block.kind = BlockKind::CodeBlock;
-				block.info = cppString(trim(line.substr(3)));
+				block.info = String(trim(line.substr(3)));
 				const Bytes marker(3, fence);
 				++index;
 				Bytes body;
@@ -656,7 +656,7 @@ namespace cppstr::markdown
 					body += lines[index++];
 				}
 				require(closed, "markdown: unclosed fenced code block");
-				block.code = cppString(body);
+				block.code = String(body);
 				document.append(std::move(block));
 				continue;
 			}
@@ -681,7 +681,7 @@ namespace cppstr::markdown
 				{
 					std::vector<Inline> cells;
 					for (const Bytes& cell : split_cells(source))
-						cells.push_back(Inline::literal(cppString(cell)));
+						cells.push_back(Inline::literal(String(cell)));
 					block.rows.push_back(std::move(cells));
 				};
 
@@ -777,9 +777,9 @@ namespace cppstr::markdown
 		return document;
 	}
 
-	Document Document::from_wpsword(const cppstr::wpsword::Document& source)
+	Document Document::from_wpsword(const CESL::wpsword::Document& source)
 	{
-		namespace wps = cppstr::wpsword;
+		namespace wps = CESL::wpsword;
 		Document document;
 		for (std::size_t i = 0; i < source.block_count(); ++i)
 		{
@@ -792,7 +792,7 @@ namespace cppstr::markdown
 				for (const auto& row : item.table.rows)
 				{
 					std::vector<Inline> cells;
-					for (const cppString& cell : row)
+					for (const String& cell : row)
 						cells.push_back(Inline::literal(cell));
 					block.rows.push_back(std::move(cells));
 				}

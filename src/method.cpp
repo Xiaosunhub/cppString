@@ -7,67 +7,67 @@
 #include <iterator>
 #include <random>
 
-void cppstr::reverse_string(cppString& str)
+void CESL::reverse_string(String& str)
 {
 	str.reverse();
 }
 
-void cppstr::reverse_string_to(cppString& str, cppString& result)
+void CESL::reverse_string_to(String& str, String& result)
 {
 	result = str;
 	result.reverse();
 }
 
-void cppstr::reverse_string_to(cppString&& str, cppString& result) noexcept
+void CESL::reverse_string_to(String&& str, String& result) noexcept
 {
 	result = std::move(str);
 	result.reverse();
 }
 
-void cppstr::copy_to(cppString& str, cppString& result)
+void CESL::copy_to(String& str, String& result)
 {
 	result = str;
 }
 
-void cppstr::copy_to(cppString&& str, cppString& result) noexcept
+void CESL::copy_to(String&& str, String& result) noexcept
 {
 	result = std::move(str);
 }
 
-void cppstr::move_to(cppString& str, cppString& result)
+void CESL::move_to(String& str, String& result)
 {
 	result = std::move(str);
 	str.reset();
 }
 
-void cppstr::move_to(cppString&& str, cppString& result) noexcept
+void CESL::move_to(String&& str, String& result) noexcept
 {
-	result = std::exchange(str, cppString{});
+	result = std::exchange(str, String{});
 }
 
-void cppstr::fill_with(cppString& str, char ch)
+void CESL::fill_with(String& str, char ch)
 {
 	str.reset(std::string(str.size(), ch));
 }
 
-void cppstr::fill(cppString& str, char ch, std::size_t count)
+void CESL::fill(String& str, char ch, std::size_t count)
 {
 	str.reset(std::string(count, ch));
 }
 
-void cppstr::remove_prefix(cppString& str, const cppString& prefix)
+void CESL::remove_prefix(String& str, const String& prefix)
 {
 	str.remove_prefix(prefix);
 }
 
-void cppstr::remove_suffix(cppString& str, const cppString& suffix)
+void CESL::remove_suffix(String& str, const String& suffix)
 {
 	str.remove_suffix(suffix);
 }
 
-cppstr::cppString cppstr::join(const std::vector<cppString>& parts, const cppString& separator)
+CESL::String CESL::join(const std::vector<String>& parts, const String& separator)
 {
-	cppString result;
+	String result;
 
 	for (std::size_t i = 0; i < parts.size(); ++i)
 	{
@@ -80,16 +80,16 @@ cppstr::cppString cppstr::join(const std::vector<cppString>& parts, const cppStr
 	return result;
 }
 
-cppstr::cppString cppstr::join(const std::vector<cppString>& parts, char separator)
+CESL::String CESL::join(const std::vector<String>& parts, char separator)
 {
-	return cppstr::join(parts, cppString(String(1, separator)));
+	return CESL::join(parts, String(StdString(1, separator)));
 }
 
-std::vector<cppstr::cppString> cppstr::split_lines(const cppString& str)
+std::vector<CESL::String> CESL::split_lines(const String& str)
 {
-	std::vector<cppString> lines;
+	std::vector<String> lines;
 
-	const String& src = str.s_str();
+	const StdString& src = str.s_str();
 	std::size_t start = 0;
 	std::size_t i = 0;
 
@@ -116,16 +116,16 @@ std::vector<cppstr::cppString> cppstr::split_lines(const cppString& str)
 	return lines;
 }
 
-void cppstr::pad_left(cppString& str, std::size_t width, char fill)
+void CESL::pad_left(String& str, std::size_t width, char fill)
 {
 	const std::size_t count = utf8::length(str);
 	if (count >= width)
 		return;
 
-	str.insert(0, String(count < width ? width - count : 0, fill));
+	str.insert(0, StdString(count < width ? width - count : 0, fill));
 }
 
-void cppstr::pad_right(cppString& str, std::size_t width, char fill)
+void CESL::pad_right(String& str, std::size_t width, char fill)
 {
 	const std::size_t count = utf8::length(str);
 	if (count >= width)
@@ -134,12 +134,12 @@ void cppstr::pad_right(cppString& str, std::size_t width, char fill)
 	str.append(width - count, fill);
 }
 
-void cppstr::capitalize(cppString& str)
+void CESL::capitalize(String& str)
 {
 	if (str.empty())
 		return;
 
-	String& data = str.get_changable_string();
+	StdString& data = str.get_changable_string();
 
 	data[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(data[0])));
 
@@ -147,9 +147,9 @@ void cppstr::capitalize(cppString& str)
 		data[i] = static_cast<char>(std::tolower(static_cast<unsigned char>(data[i])));
 }
 
-void cppstr::swap_case(cppString& str)
+void CESL::swap_case(String& str)
 {
-	String& data = str.get_changable_string();
+	StdString& data = str.get_changable_string();
 
 	for (auto& ch : data)
 	{
@@ -162,35 +162,35 @@ void cppstr::swap_case(cppString& str)
 	}
 }
 
-void cppstr::replace_first(cppString& str, const cppString& from, const cppString& to)
+void CESL::replace_first(String& str, const String& from, const String& to)
 {
 	if (from.empty())
-		throw cppstr::Invalid_Argument("The substring to replace cannot be empty.");
+		throw CESL::Invalid_Argument("The substring to replace cannot be empty.");
 
 	const auto pos = str.find(from);
 
-	if (pos != cppString::npos)
+	if (pos != String::npos)
 		str.replace(pos, from.size(), to);
 }
 
-cppstr::cppString cppstr::read_file(const String& path)
+CESL::String CESL::read_file(const StdString& path)
 {
 	std::ifstream stream(path, std::ios::binary);
 
 	if (!stream.is_open())
-		throw cppstr::Invalid_Operation("Cannot open file for reading: " + path);
+		throw CESL::Invalid_Operation("Cannot open file for reading: " + path);
 
-	String data((std::istreambuf_iterator<char>(stream)), std::istreambuf_iterator<char>());
+	StdString data((std::istreambuf_iterator<char>(stream)), std::istreambuf_iterator<char>());
 
-	return cppString(std::move(data));
+	return String(std::move(data));
 }
 
-std::vector<cppstr::cppString> cppstr::read_lines(const String& path)
+std::vector<CESL::String> CESL::read_lines(const StdString& path)
 {
-	return cppstr::split_lines(cppstr::read_file(path));
+	return CESL::split_lines(CESL::read_file(path));
 }
 
-void cppstr::write_file(const String& path, const cppString& data, bool append)
+void CESL::write_file(const StdString& path, const String& data, bool append)
 {
 	std::ofstream stream(
 		path,
@@ -198,41 +198,41 @@ void cppstr::write_file(const String& path, const cppString& data, bool append)
 	);
 
 	if (!stream.is_open())
-		throw cppstr::Invalid_Operation("Cannot open file for writing: " + path);
+		throw CESL::Invalid_Operation("Cannot open file for writing: " + path);
 
 	stream.write(data.data(), static_cast<std::streamsize>(data.size()));
 
 	if (!stream)
-		throw cppstr::Invalid_Operation("Failed while writing file: " + path);
+		throw CESL::Invalid_Operation("Failed while writing file: " + path);
 }
 
 // ---- random ----
 
-cppstr::cppString cppstr::generate_random(std::size_t length, const cppString& charset)
+CESL::String CESL::generate_random(std::size_t length, const String& charset)
 {
-	const String& chars = charset.s_str();
+	const StdString& chars = charset.s_str();
 
 	if (chars.empty())
-		throw cppstr::Invalid_Argument("Charset cannot be empty in generate_random.");
+		throw CESL::Invalid_Argument("Charset cannot be empty in generate_random.");
 
 	static thread_local std::mt19937 generator{ std::random_device{}() };
 
 	std::uniform_int_distribution<std::size_t> pick(0, chars.size() - 1);
 
-	String result;
+	StdString result;
 	result.reserve(length);
 
 	for (std::size_t i = 0; i < length; ++i)
 		result += chars[pick(generator)];
 
-	return cppString(std::move(result));
+	return String(std::move(result));
 }
 
 // ---- case-insensitive conveniences (ASCII only) ----
 
 namespace
 {
-	String to_lower_ascii(String s)
+	StdString to_lower_ascii(StdString s)
 	{
 		for (auto& c : s)
 			c = static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
@@ -241,41 +241,41 @@ namespace
 	}
 }
 
-bool cppstr::icontains(const cppString& str, const cppString& sub)
+bool CESL::icontains(const String& str, const String& sub)
 {
-	const String haystack = to_lower_ascii(str.s_str());
-	const String needle = to_lower_ascii(sub.s_str());
+	const StdString haystack = to_lower_ascii(str.s_str());
+	const StdString needle = to_lower_ascii(sub.s_str());
 
-	return haystack.find(needle) != String::npos;
+	return haystack.find(needle) != StdString::npos;
 }
 
-bool cppstr::istarts_with(const cppString& str, const cppString& prefix)
+bool CESL::istarts_with(const String& str, const String& prefix)
 {
-	const String haystack = to_lower_ascii(str.s_str());
-	const String needle = to_lower_ascii(prefix.s_str());
+	const StdString haystack = to_lower_ascii(str.s_str());
+	const StdString needle = to_lower_ascii(prefix.s_str());
 
 	return haystack.starts_with(needle);
 }
 
-bool cppstr::iends_with(const cppString& str, const cppString& suffix)
+bool CESL::iends_with(const String& str, const String& suffix)
 {
-	const String haystack = to_lower_ascii(str.s_str());
-	const String needle = to_lower_ascii(suffix.s_str());
+	const StdString haystack = to_lower_ascii(str.s_str());
+	const StdString needle = to_lower_ascii(suffix.s_str());
 
 	return haystack.ends_with(needle);
 }
 
 // ---- splitting ----
 
-std::vector<cppstr::cppString> cppstr::split_by_any(const cppString& str, const cppString& delimiters)
+std::vector<CESL::String> CESL::split_by_any(const String& str, const String& delimiters)
 {
-	const String& src = str.s_str();
-	const String& delims = delimiters.s_str();
+	const StdString& src = str.s_str();
+	const StdString& delims = delimiters.s_str();
 
 	if (delims.empty())
-		throw cppstr::Invalid_Argument("Delimiters cannot be empty in split_by_any.");
+		throw CESL::Invalid_Argument("Delimiters cannot be empty in split_by_any.");
 
-	std::vector<cppString> fields;
+	std::vector<String> fields;
 
 	std::size_t start = 0;
 
@@ -283,7 +283,7 @@ std::vector<cppstr::cppString> cppstr::split_by_any(const cppString& str, const 
 	{
 		const std::size_t end = src.find_first_of(delims, start);
 
-		if (end == String::npos)
+		if (end == StdString::npos)
 		{
 			fields.emplace_back(src.substr(start));
 			break;
@@ -295,7 +295,7 @@ std::vector<cppstr::cppString> cppstr::split_by_any(const cppString& str, const 
 
 	// A trailing delimiter produces no trailing empty field.
 	if (!fields.empty() && fields.back().empty() && !src.empty()
-		&& delims.find(src.back()) != String::npos)
+		&& delims.find(src.back()) != StdString::npos)
 	{
 		fields.pop_back();
 	}
@@ -305,13 +305,13 @@ std::vector<cppstr::cppString> cppstr::split_by_any(const cppString& str, const 
 
 // ---- pattern matching ----
 
-bool cppstr::wildcard_match(const cppString& str, const cppString& pattern)
+bool CESL::wildcard_match(const String& str, const String& pattern)
 {
-	const String& s = str.s_str();
-	const String& p = pattern.s_str();
+	const StdString& s = str.s_str();
+	const StdString& p = pattern.s_str();
 
 	std::size_t si = 0, pi = 0;
-	std::size_t star = String::npos, mark = 0;
+	std::size_t star = StdString::npos, mark = 0;
 
 	while (si < s.size())
 	{
@@ -325,7 +325,7 @@ bool cppstr::wildcard_match(const cppString& str, const cppString& pattern)
 			star = pi++;
 			mark = si;
 		}
-		else if (star != String::npos)
+		else if (star != StdString::npos)
 		{
 			pi = star + 1;
 			si = ++mark;
@@ -352,10 +352,10 @@ namespace
 	}
 
 	// Word boundaries: separators, or an uppercase letter that follows a lowercase letter or digit.
-	std::vector<String> split_words(const String& src)
+	std::vector<StdString> split_words(const StdString& src)
 	{
-		std::vector<String> words;
-		String current;
+		std::vector<StdString> words;
+		StdString current;
 
 		for (std::size_t i = 0; i < src.size(); ++i)
 		{
@@ -393,11 +393,11 @@ namespace
 	}
 }
 
-void cppstr::to_snake_case(cppString& str)
+void CESL::to_snake_case(String& str)
 {
 	const auto words = split_words(str.s_str());
 
-	String result;
+	StdString result;
 
 	for (std::size_t i = 0; i < words.size(); ++i)
 	{
@@ -407,14 +407,14 @@ void cppstr::to_snake_case(cppString& str)
 		result += to_lower_ascii(words[i]);
 	}
 
-	str = cppString(std::move(result));
+	str = String(std::move(result));
 }
 
-void cppstr::to_kebab_case(cppString& str)
+void CESL::to_kebab_case(String& str)
 {
 	const auto words = split_words(str.s_str());
 
-	String result;
+	StdString result;
 
 	for (std::size_t i = 0; i < words.size(); ++i)
 	{
@@ -424,18 +424,18 @@ void cppstr::to_kebab_case(cppString& str)
 		result += to_lower_ascii(words[i]);
 	}
 
-	str = cppString(std::move(result));
+	str = String(std::move(result));
 }
 
-void cppstr::to_camel_case(cppString& str)
+void CESL::to_camel_case(String& str)
 {
 	const auto words = split_words(str.s_str());
 
-	String result;
+	StdString result;
 
 	for (std::size_t i = 0; i < words.size(); ++i)
 	{
-		String word = to_lower_ascii(words[i]);
+		StdString word = to_lower_ascii(words[i]);
 
 		if (i > 0 && !word.empty())
 			word[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(word[0])));
@@ -443,18 +443,18 @@ void cppstr::to_camel_case(cppString& str)
 		result += word;
 	}
 
-	str = cppString(std::move(result));
+	str = String(std::move(result));
 }
 
-void cppstr::to_pascal_case(cppString& str)
+void CESL::to_pascal_case(String& str)
 {
 	const auto words = split_words(str.s_str());
 
-	String result;
+	StdString result;
 
 	for (const auto& raw : words)
 	{
-		String word = to_lower_ascii(raw);
+		StdString word = to_lower_ascii(raw);
 
 		if (!word.empty())
 			word[0] = static_cast<char>(std::toupper(static_cast<unsigned char>(word[0])));
@@ -462,16 +462,16 @@ void cppstr::to_pascal_case(cppString& str)
 		result += word;
 	}
 
-	str = cppString(std::move(result));
+	str = String(std::move(result));
 }
 
 // ---- JSON ----
 
-cppstr::cppString cppstr::json::escape(const cppString& text)
+CESL::String CESL::json::escape(const String& text)
 {
 	static const char* const HEX = "0123456789abcdef";
 
-	String result;
+	StdString result;
 	result.reserve(text.size() + 2);
 
 	for (const char c : text.s_str())
@@ -502,17 +502,17 @@ cppstr::cppString cppstr::json::escape(const cppString& text)
 		}
 	}
 
-	return cppString(std::move(result));
+	return String(std::move(result));
 }
 
 namespace
 {
 	// Decode one \uXXXX sequence starting at src[i] (i points at 'u').
 	// Returns the code unit and advances i past the 4 hex digits.
-	unsigned json_hex4(const String& src, std::size_t& i)
+	unsigned json_hex4(const StdString& src, std::size_t& i)
 	{
 		if (i + 4 >= src.size())
-			throw cppstr::Invalid_Conversion("Truncated \\u escape in json::unescape.");
+			throw CESL::Invalid_Conversion("Truncated \\u escape in json::unescape.");
 
 		unsigned value = 0;
 
@@ -525,7 +525,7 @@ namespace
 			else if (c >= 'a' && c <= 'f') digit = static_cast<unsigned>(c - 'a' + 10);
 			else if (c >= 'A' && c <= 'F') digit = static_cast<unsigned>(c - 'A' + 10);
 			else
-				throw cppstr::Invalid_Conversion("Invalid hex digit in \\u escape in json::unescape.");
+				throw CESL::Invalid_Conversion("Invalid hex digit in \\u escape in json::unescape.");
 
 			value = (value << 4) | digit;
 		}
@@ -533,7 +533,7 @@ namespace
 		return value;
 	}
 
-	void append_utf8(String& out, unsigned codepoint)
+	void append_utf8(StdString& out, unsigned codepoint)
 	{
 		if (codepoint <= 0x7F)
 		{
@@ -560,11 +560,11 @@ namespace
 	}
 }
 
-cppstr::cppString cppstr::json::unescape(const cppString& text)
+CESL::String CESL::json::unescape(const String& text)
 {
-	const String& src = text.s_str();
+	const StdString& src = text.s_str();
 
-	String result;
+	StdString result;
 	result.reserve(src.size());
 
 	for (std::size_t i = 0; i < src.size(); ++i)
@@ -576,7 +576,7 @@ cppstr::cppString cppstr::json::unescape(const cppString& text)
 		}
 
 		if (++i >= src.size())
-			throw cppstr::Invalid_Conversion("Trailing backslash in json::unescape.");
+			throw CESL::Invalid_Conversion("Trailing backslash in json::unescape.");
 
 		switch (src[i])
 		{
@@ -595,46 +595,46 @@ cppstr::cppString cppstr::json::unescape(const cppString& text)
 			if (cp >= 0xD800 && cp <= 0xDBFF) // high surrogate
 			{
 				if (i + 6 >= src.size() || src[i + 1] != '\\' || src[i + 2] != 'u')
-					throw cppstr::Invalid_Conversion("Unpaired high surrogate in json::unescape.");
+					throw CESL::Invalid_Conversion("Unpaired high surrogate in json::unescape.");
 
 				i += 2;
 
 				const unsigned low = json_hex4(src, i);
 
 				if (low < 0xDC00 || low > 0xDFFF)
-					throw cppstr::Invalid_Conversion("Invalid low surrogate in json::unescape.");
+					throw CESL::Invalid_Conversion("Invalid low surrogate in json::unescape.");
 
 				cp = 0x10000 + ((cp - 0xD800) << 10) + (low - 0xDC00);
 			}
 			else if (cp >= 0xDC00 && cp <= 0xDFFF)
 			{
-				throw cppstr::Invalid_Conversion("Unpaired low surrogate in json::unescape.");
+				throw CESL::Invalid_Conversion("Unpaired low surrogate in json::unescape.");
 			}
 
 			append_utf8(result, cp);
 			break;
 		}
 		default:
-			throw cppstr::Invalid_Conversion("Unknown escape sequence in json::unescape.");
+			throw CESL::Invalid_Conversion("Unknown escape sequence in json::unescape.");
 		}
 	}
 
-	return cppString(std::move(result));
+	return String(std::move(result));
 }
 
 // ---- CSV ----
 
-cppstr::cppString cppstr::csv::escape(const cppString& field)
+CESL::String CESL::csv::escape(const String& field)
 {
-	const String& src = field.s_str();
+	const StdString& src = field.s_str();
 
 	const bool needs_quotes =
-		src.find_first_of(",\"\r\n") != String::npos;
+		src.find_first_of(",\"\r\n") != StdString::npos;
 
 	if (!needs_quotes)
 		return field;
 
-	String result;
+	StdString result;
 	result.reserve(src.size() + 2);
 
 	result += '"';
@@ -649,20 +649,20 @@ cppstr::cppString cppstr::csv::escape(const cppString& field)
 
 	result += '"';
 
-	return cppString(std::move(result));
+	return String(std::move(result));
 }
 
-std::vector<cppstr::cppString> cppstr::csv::split(const cppString& line)
+std::vector<CESL::String> CESL::csv::split(const String& line)
 {
-	const String& src = line.s_str();
+	const StdString& src = line.s_str();
 
-	std::vector<cppString> fields;
+	std::vector<String> fields;
 
 	std::size_t i = 0;
 
 	while (true)
 	{
-		String field;
+		StdString field;
 
 		if (i < src.size() && src[i] == '"') // quoted field
 		{
@@ -671,7 +671,7 @@ std::vector<cppstr::cppString> cppstr::csv::split(const cppString& line)
 			while (true)
 			{
 				if (i >= src.size())
-					throw cppstr::Invalid_Conversion("Unterminated quoted field in csv::split.");
+					throw CESL::Invalid_Conversion("Unterminated quoted field in csv::split.");
 
 				if (src[i] == '"')
 				{
@@ -690,7 +690,7 @@ std::vector<cppstr::cppString> cppstr::csv::split(const cppString& line)
 			}
 
 			if (i < src.size() && src[i] != ',')
-				throw cppstr::Invalid_Conversion("Unexpected characters after closing quote in csv::split.");
+				throw CESL::Invalid_Conversion("Unexpected characters after closing quote in csv::split.");
 		}
 		else // bare field
 		{
@@ -711,7 +711,7 @@ std::vector<cppstr::cppString> cppstr::csv::split(const cppString& line)
 
 // ---- statistics ----
 
-std::size_t cppstr::word_count(const cppString& str)
+std::size_t CESL::word_count(const String& str)
 {
 	std::size_t words = 0;
 	bool in_word = false;
@@ -734,7 +734,7 @@ std::size_t cppstr::word_count(const cppString& str)
 	return words;
 }
 
-std::size_t cppstr::levenshtein(const cppString& a, const cppString& b)
+std::size_t CESL::levenshtein(const String& a, const String& b)
 {
 	const auto lhs = utf8::chars(a);
 	const auto rhs = utf8::chars(b);
@@ -772,7 +772,7 @@ std::size_t cppstr::levenshtein(const cppString& a, const cppString& b)
 	return previous[n];
 }
 
-double cppstr::similarity(const cppString& a, const cppString& b)
+double CESL::similarity(const String& a, const String& b)
 {
 	const std::size_t longest = (std::max)(utf8::length(a), utf8::length(b));
 
@@ -782,12 +782,12 @@ double cppstr::similarity(const cppString& a, const cppString& b)
 	return 1.0 - static_cast<double>(levenshtein(a, b)) / static_cast<double>(longest);
 }
 
-cppstr::cppString cppstr::longest_common_prefix(const std::vector<cppString>& parts)
+CESL::String CESL::longest_common_prefix(const std::vector<String>& parts)
 {
 	if (parts.empty())
-		return cppString{};
+		return String{};
 
-	const String* first = &parts.front().s_str();
+	const StdString* first = &parts.front().s_str();
 
 	std::size_t limit = first->size();
 
@@ -822,17 +822,17 @@ cppstr::cppString cppstr::longest_common_prefix(const std::vector<cppString>& pa
 		--length;
 	}
 
-	return cppString{ first->substr(0, length) };
+	return String{ first->substr(0, length) };
 }
 
 // ---- layout ----
 
-std::vector<cppstr::cppString> cppstr::wrap(const cppString& str, std::size_t width)
+std::vector<CESL::String> CESL::wrap(const String& str, std::size_t width)
 {
 	if (width == 0)
-		throw cppstr::Invalid_Argument("Width must be greater than zero in wrap.");
+		throw CESL::Invalid_Argument("Width must be greater than zero in wrap.");
 
-	std::vector<cppString> lines;
+	std::vector<String> lines;
 
 	for (const auto& line : split_lines(str))
 	{
@@ -842,7 +842,7 @@ std::vector<cppstr::cppString> cppstr::wrap(const cppString& str, std::size_t wi
 			continue;
 		}
 
-		cppString current;
+		String current;
 		std::size_t current_width = 0;
 
 		for (const auto& word : line.split(' '))
@@ -875,11 +875,11 @@ std::vector<cppstr::cppString> cppstr::wrap(const cppString& str, std::size_t wi
 	return lines;
 }
 
-void cppstr::indent(cppString& str, const cppString& prefix)
+void CESL::indent(String& str, const String& prefix)
 {
 	const auto lines = split_lines(str);
 
-	String result;
+	StdString result;
 
 	for (std::size_t i = 0; i < lines.size(); ++i)
 	{
@@ -892,18 +892,18 @@ void cppstr::indent(cppString& str, const cppString& prefix)
 		result += lines[i].s_str();
 	}
 
-	str = cppString(std::move(result));
+	str = String(std::move(result));
 }
 
-cppstr::cppString cppstr::thousands_sep(long long value, char sep)
+CESL::String CESL::thousands_sep(long long value, char sep)
 {
 	const bool negative = value < 0;
 	const unsigned long long magnitude = negative
 		? 0ULL - static_cast<unsigned long long>(value)
 		: static_cast<unsigned long long>(value);
 
-	String digits = std::to_string(magnitude);
-	String grouped;
+	StdString digits = std::to_string(magnitude);
+	StdString grouped;
 
 	int counter = 0;
 
@@ -918,15 +918,15 @@ cppstr::cppString cppstr::thousands_sep(long long value, char sep)
 
 	std::ranges::reverse(grouped);
 
-	return cppString{ (negative ? String("-") : String()) + grouped };
+	return String{ (negative ? StdString("-") : StdString()) + grouped };
 }
 
-cppstr::cppString cppstr::human_size(unsigned long long bytes)
+CESL::String CESL::human_size(unsigned long long bytes)
 {
 	static constexpr const char* UNITS[] = { "B", "KB", "MB", "GB", "TB", "PB" };
 
 	if (bytes < 1024)
-		return cppString{ std::to_string(bytes) + " B" };
+		return String{ std::to_string(bytes) + " B" };
 
 	double value = static_cast<double>(bytes);
 	std::size_t unit = 0;
@@ -937,19 +937,19 @@ cppstr::cppString cppstr::human_size(unsigned long long bytes)
 		++unit;
 	}
 
-	cppString number{ std::format("{:.1f}", value) };
+	String number{ std::format("{:.1f}", value) };
 
 	if (number.endsWith(".0"))
 		number.resize(number.size() - 2);
 
-	return cppString{ number.s_str() + " " + UNITS[unit] };
+	return String{ number.s_str() + " " + UNITS[unit] };
 }
 
-cppstr::cppString cppstr::render(const cppString& tmpl, const std::map<cppString, cppString>& vars)
+CESL::String CESL::render(const String& tmpl, const std::map<String, String>& vars)
 {
-	const String& src = tmpl.s_str();
+	const StdString& src = tmpl.s_str();
 
-	String result;
+	StdString result;
 
 	std::size_t pos = 0;
 
@@ -957,7 +957,7 @@ cppstr::cppString cppstr::render(const cppString& tmpl, const std::map<cppString
 	{
 		const std::size_t open = src.find("{{", pos);
 
-		if (open == String::npos)
+		if (open == StdString::npos)
 		{
 			result += src.substr(pos);
 			break;
@@ -965,7 +965,7 @@ cppstr::cppString cppstr::render(const cppString& tmpl, const std::map<cppString
 
 		const std::size_t close = src.find("}}", open + 2);
 
-		if (close == String::npos)
+		if (close == StdString::npos)
 		{
 			result += src.substr(pos);
 			break;
@@ -973,8 +973,8 @@ cppstr::cppString cppstr::render(const cppString& tmpl, const std::map<cppString
 
 		result += src.substr(pos, open - pos);
 
-		const String key = src.substr(open + 2, close - (open + 2));
-		const auto it = vars.find(cppString{ key });
+		const StdString key = src.substr(open + 2, close - (open + 2));
+		const auto it = vars.find(String{ key });
 
 		if (it != vars.end())
 			result += it->second.s_str();
@@ -984,19 +984,19 @@ cppstr::cppString cppstr::render(const cppString& tmpl, const std::map<cppString
 		pos = close + 2;
 	}
 
-	return cppString(std::move(result));
+	return String(std::move(result));
 }
 
-std::pair<cppstr::cppString, cppstr::cppString> cppstr::split_pair(
-	const cppString& str, const cppString& delimiter, bool first)
+std::pair<CESL::String, CESL::String> CESL::split_pair(
+	const String& str, const String& delimiter, bool first)
 {
 	if (delimiter.empty())
-		throw cppstr::Invalid_Argument("Delimiter cannot be empty in split_pair.");
+		throw CESL::Invalid_Argument("Delimiter cannot be empty in split_pair.");
 
 	const std::size_t pos = first ? str.find(delimiter) : str.rfind(delimiter);
 
-	if (pos == cppString::npos)
-		return { str, cppString{} };
+	if (pos == String::npos)
+		return { str, String{} };
 
 	return {
 		str.substr(0, pos),
@@ -1006,7 +1006,7 @@ std::pair<cppstr::cppString, cppstr::cppString> cppstr::split_pair(
 
 // ---- convenience ----
 
-void cppstr::truncate(cppString& str, std::size_t max_chars, const cppString& ellipsis)
+void CESL::truncate(String& str, std::size_t max_chars, const String& ellipsis)
 {
 	const std::size_t length = utf8::length(str);
 
@@ -1024,9 +1024,9 @@ void cppstr::truncate(cppString& str, std::size_t max_chars, const cppString& el
 	str = utf8::sub(str, 0, max_chars - ellipsis_len) + ellipsis;
 }
 
-void cppstr::slug(cppString& str)
+void CESL::slug(String& str)
 {
-	String result;
+	StdString result;
 	result.reserve(str.size());
 
 	bool last_was_dash = true; // treat the start as a dash to trim leading separators
@@ -1051,17 +1051,17 @@ void cppstr::slug(cppString& str)
 	while (!result.empty() && result.back() == '-')
 		result.pop_back();
 
-	str = cppString(std::move(result));
+	str = String(std::move(result));
 }
 
-std::vector<cppstr::cppString> cppstr::chunk(const cppString& str, std::size_t size)
+std::vector<CESL::String> CESL::chunk(const String& str, std::size_t size)
 {
 	if (size == 0)
-		throw cppstr::Invalid_Argument("Chunk size must be greater than zero in chunk.");
+		throw CESL::Invalid_Argument("Chunk size must be greater than zero in chunk.");
 
 	const std::size_t length = utf8::length(str);
 
-	std::vector<cppString> chunks;
+	std::vector<String> chunks;
 	chunks.reserve((length + size - 1) / size);
 
 	for (std::size_t start = 0; start < length; start += size)
@@ -1070,9 +1070,9 @@ std::vector<cppstr::cppString> cppstr::chunk(const cppString& str, std::size_t s
 	return chunks;
 }
 
-bool cppstr::to_bool(const cppString& str)
+bool CESL::to_bool(const String& str)
 {
-	String lower = str.s_str();
+	StdString lower = str.s_str();
 	std::ranges::transform(lower, lower.begin(), [](char c) {
 		return static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
 	});
@@ -1085,18 +1085,18 @@ bool cppstr::to_bool(const cppString& str)
 		|| lower == "off" || lower == "n" || lower == "f")
 		return false;
 
-	throw cppstr::Invalid_Conversion("Cannot convert string to bool in to_bool.");
+	throw CESL::Invalid_Conversion("Cannot convert string to bool in to_bool.");
 }
 
 // ---- string distance & diff helpers ----
 
-std::size_t cppstr::hamming(const cppString& a, const cppString& b)
+std::size_t CESL::hamming(const String& a, const String& b)
 {
 	const auto lhs = utf8::chars(a);
 	const auto rhs = utf8::chars(b);
 
 	if (lhs.size() != rhs.size())
-		throw cppstr::Invalid_Argument("Strings must have equal character counts in hamming.");
+		throw CESL::Invalid_Argument("Strings must have equal character counts in hamming.");
 
 	std::size_t distance = 0;
 
@@ -1109,10 +1109,10 @@ std::size_t cppstr::hamming(const cppString& a, const cppString& b)
 	return distance;
 }
 
-cppstr::cppString cppstr::common_prefix(const cppString& a, const cppString& b)
+CESL::String CESL::common_prefix(const String& a, const String& b)
 {
-	const String& lhs = a.s_str();
-	const String& rhs = b.s_str();
+	const StdString& lhs = a.s_str();
+	const StdString& rhs = b.s_str();
 
 	const std::size_t limit = (std::min)(lhs.size(), rhs.size());
 
@@ -1127,13 +1127,13 @@ cppstr::cppString cppstr::common_prefix(const cppString& a, const cppString& b)
 		--length;
 	}
 
-	return cppString{ lhs.substr(0, length) };
+	return String{ lhs.substr(0, length) };
 }
 
-cppstr::cppString cppstr::common_suffix(const cppString& a, const cppString& b)
+CESL::String CESL::common_suffix(const String& a, const String& b)
 {
-	const String& lhs = a.s_str();
-	const String& rhs = b.s_str();
+	const StdString& lhs = a.s_str();
+	const StdString& rhs = b.s_str();
 
 	const std::size_t limit = (std::min)(lhs.size(), rhs.size());
 
@@ -1152,22 +1152,22 @@ cppstr::cppString cppstr::common_suffix(const cppString& a, const cppString& b)
 		--length;
 	}
 
-	return cppString{ lhs.substr(lhs.size() - length) };
+	return String{ lhs.substr(lhs.size() - length) };
 }
 
 // ---- formatting ----
 
-cppstr::cppString cppstr::human_duration(unsigned long long seconds)
+CESL::String CESL::human_duration(unsigned long long seconds)
 {
 	if (seconds == 0)
-		return cppString{ "0s" };
+		return String{ "0s" };
 
 	struct Unit { unsigned long long size; const char* suffix; };
 	static constexpr Unit UNITS[] = {
 		{ 86400, "d" }, { 3600, "h" }, { 60, "m" }, { 1, "s" },
 	};
 
-	String result;
+	StdString result;
 
 	for (const auto& unit : UNITS)
 	{
@@ -1184,13 +1184,13 @@ cppstr::cppString cppstr::human_duration(unsigned long long seconds)
 		result += unit.suffix;
 	}
 
-	return cppString(std::move(result));
+	return String(std::move(result));
 }
 
-cppstr::cppString cppstr::to_roman(int value)
+CESL::String CESL::to_roman(int value)
 {
 	if (value < 1 || value > 3999)
-		throw cppstr::Invalid_Argument("Roman numerals only cover 1..3999 in to_roman.");
+		throw CESL::Invalid_Argument("Roman numerals only cover 1..3999 in to_roman.");
 
 	static constexpr struct { int value; const char* numeral; } TABLE[] = {
 		{ 1000, "M"  }, { 900, "CM" }, { 500, "D"  }, { 400, "CD" },
@@ -1199,7 +1199,7 @@ cppstr::cppString cppstr::to_roman(int value)
 		{ 1,    "I"  },
 	};
 
-	String result;
+	StdString result;
 
 	for (const auto& entry : TABLE)
 	{
@@ -1210,15 +1210,15 @@ cppstr::cppString cppstr::to_roman(int value)
 		}
 	}
 
-	return cppString(std::move(result));
+	return String(std::move(result));
 }
 
-int cppstr::from_roman(const cppString& text)
+int CESL::from_roman(const String& text)
 {
-	const String& src = text.s_str();
+	const StdString& src = text.s_str();
 
 	if (src.empty())
-		throw cppstr::Invalid_Conversion("Empty string in from_roman.");
+		throw CESL::Invalid_Conversion("Empty string in from_roman.");
 
 	auto digit_value = [](char c) -> int
 	{
@@ -1243,7 +1243,7 @@ int cppstr::from_roman(const cppString& text)
 		const int value = digit_value(*it);
 
 		if (value == 0)
-			throw cppstr::Invalid_Conversion("Invalid Roman numeral character in from_roman.");
+			throw CESL::Invalid_Conversion("Invalid Roman numeral character in from_roman.");
 
 		if (value < previous)
 			total -= value;
@@ -1255,13 +1255,13 @@ int cppstr::from_roman(const cppString& text)
 
 	// Reject non-canonical forms like "IIII", "VX", "IL".
 	if (total < 1 || total > 3999 || to_roman(total).s_str() != [&] {
-			String upper = src;
+			StdString upper = src;
 			for (auto& c : upper)
 				c = static_cast<char>(std::toupper(static_cast<unsigned char>(c)));
 			return upper;
 		}())
 	{
-		throw cppstr::Invalid_Conversion("Malformed Roman numeral in from_roman.");
+		throw CESL::Invalid_Conversion("Malformed Roman numeral in from_roman.");
 	}
 
 	return total;
@@ -1269,9 +1269,9 @@ int cppstr::from_roman(const cppString& text)
 
 // ---- HTML ----
 
-cppstr::cppString cppstr::html::escape(const cppString& text)
+CESL::String CESL::html::escape(const String& text)
 {
-	String result;
+	StdString result;
 	result.reserve(text.size());
 
 	for (const char c : text.s_str())
@@ -1287,17 +1287,17 @@ cppstr::cppString cppstr::html::escape(const cppString& text)
 		}
 	}
 
-	return cppString(std::move(result));
+	return String(std::move(result));
 }
 
-cppstr::cppString cppstr::html::unescape(const cppString& text)
+CESL::String CESL::html::unescape(const String& text)
 {
-	const String& src = text.s_str();
+	const StdString& src = text.s_str();
 
-	String result;
+	StdString result;
 	result.reserve(src.size());
 
-	auto named = [](const String& name) -> const char*
+	auto named = [](const StdString& name) -> const char*
 	{
 		if (name == "amp")   return "&";
 		if (name == "lt")    return "<";
@@ -1318,13 +1318,13 @@ cppstr::cppString cppstr::html::unescape(const cppString& text)
 
 		const std::size_t semi = src.find(';', i + 1);
 
-		if (semi == String::npos || semi - i > 10)
-			throw cppstr::Invalid_Conversion("Unterminated entity in html::unescape.");
+		if (semi == StdString::npos || semi - i > 10)
+			throw CESL::Invalid_Conversion("Unterminated entity in html::unescape.");
 
-		const String body = src.substr(i + 1, semi - i - 1);
+		const StdString body = src.substr(i + 1, semi - i - 1);
 
 		if (body.empty())
-			throw cppstr::Invalid_Conversion("Empty entity in html::unescape.");
+			throw CESL::Invalid_Conversion("Empty entity in html::unescape.");
 
 		if (body[0] == '#') // numeric entity
 		{
@@ -1337,7 +1337,7 @@ cppstr::cppString cppstr::html::unescape(const cppString& text)
 				++k;
 
 			if (k == body.size())
-				throw cppstr::Invalid_Conversion("Empty numeric entity in html::unescape.");
+				throw CESL::Invalid_Conversion("Empty numeric entity in html::unescape.");
 
 			for (; k < body.size(); ++k)
 			{
@@ -1351,16 +1351,16 @@ cppstr::cppString cppstr::html::unescape(const cppString& text)
 				else if (hex && c >= 'A' && c <= 'F')
 					digit = static_cast<unsigned>(c - 'A' + 10);
 				else
-					throw cppstr::Invalid_Conversion("Bad digit in numeric entity in html::unescape.");
+					throw CESL::Invalid_Conversion("Bad digit in numeric entity in html::unescape.");
 
 				codepoint = hex ? codepoint * 16 + digit : codepoint * 10 + digit;
 
 				if (codepoint > 0x10FFFF)
-					throw cppstr::Invalid_Conversion("Entity out of range in html::unescape.");
+					throw CESL::Invalid_Conversion("Entity out of range in html::unescape.");
 			}
 
 			if (codepoint == 0 || (codepoint >= 0xD800 && codepoint <= 0xDFFF))
-				throw cppstr::Invalid_Conversion("Invalid codepoint in html::unescape.");
+				throw CESL::Invalid_Conversion("Invalid codepoint in html::unescape.");
 
 			// Encode the codepoint as UTF-8.
 			if (codepoint <= 0x7F)
@@ -1389,7 +1389,7 @@ cppstr::cppString cppstr::html::unescape(const cppString& text)
 			const char* replacement = named(body);
 
 			if (replacement == nullptr)
-				throw cppstr::Invalid_Conversion("Unknown named entity in html::unescape.");
+				throw CESL::Invalid_Conversion("Unknown named entity in html::unescape.");
 
 			result += replacement;
 		}
@@ -1397,14 +1397,14 @@ cppstr::cppString cppstr::html::unescape(const cppString& text)
 		i = semi;
 	}
 
-	return cppString(std::move(result));
+	return String(std::move(result));
 }
 
 // ---- more text tools ----
 
-void cppstr::title_case(cppString& str)
+void CESL::title_case(String& str)
 {
-	String result = str.s_str();
+	StdString result = str.s_str();
 
 	bool at_word_start = true;
 
@@ -1423,10 +1423,10 @@ void cppstr::title_case(cppString& str)
 		}
 	}
 
-	str = cppString(std::move(result));
+	str = String(std::move(result));
 }
 
-cppstr::cppString cppstr::center(const cppString& str, std::size_t width, char fill)
+CESL::String CESL::center(const String& str, std::size_t width, char fill)
 {
 	const std::size_t length = utf8::length(str);
 
@@ -1437,21 +1437,21 @@ cppstr::cppString cppstr::center(const cppString& str, std::size_t width, char f
 	const std::size_t left = total / 2;
 	const std::size_t right = total - left; // the odd one goes right
 
-	String result;
+	StdString result;
 	result.reserve(str.size() + total);
 	result.append(left, fill);
 	result += str.s_str();
 	result.append(right, fill);
 
-	return cppString(std::move(result));
+	return String(std::move(result));
 }
 
-void cppstr::expand_tabs(cppString& str, std::size_t tab_size)
+void CESL::expand_tabs(String& str, std::size_t tab_size)
 {
 	if (tab_size == 0)
-		throw cppstr::Invalid_Argument("Tab size must be greater than zero in expand_tabs.");
+		throw CESL::Invalid_Argument("Tab size must be greater than zero in expand_tabs.");
 
-	String result;
+	StdString result;
 	result.reserve(str.size());
 
 	std::size_t column = 0; // in UTF-8 characters
@@ -1472,13 +1472,13 @@ void cppstr::expand_tabs(cppString& str, std::size_t tab_size)
 		}
 	}
 
-	str = cppString(std::move(result));
+	str = String(std::move(result));
 }
 
-void cppstr::reverse_words(cppString& str)
+void CESL::reverse_words(String& str)
 {
-	std::vector<String> words;
-	String current;
+	std::vector<StdString> words;
+	StdString current;
 
 	for (const char c : str.s_str())
 	{
@@ -1499,7 +1499,7 @@ void cppstr::reverse_words(cppString& str)
 	if (!current.empty())
 		words.push_back(std::move(current));
 
-	String result;
+	StdString result;
 
 	for (auto it = words.rbegin(); it != words.rend(); ++it)
 	{
@@ -1509,17 +1509,17 @@ void cppstr::reverse_words(cppString& str)
 		result += *it;
 	}
 
-	str = cppString(std::move(result));
+	str = String(std::move(result));
 }
 
-std::vector<cppstr::cppString> cppstr::ngrams(const cppString& str, std::size_t n)
+std::vector<CESL::String> CESL::ngrams(const String& str, std::size_t n)
 {
 	if (n == 0)
-		throw cppstr::Invalid_Argument("n must be greater than zero in ngrams.");
+		throw CESL::Invalid_Argument("n must be greater than zero in ngrams.");
 
 	const auto chars = utf8::chars(str);
 
-	std::vector<cppString> grams;
+	std::vector<String> grams;
 
 	if (chars.size() < n)
 		return grams;
@@ -1528,7 +1528,7 @@ std::vector<cppstr::cppString> cppstr::ngrams(const cppString& str, std::size_t 
 
 	for (std::size_t i = 0; i + n <= chars.size(); ++i)
 	{
-		String gram;
+		StdString gram;
 
 		for (std::size_t j = 0; j < n; ++j)
 			gram += chars[i + j].s_str();
@@ -1539,7 +1539,7 @@ std::vector<cppstr::cppString> cppstr::ngrams(const cppString& str, std::size_t 
 	return grams;
 }
 
-bool cppstr::is_palindrome(const cppString& str) noexcept
+bool CESL::is_palindrome(const String& str) noexcept
 {
 	const auto chars = utf8::chars(str);
 
@@ -1552,7 +1552,7 @@ bool cppstr::is_palindrome(const cppString& str) noexcept
 	return true;
 }
 
-cppstr::cppString cppstr::soundex(const cppString& str)
+CESL::String CESL::soundex(const String& str)
 {
 	auto code_of = [](char c) -> char
 	{
@@ -1569,7 +1569,7 @@ cppstr::cppString cppstr::soundex(const cppString& str)
 		}
 	};
 
-	const String& src = str.s_str();
+	const StdString& src = str.s_str();
 
 	char first = '\0';
 	std::size_t start = 0;
@@ -1581,11 +1581,11 @@ cppstr::cppString cppstr::soundex(const cppString& str)
 	}
 
 	if (start == src.size())
-		throw cppstr::Invalid_Argument("No letters in soundex.");
+		throw CESL::Invalid_Argument("No letters in soundex.");
 
 	first = static_cast<char>(std::toupper(static_cast<unsigned char>(src[start])));
 
-	String digits;
+	StdString digits;
 	char previous_code = code_of(src[start]);
 
 	for (std::size_t i = start + 1; i < src.size() && digits.size() < 3; ++i)
@@ -1611,10 +1611,10 @@ cppstr::cppString cppstr::soundex(const cppString& str)
 
 	digits.append(3 - digits.size(), '0');
 
-	return cppString{ String(1, first) + digits };
+	return String{ StdString(1, first) + digits };
 }
 
-cppstr::cppString cppstr::uuid_v4()
+CESL::String CESL::uuid_v4()
 {
 	static thread_local std::mt19937_64 generator{ std::random_device{}() };
 
@@ -1628,7 +1628,7 @@ cppstr::cppString cppstr::uuid_v4()
 
 	static constexpr char HEX[] = "0123456789abcdef";
 
-	String result;
+	StdString result;
 	result.reserve(36);
 
 	for (std::size_t i = 0; i < 16; ++i)
@@ -1640,21 +1640,21 @@ cppstr::cppString cppstr::uuid_v4()
 		result += HEX[bytes[i] & 0xF];
 	}
 
-	return cppString(std::move(result));
+	return String(std::move(result));
 }
 
 // ---- more convenience (3.2) ----
 
-void cppstr::dedent(cppString& str)
+void CESL::dedent(String& str)
 {
 	const auto lines = split_lines(str);
 
 	// Longest shared run of leading spaces/tabs across non-empty lines.
-	std::size_t margin = String::npos;
+	std::size_t margin = StdString::npos;
 
 	for (const auto& line : lines)
 	{
-		const String& s = line.s_str();
+		const StdString& s = line.s_str();
 
 		if (s.empty())
 			continue;
@@ -1667,17 +1667,17 @@ void cppstr::dedent(cppString& str)
 		if (lead == s.size())
 			continue; // whitespace-only lines do not shrink the margin
 
-		margin = (margin == String::npos) ? lead : (std::min)(margin, lead);
+		margin = (margin == StdString::npos) ? lead : (std::min)(margin, lead);
 	}
 
-	if (margin == String::npos || margin == 0)
+	if (margin == StdString::npos || margin == 0)
 		return; // nothing to strip (or nothing but whitespace)
 
-	String result;
+	StdString result;
 
 	for (std::size_t i = 0; i < lines.size(); ++i)
 	{
-		String s = lines[i].s_str();
+		StdString s = lines[i].s_str();
 		std::size_t stripped = 0;
 
 		while (stripped < margin && stripped < s.size()
@@ -1692,17 +1692,17 @@ void cppstr::dedent(cppString& str)
 			result += '\n';
 	}
 
-	str = cppString(std::move(result));
+	str = String(std::move(result));
 }
 
-void cppstr::squeeze(cppString& str, const cppString& chars)
+void CESL::squeeze(String& str, const String& chars)
 {
-	const String& src = str.s_str();
+	const StdString& src = str.s_str();
 
 	if (src.empty())
 		return;
 
-	String result;
+	StdString result;
 	result.reserve(src.size());
 
 	char prev = src[0];
@@ -1719,21 +1719,21 @@ void cppstr::squeeze(cppString& str, const cppString& chars)
 		prev = c;
 	}
 
-	str = cppString(std::move(result));
+	str = String(std::move(result));
 }
 
-std::size_t cppstr::count(const cppString& str, const cppString& needle)
+std::size_t CESL::count(const String& str, const String& needle)
 {
-	const String& src = str.s_str();
-	const String& sub = needle.s_str();
+	const StdString& src = str.s_str();
+	const StdString& sub = needle.s_str();
 
 	if (sub.empty())
-		throw cppstr::Invalid_Argument("Cannot count an empty needle in count.");
+		throw CESL::Invalid_Argument("Cannot count an empty needle in count.");
 
 	std::size_t total = 0;
 	std::size_t pos = 0;
 
-	while ((pos = src.find(sub, pos)) != String::npos)
+	while ((pos = src.find(sub, pos)) != StdString::npos)
 	{
 		++total;
 		pos += sub.size();
@@ -1742,10 +1742,10 @@ std::size_t cppstr::count(const cppString& str, const cppString& needle)
 	return total;
 }
 
-bool cppstr::is_anagram(const cppString& a, const cppString& b, bool ignore_case)
+bool CESL::is_anagram(const String& a, const String& b, bool ignore_case)
 {
-	String sa = a.s_str();
-	String sb = b.s_str();
+	StdString sa = a.s_str();
+	StdString sb = b.s_str();
 
 	if (ignore_case)
 	{
@@ -1762,7 +1762,7 @@ bool cppstr::is_anagram(const cppString& a, const cppString& b, bool ignore_case
 	return sa == sb;
 }
 
-double cppstr::dice_coefficient(const cppString& a, const cppString& b)
+double CESL::dice_coefficient(const String& a, const String& b)
 {
 	const auto ca = utf8::chars(a);
 	const auto cb = utf8::chars(b);
@@ -1771,7 +1771,7 @@ double cppstr::dice_coefficient(const cppString& a, const cppString& b)
 		return a == b ? 1.0 : 0.0;
 
 	// Multiset intersection of character bigrams.
-	std::map<String, std::size_t> bigrams;
+	std::map<StdString, std::size_t> bigrams;
 
 	for (std::size_t i = 0; i + 1 < ca.size(); ++i)
 		++bigrams[ca[i].s_str() + ca[i + 1].s_str()];
@@ -1795,7 +1795,7 @@ double cppstr::dice_coefficient(const cppString& a, const cppString& b)
 
 // ---- diff ----
 
-std::vector<cppstr::DiffLine> cppstr::diff_lines(const cppString& old_text, const cppString& new_text)
+std::vector<CESL::DiffLine> CESL::diff_lines(const String& old_text, const String& new_text)
 {
 	const auto old_lines = split_lines(old_text);
 	const auto new_lines = split_lines(new_text);
@@ -1857,8 +1857,8 @@ std::vector<cppstr::DiffLine> cppstr::diff_lines(const cppString& old_text, cons
 
 // ---- unified diff (5.0) ----
 
-cppstr::cppString cppstr::unified_diff(const cppString& old_text, const cppString& new_text,
-	std::size_t context, const cppString& old_name, const cppString& new_name)
+CESL::String CESL::unified_diff(const String& old_text, const String& new_text,
+	std::size_t context, const String& old_name, const String& new_name)
 {
 	const auto diff = diff_lines(old_text, new_text);
 	const std::size_t total = diff.size();
@@ -1880,9 +1880,9 @@ cppstr::cppString cppstr::unified_diff(const cppString& old_text, const cppStrin
 	}
 
 	if (!changed)
-		return cppString{};
+		return String{};
 
-	String out;
+	StdString out;
 	out += "--- ";
 	out += old_name.s_str();
 	out += '\n';
@@ -1936,36 +1936,36 @@ cppstr::cppString cppstr::unified_diff(const cppString& old_text, const cppStrin
 		start = end + 1;
 	}
 
-	return cppString(std::move(out));
+	return String(std::move(out));
 }
 
 
-cppstr::cppString cppstr::ljust(const cppString& str, std::size_t width, char fill)
+CESL::String CESL::ljust(const String& str, std::size_t width, char fill)
 {
 	const std::size_t n = str.size();
 	if (n >= width)
 		return str;
-	String out = str.s_str();
+	StdString out = str.s_str();
 	out.append(width - n, fill);
-	return cppString{ std::move(out) };
+	return String{ std::move(out) };
 }
 
-cppstr::cppString cppstr::rjust(const cppString& str, std::size_t width, char fill)
+CESL::String CESL::rjust(const String& str, std::size_t width, char fill)
 {
 	const std::size_t n = str.size();
 	if (n >= width)
 		return str;
-	String out(width - n, fill);
+	StdString out(width - n, fill);
 	out += str.s_str();
-	return cppString{ std::move(out) };
+	return String{ std::move(out) };
 }
 
-cppstr::cppString cppstr::repeat(const cppString& str, std::size_t count)
+CESL::String CESL::repeat(const String& str, std::size_t count)
 {
-	String out{};
+	StdString out{};
 	if (count != 0 && !str.empty())
 		out.reserve(str.size() * count);
 	for (std::size_t i = 0; i < count; ++i)
 		out += str.s_str();
-	return cppString{ std::move(out) };
+	return String{ std::move(out) };
 }

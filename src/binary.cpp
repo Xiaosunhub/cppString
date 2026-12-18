@@ -36,15 +36,15 @@ namespace
 
 	// Narrow std::string paths are interpreted in the active ANSI code page on
 	// Windows, which breaks non-ASCII file names. Build a wide UTF-8 aware
-	// filesystem path instead (same convention as cppstr::file).
-	std::filesystem::path to_path(const cppstr::cppString& value)
+	// filesystem path instead (same convention as CESL::file).
+	std::filesystem::path to_path(const CESL::String& value)
 	{
-		const ::String& text = value.s_str();
+		const ::StdString& text = value.s_str();
 		return std::filesystem::path{ std::u8string_view{
 			reinterpret_cast<const char8_t*>(text.data()), text.size() } };
 	}
 
-	unsigned char byte_at(const ::String& s, std::size_t i) noexcept
+	unsigned char byte_at(const ::StdString& s, std::size_t i) noexcept
 	{
 		return static_cast<unsigned char>(s[i]);
 	}
@@ -91,12 +91,12 @@ namespace
 		return uppercase ? HEX_UPPER[nibble & 0x0F] : HEX_LOWER[nibble & 0x0F];
 	}
 
-	::String bit_op(const ::String& lhs, const ::String& rhs, char op)
+	::StdString bit_op(const ::StdString& lhs, const ::StdString& rhs, char op)
 	{
 		if (lhs.size() != rhs.size())
-			throw cppstr::Invalid_Argument("binary: bit operands must have equal length");
+			throw CESL::Invalid_Argument("binary: bit operands must have equal length");
 
-		::String out(lhs.size(), '\0');
+		::StdString out(lhs.size(), '\0');
 
 		for (std::size_t i = 0; i < lhs.size(); ++i)
 		{
@@ -118,7 +118,7 @@ namespace
 	}
 }
 
-namespace cppstr
+namespace CESL
 {
 	namespace binary
 	{
@@ -129,10 +129,10 @@ namespace cppstr
 
 		// ---- text <-> bytes -------------------------------------------------
 
-		cppString to_hex(const String& bytes, bool uppercase, const cppString& separator)
+		String to_hex(const StdString& bytes, bool uppercase, const String& separator)
 		{
-			const String sep = separator.s_str();
-			String out;
+			const StdString sep = separator.s_str();
+			StdString out;
 			out.reserve(bytes.size() * (2 + sep.size()));
 
 			for (std::size_t i = 0; i < bytes.size(); ++i)
@@ -143,12 +143,12 @@ namespace cppstr
 				out += nibble_hex(b, uppercase);
 			}
 
-			return cppString{ std::move(out) };
+			return String{ std::move(out) };
 		}
 
-		String from_hex(const cppString& text)
+		StdString from_hex(const String& text)
 		{
-			const String& src = text.s_str();
+			const StdString& src = text.s_str();
 			std::vector<unsigned char> digits;
 			digits.reserve(src.size());
 
@@ -169,24 +169,24 @@ namespace cppstr
 
 				const int v = hex_value(c);
 				if (v < 0)
-					throw cppstr::Invalid_Conversion("binary::from_hex: invalid hexadecimal character");
+					throw CESL::Invalid_Conversion("binary::from_hex: invalid hexadecimal character");
 				digits.push_back(static_cast<unsigned char>(v));
 			}
 
 			if (digits.size() % 2 != 0)
-				throw cppstr::Invalid_Conversion("binary::from_hex: odd number of hexadecimal digits");
+				throw CESL::Invalid_Conversion("binary::from_hex: odd number of hexadecimal digits");
 
-			String out(digits.size() / 2, '\0');
+			StdString out(digits.size() / 2, '\0');
 			for (std::size_t i = 0; i < out.size(); ++i)
 				out[i] = static_cast<char>(static_cast<unsigned char>((digits[2 * i] << 4) | digits[2 * i + 1]));
 
 			return out;
 		}
 
-		cppString to_bits(const String& bytes, const cppString& separator)
+		String to_bits(const StdString& bytes, const String& separator)
 		{
-			const String sep = separator.s_str();
-			String out;
+			const StdString sep = separator.s_str();
+			StdString out;
 			out.reserve(bytes.size() * (8 + sep.size()));
 
 			for (std::size_t i = 0; i < bytes.size(); ++i)
@@ -197,12 +197,12 @@ namespace cppstr
 					out += ((b >> bit) & 1u) != 0 ? '1' : '0';
 			}
 
-			return cppString{ std::move(out) };
+			return String{ std::move(out) };
 		}
 
-		String from_bits(const cppString& text)
+		StdString from_bits(const String& text)
 		{
-			const String& src = text.s_str();
+			const StdString& src = text.s_str();
 			std::vector<unsigned char> bits;
 			bits.reserve(src.size());
 
@@ -212,14 +212,14 @@ namespace cppstr
 				if (is_bit_separator(c))
 					continue;
 				if (c != '0' && c != '1')
-					throw cppstr::Invalid_Conversion("binary::from_bits: only 0 and 1 are allowed");
+					throw CESL::Invalid_Conversion("binary::from_bits: only 0 and 1 are allowed");
 				bits.push_back(static_cast<unsigned char>(c - '0'));
 			}
 
 			if (bits.size() % 8 != 0)
-				throw cppstr::Invalid_Conversion("binary::from_bits: bit count is not a multiple of 8");
+				throw CESL::Invalid_Conversion("binary::from_bits: bit count is not a multiple of 8");
 
-			String out(bits.size() / 8, '\0');
+			StdString out(bits.size() / 8, '\0');
 			for (std::size_t i = 0; i < out.size(); ++i)
 			{
 				unsigned char value = 0;
@@ -231,10 +231,10 @@ namespace cppstr
 			return out;
 		}
 
-		cppString hex_dump(const String& bytes, std::size_t bytes_per_line, bool show_ascii)
+		String hex_dump(const StdString& bytes, std::size_t bytes_per_line, bool show_ascii)
 		{
 			if (bytes_per_line == 0)
-				throw cppstr::Invalid_Argument("binary::hex_dump: bytes_per_line must be positive");
+				throw CESL::Invalid_Argument("binary::hex_dump: bytes_per_line must be positive");
 
 			std::ostringstream oss;
 
@@ -280,21 +280,21 @@ namespace cppstr
 				oss << '\n';
 			}
 
-			return cppString{ oss.str() };
+			return String{ oss.str() };
 		}
 
-		cppString printable(const String& bytes, char placeholder)
+		String printable(const StdString& bytes, char placeholder)
 		{
-			String out(bytes.size(), '\0');
+			StdString out(bytes.size(), '\0');
 			for (std::size_t i = 0; i < bytes.size(); ++i)
 			{
 				const auto b = byte_at(bytes, i);
 				out[i] = is_printable_byte(b) ? static_cast<char>(b) : placeholder;
 			}
-			return cppString{ std::move(out) };
+			return String{ std::move(out) };
 		}
 
-		bool is_printable(const String& bytes) noexcept
+		bool is_printable(const StdString& bytes) noexcept
 		{
 			for (std::size_t i = 0; i < bytes.size(); ++i)
 				if (!is_printable_byte(byte_at(bytes, i)))
@@ -304,19 +304,19 @@ namespace cppstr
 
 		// ---- bit-level operations -------------------------------------------
 
-		bool get_bit(const String& bytes, std::size_t bit_index)
+		bool get_bit(const StdString& bytes, std::size_t bit_index)
 		{
 			const std::size_t index = bit_index / 8;
 			if (index >= bytes.size())
-				throw cppstr::Index_Out_Of_Range("binary::get_bit: bit index out of range");
+				throw CESL::Index_Out_Of_Range("binary::get_bit: bit index out of range");
 			return ((byte_at(bytes, index) >> (bit_index % 8)) & 1u) != 0;
 		}
 
-		void set_bit(String& bytes, std::size_t bit_index, bool value)
+		void set_bit(StdString& bytes, std::size_t bit_index, bool value)
 		{
 			const std::size_t index = bit_index / 8;
 			if (index >= bytes.size())
-				throw cppstr::Index_Out_Of_Range("binary::set_bit: bit index out of range");
+				throw CESL::Index_Out_Of_Range("binary::set_bit: bit index out of range");
 
 			const unsigned char mask = static_cast<unsigned char>(1u << (bit_index % 8));
 			auto b = byte_at(bytes, index);
@@ -325,7 +325,7 @@ namespace cppstr
 			bytes[index] = static_cast<char>(b);
 		}
 
-		std::size_t popcount(const String& bytes) noexcept
+		std::size_t popcount(const StdString& bytes) noexcept
 		{
 			std::size_t total = 0;
 			for (std::size_t i = 0; i < bytes.size(); ++i)
@@ -342,17 +342,17 @@ namespace cppstr
 			return b;
 		}
 
-		String bit_not(const String& bytes)
+		StdString bit_not(const StdString& bytes)
 		{
-			String out(bytes.size(), '\0');
+			StdString out(bytes.size(), '\0');
 			for (std::size_t i = 0; i < bytes.size(); ++i)
 				out[i] = static_cast<char>(static_cast<unsigned char>(~byte_at(bytes, i)));
 			return out;
 		}
 
-		String bit_and(const String& lhs, const String& rhs) { return bit_op(lhs, rhs, '&'); }
-		String bit_or(const String& lhs, const String& rhs)  { return bit_op(lhs, rhs, '|'); }
-		String bit_xor(const String& lhs, const String& rhs) { return bit_op(lhs, rhs, '^'); }
+		StdString bit_and(const StdString& lhs, const StdString& rhs) { return bit_op(lhs, rhs, '&'); }
+		StdString bit_or(const StdString& lhs, const StdString& rhs)  { return bit_op(lhs, rhs, '|'); }
+		StdString bit_xor(const StdString& lhs, const StdString& rhs) { return bit_op(lhs, rhs, '^'); }
 
 		std::uint16_t byteswap16(std::uint16_t value) noexcept
 		{
@@ -377,31 +377,31 @@ namespace cppstr
 				| ((value & 0xFF00000000000000ull) >> 56);
 		}
 
-		String reverse_bytes(const String& bytes)
+		StdString reverse_bytes(const StdString& bytes)
 		{
-			String out{ bytes };
+			StdString out{ bytes };
 			std::reverse(out.begin(), out.end());
 			return out;
 		}
 
 		// ---- buffer scanning -------------------------------------------------
 
-		std::size_t find(const String& data, const String& pattern, std::size_t from) noexcept
+		std::size_t find(const StdString& data, const StdString& pattern, std::size_t from) noexcept
 		{
 			if (pattern.empty())
-				return from <= data.size() ? from : String::npos;
+				return from <= data.size() ? from : StdString::npos;
 			return data.find(pattern, from);
 		}
 
-		std::vector<std::size_t> find_all(const String& data, const String& pattern)
+		std::vector<std::size_t> find_all(const StdString& data, const StdString& pattern)
 		{
 			if (pattern.empty())
-				throw cppstr::Invalid_Argument("binary::find_all: pattern must not be empty");
+				throw CESL::Invalid_Argument("binary::find_all: pattern must not be empty");
 
 			std::vector<std::size_t> hits;
 			std::size_t cursor = 0;
 			std::size_t hit = data.find(pattern, cursor);
-			while (hit != String::npos)
+			while (hit != StdString::npos)
 			{
 				hits.push_back(hit);
 				cursor = hit + pattern.size();
@@ -410,17 +410,17 @@ namespace cppstr
 			return hits;
 		}
 
-		std::vector<String> split(const String& data, const String& delimiter)
+		std::vector<StdString> split(const StdString& data, const StdString& delimiter)
 		{
 			if (delimiter.empty())
-				throw cppstr::Invalid_Argument("binary::split: delimiter must not be empty");
+				throw CESL::Invalid_Argument("binary::split: delimiter must not be empty");
 
-			std::vector<String> parts;
+			std::vector<StdString> parts;
 			std::size_t cursor = 0;
 			while (true)
 			{
 				const std::size_t hit = data.find(delimiter, cursor);
-				if (hit == String::npos)
+				if (hit == StdString::npos)
 				{
 					parts.push_back(data.substr(cursor));
 					break;
@@ -431,64 +431,64 @@ namespace cppstr
 			return parts;
 		}
 
-		String slice(const String& data, std::size_t offset, std::size_t length)
+		StdString slice(const StdString& data, std::size_t offset, std::size_t length)
 		{
 			if (offset > data.size())
-				throw cppstr::Index_Out_Of_Range("binary::slice: offset out of range");
+				throw CESL::Index_Out_Of_Range("binary::slice: offset out of range");
 
 			const std::size_t available = data.size() - offset;
-			const std::size_t count = length == String::npos ? available : length;
+			const std::size_t count = length == StdString::npos ? available : length;
 			if (count > available)
-				throw cppstr::Index_Out_Of_Range("binary::slice: length out of range");
+				throw CESL::Index_Out_Of_Range("binary::slice: length out of range");
 			return data.substr(offset, count);
 		}
 
 		// ---- raw file I/O ----------------------------------------------------
 
-		String load_file(const cppString& path)
+		StdString load_file(const String& path)
 		{
 			std::ifstream input{ to_path(path), std::ios::binary };
 			if (!input)
-				throw cppstr::Invalid_Operation("binary::load_file: cannot open file for reading");
+				throw CESL::Invalid_Operation("binary::load_file: cannot open file for reading");
 
-			String bytes{ std::istreambuf_iterator<char>{ input }, std::istreambuf_iterator<char>{} };
+			StdString bytes{ std::istreambuf_iterator<char>{ input }, std::istreambuf_iterator<char>{} };
 			if (input.bad())
-				throw cppstr::Invalid_Operation("binary::load_file: read failed");
+				throw CESL::Invalid_Operation("binary::load_file: read failed");
 			return bytes;
 		}
 
-		void save_file(const cppString& path, const String& bytes)
+		void save_file(const String& path, const StdString& bytes)
 		{
 			std::ofstream output{ to_path(path), std::ios::binary | std::ios::trunc };
 			if (!output)
-				throw cppstr::Invalid_Operation("binary::save_file: cannot open file for writing");
+				throw CESL::Invalid_Operation("binary::save_file: cannot open file for writing");
 
 			if (!bytes.empty())
 				output.write(bytes.data(), static_cast<std::streamsize>(bytes.size()));
 			output.flush();
 
 			if (!output)
-				throw cppstr::Invalid_Operation("binary::save_file: write failed");
+				throw CESL::Invalid_Operation("binary::save_file: write failed");
 		}
 
 		// ---- Reader ----------------------------------------------------------
 
-		Reader::Reader(String bytes, Endian order)
+		Reader::Reader(StdString bytes, Endian order)
 			: m_data{ std::move(bytes) }, m_endian{ order }
 		{
 		}
 
-		Reader Reader::from_file(const cppString& path, Endian order)
+		Reader Reader::from_file(const String& path, Endian order)
 		{
 			return Reader{ load_file(path), order };
 		}
 
-		Reader Reader::from_hex(const cppString& text, Endian order)
+		Reader Reader::from_hex(const String& text, Endian order)
 		{
-			return Reader{ cppstr::binary::from_hex(text), order };
+			return Reader{ CESL::binary::from_hex(text), order };
 		}
 
-		const String& Reader::data() const noexcept { return m_data; }
+		const StdString& Reader::data() const noexcept { return m_data; }
 		std::size_t Reader::size() const noexcept { return m_data.size(); }
 		std::size_t Reader::tell() const noexcept { return m_pos; }
 		std::size_t Reader::remaining() const noexcept { return m_data.size() - m_pos; }
@@ -500,7 +500,7 @@ namespace cppstr
 		void Reader::require(std::size_t count) const
 		{
 			if (count > remaining())
-				throw cppstr::Index_Out_Of_Range("binary::Reader: read past end of buffer");
+				throw CESL::Index_Out_Of_Range("binary::Reader: read past end of buffer");
 		}
 
 		Endian Reader::effective(std::optional<Endian> order) const noexcept
@@ -511,7 +511,7 @@ namespace cppstr
 		void Reader::seek(std::size_t position)
 		{
 			if (position > m_data.size())
-				throw cppstr::Index_Out_Of_Range("binary::Reader::seek: position out of range");
+				throw CESL::Index_Out_Of_Range("binary::Reader::seek: position out of range");
 			m_pos = position;
 		}
 
@@ -524,7 +524,7 @@ namespace cppstr
 		void Reader::align(std::size_t boundary)
 		{
 			if (boundary == 0)
-				throw cppstr::Invalid_Argument("binary::Reader::align: boundary must be positive");
+				throw CESL::Invalid_Argument("binary::Reader::align: boundary must be positive");
 			const std::size_t padding = (boundary - (m_pos % boundary)) % boundary;
 			require(padding);
 			m_pos += padding;
@@ -601,50 +601,50 @@ namespace cppstr
 			return std::bit_cast<double>(u64(order));
 		}
 
-		String Reader::bytes(std::size_t count)
+		StdString Reader::bytes(std::size_t count)
 		{
 			require(count);
-			String out = m_data.substr(m_pos, count);
+			StdString out = m_data.substr(m_pos, count);
 			m_pos += count;
 			return out;
 		}
 
-		String Reader::peek(std::size_t count) const
+		StdString Reader::peek(std::size_t count) const
 		{
 			require(count);
 			return m_data.substr(m_pos, count);
 		}
 
-		String Reader::rest()
+		StdString Reader::rest()
 		{
 			return bytes(remaining());
 		}
 
-		String Reader::read_until(std::uint8_t delimiter, bool consume_delimiter)
+		StdString Reader::read_until(std::uint8_t delimiter, bool consume_delimiter)
 		{
 			const std::size_t hit = m_data.find(static_cast<char>(delimiter), m_pos);
-			if (hit == String::npos)
+			if (hit == StdString::npos)
 				return rest();
 
-			String out = m_data.substr(m_pos, hit - m_pos);
+			StdString out = m_data.substr(m_pos, hit - m_pos);
 			m_pos = consume_delimiter ? hit + 1 : hit;
 			return out;
 		}
 
-		String Reader::cstring()
+		StdString Reader::cstring()
 		{
 			const std::size_t hit = m_data.find('\0', m_pos);
-			if (hit == String::npos)
-				throw cppstr::Invalid_Conversion("binary::Reader::cstring: missing NUL terminator");
+			if (hit == StdString::npos)
+				throw CESL::Invalid_Conversion("binary::Reader::cstring: missing NUL terminator");
 
-			String out = m_data.substr(m_pos, hit - m_pos);
+			StdString out = m_data.substr(m_pos, hit - m_pos);
 			m_pos = hit + 1;
 			return out;
 		}
 
-		String Reader::line()
+		StdString Reader::line()
 		{
-			String out = read_until(static_cast<std::uint8_t>('\n'), true);
+			StdString out = read_until(static_cast<std::uint8_t>('\n'), true);
 			if (!out.empty() && out.back() == '\r')
 				out.pop_back();
 			return out;
@@ -663,12 +663,12 @@ namespace cppstr
 				if (shift >= 64)
 				{
 					if (payload != 0)
-						throw cppstr::Invalid_Conversion("binary::Reader::varint: value overflows 64 bits");
+						throw CESL::Invalid_Conversion("binary::Reader::varint: value overflows 64 bits");
 				}
 				else
 				{
 					if (shift == 63 && payload > 1)
-						throw cppstr::Invalid_Conversion("binary::Reader::varint: value overflows 64 bits");
+						throw CESL::Invalid_Conversion("binary::Reader::varint: value overflows 64 bits");
 					result |= payload << shift;
 				}
 
@@ -677,7 +677,7 @@ namespace cppstr
 				shift += 7;
 			}
 
-			throw cppstr::Invalid_Conversion("binary::Reader::varint: malformed or overlong encoding");
+			throw CESL::Invalid_Conversion("binary::Reader::varint: malformed or overlong encoding");
 		}
 
 		std::int64_t Reader::svarint()
@@ -687,7 +687,7 @@ namespace cppstr
 			return std::bit_cast<std::int64_t>(decoded);
 		}
 
-		bool Reader::match(const String& signature, bool consume)
+		bool Reader::match(const StdString& signature, bool consume)
 		{
 			if (signature.size() > remaining())
 				return false;
@@ -698,22 +698,22 @@ namespace cppstr
 			return true;
 		}
 
-		bool Reader::skip_to(const String& signature, bool consume)
+		bool Reader::skip_to(const StdString& signature, bool consume)
 		{
 			if (signature.empty())
-				throw cppstr::Invalid_Argument("binary::Reader::skip_to: signature must not be empty");
+				throw CESL::Invalid_Argument("binary::Reader::skip_to: signature must not be empty");
 
 			const std::size_t hit = m_data.find(signature, m_pos);
-			if (hit == String::npos)
+			if (hit == StdString::npos)
 				return false;
 			m_pos = consume ? hit + signature.size() : hit;
 			return true;
 		}
 
-		std::size_t Reader::find(const String& signature, std::size_t from) const noexcept
+		std::size_t Reader::find(const StdString& signature, std::size_t from) const noexcept
 		{
 			if (signature.empty())
-				return from <= m_data.size() ? from : String::npos;
+				return from <= m_data.size() ? from : StdString::npos;
 			return m_data.find(signature, from);
 		}
 
@@ -724,20 +724,20 @@ namespace cppstr
 		void Writer::reserve(std::size_t capacity) { m_data.reserve(capacity); }
 		void Writer::clear() noexcept { m_data.clear(); }
 		std::size_t Writer::size() const noexcept { return m_data.size(); }
-		const String& Writer::data() const noexcept { return m_data; }
+		const StdString& Writer::data() const noexcept { return m_data; }
 		Endian Writer::endian() const noexcept { return m_endian; }
 		void Writer::set_endian(Endian value) noexcept { m_endian = value; }
 
-		String Writer::take()
+		StdString Writer::take()
 		{
-			String out = std::move(m_data);
+			StdString out = std::move(m_data);
 			m_data.clear();
 			return out;
 		}
 
-		cppString Writer::to_hex() const
+		String Writer::to_hex() const
 		{
-			return cppstr::binary::to_hex(m_data);
+			return CESL::binary::to_hex(m_data);
 		}
 
 		Endian Writer::effective(std::optional<Endian> order) const noexcept
@@ -762,7 +762,7 @@ namespace cppstr
 		void Writer::align(std::size_t boundary, std::uint8_t fill)
 		{
 			if (boundary == 0)
-				throw cppstr::Invalid_Argument("binary::Writer::align: boundary must be positive");
+				throw CESL::Invalid_Argument("binary::Writer::align: boundary must be positive");
 			const std::size_t padding = (boundary - (m_data.size() % boundary)) % boundary;
 			pad(padding, fill);
 		}
@@ -821,7 +821,7 @@ namespace cppstr
 			return u64(std::bit_cast<std::uint64_t>(value), order);
 		}
 
-		Writer& Writer::bytes(const String& value)
+		Writer& Writer::bytes(const StdString& value)
 		{
 			m_data += value;
 			return *this;
@@ -830,13 +830,13 @@ namespace cppstr
 		Writer& Writer::raw(const void* value, std::size_t count)
 		{
 			if (count != 0 && value == nullptr)
-				throw cppstr::Invalid_Argument("binary::Writer::raw: null buffer with non-zero size");
+				throw CESL::Invalid_Argument("binary::Writer::raw: null buffer with non-zero size");
 			if (count != 0)
 				m_data.append(static_cast<const char*>(value), count);
 			return *this;
 		}
 
-		Writer& Writer::cstring(const String& value)
+		Writer& Writer::cstring(const StdString& value)
 		{
 			m_data += value;
 			m_data.push_back('\0');

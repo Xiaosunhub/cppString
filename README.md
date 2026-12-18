@@ -1,7 +1,7 @@
 # cppString
 
 A modern C++23 string utility library — a `std::string`-compatible core class
-(`cppstr::cppString`) plus a collection of focused helper modules for UTF-8,
+(`CESL::cppString`) plus a collection of focused helper modules for UTF-8,
 encoding, data exchange (JSON / CSV / INI / TOML / URI), HTTP web reading, internationalization,
 validation, paths, checksums, versioning, formatting, terminal output,
 binary parsing, file system operations, regular expressions, date/time,
@@ -11,7 +11,7 @@ WPS Writer / Word (.docx) document parsing, Markdown reading / rendering,
 PDF reading / editing, `std::string_view`-aligned non-owning string
 views, ZIP container handling, XML parsing, and everyday text work.
 
-一个现代 C++23 字符串工具库：与 `std::string` 对齐的核心类 `cppstr::cppString`，
+一个现代 C++23 字符串工具库：与 `std::string` 对齐的核心类 `CESL::cppString`，
 外加 UTF-8、编解码、数据交换（JSON / CSV / INI / TOML / URI）、网页读取、国际化处理、
 校验、路径、哈希、语义化版本、格式化、终端输出、二进制解析、
 文件系统操作、正则表达式、日期时间、外部命令执行、跨语言代码执行、
@@ -19,9 +19,28 @@ views, ZIP container handling, XML parsing, and everyday text work.
 WPS 文字 / Word（.docx）文档解析、Markdown 读写、离线翻译、PDF 读取编辑、
 与 `std::string_view` 对齐的非拥有字符串视图、ZIP 压缩包、XML 解析、文本处理等一系列独立模块。
 
-当前版本：`10.0.1`（边界修复：XML 数字引用与 ZIP 文件名校验）。
-Current release: **10.0.1** — boundary fixes for XML numeric references and ZIP entry names.
+当前版本：`11.0.0`（CESL 品牌重构 + 4 个新功能模块）。
+Current release: **11.0.0** — CESL brand refactor + 4 new feature modules.
 
+> **11.0.0** — project renamed to **C++ Enhanced Support Library (CESL)**.
+> The library, namespace and core class are now `CESL` / `CESL::String`;
+> all modules are `CESL::xxx`. Public headers moved to
+> `<CESL/String/xxx.h>` (with `langcvt/` underneath). Four new feature
+> modules join the family: `async` (thread pool, futures, parallel_for,
+> lambda combinators), `containers` (`small_vector`, `flat_map`), `meta`
+> (concepts, `type_list`, `fixed_string`, numeric helpers) and `utility`
+> (seeded RNG, format/split/join, leveled logger). This is a breaking
+> release: update includes and `CESL::` qualifiers to `CESL::`.
+> 41 new assertions (1821 total).
+>
+> **11.0.0** — 项目更名为 **C++ Enhanced Support Library (CESL)**：
+> 库、命名空间与核心类改为 `CESL` / `CESL::String`，各模块为 `CESL::xxx`；
+> 公开头文件迁至 `<CESL/String/xxx.h>`（`langcvt/` 在其下）。新增四个
+> 功能模块：`async`（线程池、future、parallel_for、lambda 组合）、
+> `containers`（small_vector、flat_map）、`meta`（concepts、type_list、
+> fixed_string、数值工具）、`utility`（种子随机数、format/split/join、
+> 分级日志）。破坏性更新：需改 include 路径与 `CESL::` 限定符。新增 41 项断言（共 1821 项）。
+>
 > **10.0.1** — small patch: `xml::unescape` now accepts zero-padded numeric
 > references while keeping XML 1.0 `Char` constraints (NUL, surrogates and
 > non-characters stay verbatim) and rejects overflowing references; `zip::read`
@@ -45,12 +64,12 @@ Current release: **10.0.1** — boundary fixes for XML numeric references and ZI
 > predicates, and the primary template gained the same character/repeat
 > constructors.
 >
-> *New modules.* `cppstr::zip` (`zip.h` / `zip.cpp`) exposes the previously
+> *New modules.* `CESL::zip` (`zip.h` / `zip.cpp`) exposes the previously
 > embedded ZIP machinery as a first-class module — central-directory
 > reading, CRC-32 verified entry extraction with a decompression-bomb
 > guard, stored-entry writing, plus raw RFC 1951 inflate and an RFC 1950
 > zlib-wrapper-aware `inflate_zlib`; the excel, wpsword and pdf modules now
-> share it (three duplicated implementations removed). `cppstr::xml`
+> share it (three duplicated implementations removed). `CESL::xml`
 > (`xml.h` / `xml.cpp`) is a zero-dependency XML DOM: entities, CDATA,
 > comments, PIs, DOCTYPE, self-closing tags, ordered attributes, path /
 > descendant queries, pretty serialization and a nesting-depth guard —
@@ -71,10 +90,10 @@ Current release: **10.0.1** — boundary fixes for XML numeric references and ZI
 > 旧实现会先按 strlen 构造再截断，遇首个 NUL 即截断。主模板补齐了相同的
 > 字符/重复构造，并新增标准风格的 `starts_with` / `ends_with` 别名。
 >
-> *新模块*。`cppstr::zip`（`zip.h` / `zip.cpp`）把原先内嵌的 ZIP 机制提升为
+> *新模块*。`CESL::zip`（`zip.h` / `zip.cpp`）把原先内嵌的 ZIP 机制提升为
 > 独立模块——中央目录读取、CRC-32 校验的条目提取（含解压炸弹防护）、
 > stored 条目写入、裸 RFC 1951 inflate 与识别 zlib 封装的 `inflate_zlib`；
-> excel、wpsword、pdf 三个模块共用（移除了三份重复实现）。`cppstr::xml`
+> excel、wpsword、pdf 三个模块共用（移除了三份重复实现）。`CESL::xml`
 > （`xml.h` / `xml.cpp`）是零依赖 XML DOM：实体、CDATA、注释、PI、DOCTYPE、
 > 自闭合标签、保序属性、路径/后代查询、pretty 序列化与嵌套深度防护——
 > 补齐数据交换格式家族（JSON / TOML / CSV / INI / URI / XML）。
@@ -83,7 +102,7 @@ Current release: **10.0.1** — boundary fixes for XML numeric references and ZI
 > 搬移整个尾部（O(n²)），新实现为线性（200 KB 文本 2000 处替换实测
 > 18 ms → <1 ms，输出逐字节一致）。新增 51 项断言（共 1775 项）。
 >
-> **9.0.0** — new `cppString_view` module: `cppstr::basic_cppString_view
+> **9.0.0** — new `cppString_view` module: `CESL::basic_cppString_view
 <CharT, Traits>` is a non-owning, read-only view over a contiguous character
 sequence, modelled on `std::basic_string_view` and aligned with the C++17/20/23
 API surface — construction from pointers, pointer+count, iterator pairs, any
@@ -94,13 +113,13 @@ five `compare` overloads; C++20 `starts_with` / `ends_with` and C++23
 `contains`; the complete `find` family with three overloads each; `==` and
 `<=>` comparisons against views and plain C strings in both directions;
 `std::hash` and `std::formatter` specialisations; and `_csv` user-defined
-literals in `cppstr::string_view_literals` mirroring `std`'s `"sv"`. Aliases
+literals in `CESL::string_view_literals` mirroring `std`'s `"sv"`. Aliases
 `cppString_view`, `wcppString_view`, `u8cppString_view`, `u16cppString_view`
 and `u32cppString_view` mirror the core-class alias family. Bounds errors throw
-`cppstr::Index_Out_Of_Range` like the rest of the library, and the module is
+`CESL::Index_Out_Of_Range` like the rest of the library, and the module is
 fully header-only. 78 new assertions (1724 total).
 >
-> **9.0.0** — 新增 `cppString_view` 模块：`cppstr::basic_cppString_view
+> **9.0.0** — 新增 `cppString_view` 模块：`CESL::basic_cppString_view
 <CharT, Traits>` 是对齐 `std::basic_string_view` 的非拥有只读视图，覆盖
 C++17/20/23 的 API 面——支持从指针、指针+长度、迭代器对、任意 borrowed
 连续范围（cppString、std::string、std::vector<CharT> 等）以及
@@ -109,13 +128,13 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 与五个 `compare` 重载；C++20 `starts_with` / `ends_with` 与 C++23
 `contains`；完整的 `find` 家族（各三种重载）；针对视图与 C 字符串的双向
 `==` / `<=>` 比较；`std::hash` 与 `std::formatter` 特化；并在
-`cppstr::string_view_literals` 中提供与 std `"sv"` 对应的 `_csv` 字面量。
+`CESL::string_view_literals` 中提供与 std `"sv"` 对应的 `_csv` 字面量。
 别名 `cppString_view`、`wcppString_view`、`u8cppString_view`、
 `u16cppString_view`、`u32cppString_view` 与核心类的别名族一一对应。
-越界错误与其余模块一致抛出 `cppstr::Index_Out_Of_Range`，整个模块为
+越界错误与其余模块一致抛出 `CESL::Index_Out_Of_Range`，整个模块为
 纯头文件实现。新增 78 项断言（共 1724 项）。
 >
-> **8.1.0** — new `cppstr::pdf` module: read and edit PDF documents with no
+> **8.1.0** — new `CESL::pdf` module: read and edit PDF documents with no
 > third-party dependencies. The parser understands the classic `xref` table
 > and the PDF 1.5 cross-reference *stream* (including compressed object
 > streams), inflates FlateDecode payloads with a built-in RFC 1951
@@ -134,7 +153,7 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > full Chinese form text extracted, pages appended and round-tripped through
 > `save()` / `parse()`. 42 new assertions (1646 total).
 >
-> **8.1.0** — 新增 `cppstr::pdf` 模块：零第三方依赖地读取与编辑 PDF 文档。
+> **8.1.0** — 新增 `CESL::pdf` 模块：零第三方依赖地读取与编辑 PDF 文档。
 > 解析器支持经典 `xref` 表和 PDF 1.5 交叉引用流（含压缩对象流），内置
 > RFC 1951 实现解压 FlateDecode 载荷（兼容 zlib 封装与裸 deflate 流），
 > 遍历页面树并从内容流（`Tj` / `TJ` / `'` / `"`）提取文本。字符串解码优先走
@@ -146,7 +165,7 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > `Invalid_Format`。已用 WPS 生成的 PDF 实测：完整提取中文表单文本，
 > 追加页面并经 `save()` / `parse()` 往返校验。新增 42 项断言（共 1646 项）。
 >
-> **8.0.0** — the core class is now `cppstr::basic_cppString<CharT, Traits,
+> **8.0.0** — the core class is now `CESL::basic_cppString<CharT, Traits,
 > Allocator>`, mirroring `std::basic_string`. The historical API lives in the
 > explicit `char` specialisation and is exposed through
 > `using cppString = basic_cppString<char>;` plus `wcppString`, `u8cppString`,
@@ -156,10 +175,10 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > instantiation. The generic primary template is header-only and supports the
 > portable core (construction, iteration, append/insert/erase, find/substr,
 > case/trim, split, stream I/O, `std::hash` and `std::formatter`) for wide and
-> UTF character types; existing code using `cppString` keeps compiling
+> UTF character types; existing code using `CESL` keeps compiling
 > unchanged. 13 new assertions (1604 total).
 >
-> **8.0.0** — 核心类改为 `cppstr::basic_cppString<CharT, Traits, Allocator>`，
+> **8.0.0** — 核心类改为 `CESL::basic_cppString<CharT, Traits, Allocator>`，
 > 与 `std::basic_string` 对齐。原有完整 API 位于 `char` 显式特化，并通过
 > `using cppString = basic_cppString<char>;` 暴露；同时提供 `wcppString`、
 > `u8cppString`、`u16cppString`、`u32cppString`。各实例化均带有标准风格的
@@ -167,7 +186,7 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > `difference_type`、`string_type`、`view_type`、`iterator`、`npos` 等）。
 > 通用主模板为头文件实现，宽字符与 UTF 字符类型可直接使用构造、迭代、
 > 拼接/插入/删除、查找/子串、大小写/修剪、切分、流输入输出、`std::hash`
-> 与 `std::formatter` 等核心能力；旧代码中的 `cppString` 无需修改。
+> 与 `std::formatter` 等核心能力；旧代码中的 `CESL` 无需修改。
 > 新增 13 项断言（共 1604 项）。
 >
 
@@ -206,7 +225,7 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 >
 
 > **7.10.0** — adds `coloroutput.h` / `coloroutput.cpp`
-> (`cppstr::coloroutput`): high-level ANSI SGR output for console
+> (`CESL::coloroutput`): high-level ANSI SGR output for console
 > applications. Named colours, backgrounds, styles, 256-colour and truecolor
 > RGB helpers wrap text with a trailing reset; `NO_COLOR` / `FORCE_COLOR`
 > and a runtime switch disable colour cleanly, and a Windows helper enables
@@ -215,14 +234,14 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > assertions (1569 total).
 >
 > **7.10.0**：新增 `coloroutput.h` / `coloroutput.cpp`
-> （`cppstr::coloroutput`），面向命令行程序的高层 ANSI SGR 彩色输出。
+> （`CESL::coloroutput`），面向命令行程序的高层 ANSI SGR 彩色输出。
 > 命名颜色、背景、样式、256 色与真彩 RGB 帮助函数在文本两侧自动加上
 > SGR 前缀与复位；`NO_COLOR` / `FORCE_COLOR` 与运行时开关可干净地关闭
 > 颜色，Windows 下另有启用虚拟终端处理的辅助函数。它与负责剥离转义序列、
 > 计算显示宽度与对齐的 `ansi.h` 分工互补。新增 23 项断言（共 1569 项）。
 >
 
-> **7.9.0** — adds `translate.h` / `translate.cpp` (`cppstr::translate`): an
+> **7.9.0** — adds `translate.h` / `translate.cpp` (`CESL::translate`): an
 > offline, dictionary-driven translator. A hand-written Chinese/English table
 > (with the reverse direction derived from the same data) covers everyday
 > words, phrases and punctuation; longest-match segmentation, case-aware
@@ -232,14 +251,14 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > load/dump makes dictionaries easy to maintain. No network access is done by
 > the module itself. 34 new assertions (1546 total).
 >
-> **7.9.0**：新增 `translate.h` / `translate.cpp`（`cppstr::translate`），离线
+> **7.9.0**：新增 `translate.h` / `translate.cpp`（`CESL::translate`），离线
 > 词典驱动的翻译模块。手写中英词表（反向词条由同一份数据生成）覆盖日常词汇、
 > 短语与标点；最长匹配分词、拉丁文大小写匹配、按文字系统检测语言与合理空格
 > 规则让输出自然可读。自定义词典可支持任意语言对，可选的后端回调能转交在线
 > 服务，TSV 读写方便维护词典。模块本身不联网。新增 34 项断言（共 1546 项）。
 >
 
-> **7.8.0** — adds `markdown.h` / `markdown.cpp` (`cppstr::markdown`): a
+> **7.8.0** — adds `markdown.h` / `markdown.cpp` (`CESL::markdown`): a
 > dependency-free CommonMark-flavoured reader and renderer. Blocks cover ATX
 > headings, paragraphs, fenced code, block quotes, bullet / ordered lists,
 > GFM pipe tables and horizontal rules; inlines cover emphasis, strong
@@ -248,7 +267,7 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > a parsed WPS / Word document into the same block model, so document input
 > can flow straight into Markdown output. 36 new assertions (1512 total).
 >
-> **7.8.0**：新增 `markdown.h` / `markdown.cpp`（`cppstr::markdown`），无第三方
+> **7.8.0**：新增 `markdown.h` / `markdown.cpp`（`CESL::markdown`），无第三方
 > 依赖的 CommonMark 风格读写模块。块级支持 ATX 标题、段落、围栏代码、引用、
 > 无序 / 有序列表、GFM 管道表格与分隔线；行内支持强调、加粗、代码段、链接、
 > 图片、转义与软换行。文档可渲染为 HTML、规范化 Markdown 或纯文本。
@@ -256,7 +275,7 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > 流向 Markdown 输出。新增 36 项断言（共 1512 项）。
 >
 
-> **7.7.0** — adds `wpsword.h` / `wpsword.cpp` (`cppstr::wpsword`): read WPS
+> **7.7.0** — adds `wpsword.h` / `wpsword.cpp` (`CESL::wpsword`): read WPS
 > Writer / Word OOXML documents in memory or from disk. The reader handles the
 > ZIP central directory, stored and deflate entries, CRC-32 verification and
 > character entities; it extracts body paragraphs and tables in document
@@ -267,7 +286,7 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > throw `Invalid_Format` with a descriptive message. 42 new assertions
 > (1476 total).
 >
-> **7.7.0**：新增 `wpsword.h` / `wpsword.cpp`（`cppstr::wpsword`），支持在内存
+> **7.7.0**：新增 `wpsword.h` / `wpsword.cpp`（`CESL::wpsword`），支持在内存
 > 或从磁盘读取 WPS 文字 / Word 的 OOXML 文档。读取器覆盖 ZIP 中央目录、stored
 > 与 deflate 条目、CRC-32 校验和字符实体；按文档顺序提取正文段落与表格，
 > 保留粗体 / 斜体 / 下划线文本片段、标题 / 引用 / 列表 / 代码样式、制表符
@@ -335,7 +354,7 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 >   全局 locale 影响；空 `<v>` 不再静默读作 0 / 共享字符串索引 0。
 > 新增 11 项断言（共 1423 项）。
 >
-> **7.6.0** — adds `excel.h` / `excel.cpp` (`cppstr::excel`): a
+> **7.6.0** — adds `excel.h` / `excel.cpp` (`CESL::excel`): a
 > dependency-free Excel `.xlsx` module. Reads OOXML packages through an
 > in-house ZIP reader (stored + DEFLATE, central directory) and a minimal XML
 > layer — shared strings with rich-text runs, inline strings, numbers,
@@ -347,7 +366,7 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > `load` / `save` file wrappers. ZIP64 and encrypted packages are out of
 > scope. 38 new assertions (1412 total).
 >
-> **7.6.0**：新增 `excel.h` / `excel.cpp`（`cppstr::excel`）：无第三方依赖的
+> **7.6.0**：新增 `excel.h` / `excel.cpp`（`CESL::excel`）：无第三方依赖的
 > Excel `.xlsx` 模块。通过自研 ZIP 读取器（stored + DEFLATE、中央目录）与
 > 精简 XML 层读取 OOXML 包——共享字符串（含富文本片段）、内联字符串、数字、
 > 布尔、公式定义与缓存结果。写出最小 OOXML 包（内联字符串、stored ZIP
@@ -357,7 +376,7 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > `write_rows` 的 CSV 导入导出与 `load` / `save` 文件接口。不支持 ZIP64
 > 与加密包。新增 38 项断言（共 1412 项）。
 >
-> **7.5.1** — expands `cppstr::strcct` with 12 more concepts and matching
+> **7.5.1** — expands `CESL::strcct` with 12 more concepts and matching
 > `is_*_v` traits (no new module or files): finer character classifications
 > (`wide_char_type`, `unicode_unit_type`, `plain_char_type`), container
 > protocols (`indexable_string`, `resizable_string`, `clearable_string`,
@@ -365,21 +384,21 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > conversion semantics (`owning_string`, `c_string_like`,
 > `string_constructible_from<S, T>`), plus a constrained `is_empty(s)`
 > helper (constexpr for literals and views). `c_string_like` deliberately
-> accepts `cppString` through its explicit `operator const char*()`. 80 new
+> accepts `CESL` through its explicit `operator const char*()`. 80 new
 > compile-time `static_assert`s and 5 runtime assertions (1374 runtime
 > assertions total).
 >
-> **7.5.1**：`cppstr::strcct` 扩充 12 个概念与配套 `is_*_v` 变量模板（不新增
+> **7.5.1**：`CESL::strcct` 扩充 12 个概念与配套 `is_*_v` 变量模板（不新增
 > 模块或文件）：更细的字符分类（`wide_char_type`、`unicode_unit_type`、
 > `plain_char_type`）、容器协议（`indexable_string`、`resizable_string`、
 > `clearable_string`、`substring_provider`、`findable_string`、
 > `plus_assignable`）与所有权/转换语义（`owning_string`、`c_string_like`、
 > `string_constructible_from<S, T>`），另加受约束的 `is_empty(s)` 工具
-> （字面量与视图可用于编译期）。`c_string_like` 刻意接受 `cppString` 的
+> （字面量与视图可用于编译期）。`c_string_like` 刻意接受 `CESL` 的
 > 显式 `operator const char*()`。新增 80 项编译期 `static_assert` 与 5 项
 > 运行期断言（运行期断言共 1374 项）。
 >
-> **7.5.0** — adds `strcct.h` / `strcct.cpp` (`cppstr::strcct`), the
+> **7.5.0** — adds `strcct.h` / `strcct.cpp` (`CESL::strcct`), the
 > "stringconcept" module: compile-time concepts describing string-like types
 > (`char_type`, `byte_char_type`, `byte_range`, `string_like`,
 > `string_object_like`, `string_view_like`, `appendable`, `stream_outputable`,
@@ -389,12 +408,12 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > (join any number of `string_like` parts), `join` (with a separator),
 > `to_view` (read-only `std::string_view`, trailing NUL of a literal dropped)
 > and `byte_size`. Works with `std::string`, `std::string_view`,
-> `cppString`, `std::vector<char>`, `std::array<char, N>` and string
+> `CESL`, `std::vector<char>`, `std::array<char, N>` and string
 > literals; `std::wstring` / wide characters are deliberately outside the
 > byte-oriented domain. 63 new checks: 49 compile-time `static_assert`s and
 > 14 runtime assertions (1369 runtime assertions total).
 >
-> **7.5.0**：新增 `strcct.h` / `strcct.cpp`（`cppstr::strcct`），即
+> **7.5.0**：新增 `strcct.h` / `strcct.cpp`（`CESL::strcct`），即
 > "stringconcept" 模块：描述字符串类类型的编译期概念（`char_type`、
 > `byte_char_type`、`byte_range`、`string_like`、`string_object_like`、
 > `string_view_like`、`appendable`、`stream_outputable`、`stream_inputable`、
@@ -402,14 +421,14 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > `is_string_view_like_v` 等）与别名 `char_t`，以及由概念约束的运行期
 > 泛型工具——`concat`（拼接任意多个 `string_like` 实参）、`join`（带分隔符）、
 > `to_view`（只读 `std::string_view`，字面量末尾 NUL 不计入）与 `byte_size`。
-> 支持 `std::string`、`std::string_view`、`cppString`、`std::vector<char>`、
+> 支持 `std::string`、`std::string_view`、`CESL`、`std::vector<char>`、
 > `std::array<char, N>` 与字符串字面量；`std::wstring` 等宽字符类型刻意
 > 排除在字节域之外。新增 63 项检查：49 项编译期 `static_assert` 与 14 项运行期
 > 断言（运行期断言共 1369 项）。
 >
 > **7.4.0** — adds `<cppString/langcvt/ccvt.h>`, `<cppString/langcvt/cppcvt.h>`,
 > `<cppString/langcvt/rustcvt.h>` and `<cppString/langcvt/c#cvt.h>`
-> (`cppstr::ccvt`, `cppstr::cppcvt`, `cppstr::rustcvt`, `cppstr::csharpcvt`).
+> (`CESL::ccvt`, `CESL::cppcvt`, `CESL::rustcvt`, `CESL::csharpcvt`).
 > Each adapter writes the source to a unique temporary file, compiles it with
 > the first available driver (cc / gcc / clang / cl, c++ / g++ / clang++ / cl,
 > rustc, csc / mcs — including the .NET Framework install path on Windows) and
@@ -420,14 +439,14 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 >
 > **7.4.0**：新增 `<cppString/langcvt/ccvt.h>`、`<cppString/langcvt/cppcvt.h>`、
 > `<cppString/langcvt/rustcvt.h>` 与 `<cppString/langcvt/c#cvt.h>`
-> （`cppstr::ccvt`、`cppstr::cppcvt`、`cppstr::rustcvt`、`cppstr::csharpcvt`）。
+> （`CESL::ccvt`、`CESL::cppcvt`、`CESL::rustcvt`、`CESL::csharpcvt`）。
 > 每个适配器把源码写入唯一临时文件，用首个可用的编译器驱动（cc / gcc / clang / cl、
 > c++ / g++ / clang++ / cl、rustc、csc / mcs——Windows 上额外探测 .NET Framework
 > 安装路径）编译并运行产物；编译失败通过返回的 `Result` 携带诊断信息。`langcvt`
 > 同时公开共享管线（`temp_workspace`、`is_msvc_driver`、`compile_and_run`）。
 > 新增 17 项断言（共 1356 项）。
 >
-> **7.3.0** — adds `algorithm.h` / `algorithm.cpp` (`cppstr::algorithm`):
+> **7.3.0** — adds `algorithm.h` / `algorithm.cpp` (`CESL::algorithm`):
 > Knuth-Morris-Pratt and Rabin-Karp substring search, std-style
 > next/prev permutation and anagram test, UTF-8-aware longest common
 > subsequence and common prefix/suffix, sliding-window longest unique run,
@@ -435,7 +454,7 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > Roman numerals, run-length encoding and a Boyer-Moore majority vote.
 > 47 new assertions (1339 total).
 >
-> **7.3.0**：新增 `algorithm.h` / `algorithm.cpp`（`cppstr::algorithm`）：
+> **7.3.0**：新增 `algorithm.h` / `algorithm.cpp`（`CESL::algorithm`）：
 > KMP 与 Rabin-Karp 子串搜索、std 风格的下一个/上一个排列与变位词判断、
 > UTF-8 感知的最长公共子序列与公共前缀/后缀、滑动窗口最长无重复段、
 > 行排序（忽略大小写/降序/去重）、字节循环左移、罗马数字、游程编码与
@@ -463,53 +482,53 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > 版本段）。本地测试套件新增 1 项预发布感知的版本断言（共 1292 项）。
 >
 > **7.1.1** — moves the four `langcvt` public headers from `include/langcvt/`
-> to `include/cppString/langcvt/`, so the standard include spelling is
+> to `include/CESL/String/langcvt/`, so the standard include spelling is
 > `<cppString/langcvt/pycvt.h>` (and likewise for `langcvt.h`, `Javacvt.h` and
 > `jscvt.h`). No API or behavior changes; the test count stays at 1291.
 >
 > **7.1.1**：将四个 `langcvt` 公开头文件从 `include/langcvt/` 移到
-> `include/cppString/langcvt/`，统一使用标准写法
+> `include/CESL/String/langcvt/`，统一使用标准写法
 > `<cppString/langcvt/pycvt.h>`（`langcvt.h`、`Javacvt.h`、`jscvt.h` 同理）。
 > API 与行为不变，断言数仍为 1291 项。
 >
 > **7.1.0** — adds a new public header group `langcvt/` with `langcvt.h`,
-> `pycvt.h`, `Javacvt.h` and `jscvt.h`. `cppstr::pycvt`, `cppstr::javacvt` and
-> `cppstr::jscvt` execute Python, Java and JavaScript source code, returning a
-> `cppstr::langcvt::Result` with exit code, stdout, stderr, `started` and
+> `pycvt.h`, `Javacvt.h` and `jscvt.h`. `CESL::pycvt`, `CESL::javacvt` and
+> `CESL::jscvt` execute Python, Java and JavaScript source code, returning a
+> `CESL::langcvt::Result` with exit code, stdout, stderr, `started` and
 > `timed_out`. Source text is passed to `exec::invoke()` as an argv element —
 > never through a shell — and Java uses the Java 11+ single-file source
 > launcher. 12 new assertions (1291 total).
 >
 > **7.1.0**：新增公开头文件组 `langcvt/`，包含 `langcvt.h`、`pycvt.h`、
-> `Javacvt.h` 与 `jscvt.h`。`cppstr::pycvt`、`cppstr::javacvt` 与
-> `cppstr::jscvt` 可执行 Python、Java 与 JavaScript 源码，返回包含退出码、
+> `Javacvt.h` 与 `jscvt.h`。`CESL::pycvt`、`CESL::javacvt` 与
+> `CESL::jscvt` 可执行 Python、Java 与 JavaScript 源码，返回包含退出码、
 > 标准输出、标准错误、`started` 与 `timed_out` 的
-> `cppstr::langcvt::Result`。源码通过 `exec::invoke()` 作为 argv 参数传递，
+> `CESL::langcvt::Result`。源码通过 `exec::invoke()` 作为 argv 参数传递，
 > 不经过 shell；Java 使用 Java 11+ 单文件源码启动方式。新增 12 项断言（共 1291 项）。
 >
 > **7.0.0** — breaking API change: every public symbol now lives in `cppstr`;
 > the former short namespace and any compatibility alias are gone. Headers,
 > implementations, the test harness, examples and documentation were updated
-> consistently. Migrate by using `cppstr::cppString` and qualifying helpers as
-> `cppstr::*`. No files or assertions were added (1279 total).
+> consistently. Migrate by using `CESL::cppString` and qualifying helpers as
+> `CESL::*`. No files or assertions were added (1279 total).
 >
 > **7.0.0**：破坏性 API 变更：所有公开符号现统一位于 `cppstr`，旧短命名空间及
 > 兼容别名均已移除。头文件、实现、测试、示例与文档全部同步更新。升级时使用
-> `cppstr::cppString`，辅助模块以 `cppstr::*` 限定。未新增文件或断言（共 1279 项）。
+> `CESL::cppString`，辅助模块以 `CESL::*` 限定。未新增文件或断言（共 1279 项）。
 >
-> **6.1.0** — adds `csurl.h` / `csurl.cpp` (`cppstr::csurl`), a small synchronous
+> **6.1.0** — adds `csurl.h` / `csurl.cpp` (`CESL::csurl`), a small synchronous
 > HTTP/HTTPS client for reading web pages and APIs. Windows uses the built-in
 > WinHTTP API (HTTP + HTTPS); other platforms use a compact POSIX socket client
 > over HTTP. There is no curl and no third-party dependency. URL parsing reuses
-> `cppstr::url`; `get()` returns a `Response` (status / body / content-type / final
+> `CESL::url`; `get()` returns a `Response` (status / body / content-type / final
 > URL / error) and never throws on transport failure, while `fetch()` returns
 > the body on 2xx or throws. Redirects, timeouts, a body cap and a custom
 > user-agent are supported. 21 new assertions (1279 total).
 >
-> **6.1.0**：新增 `csurl.h` / `csurl.cpp`（`cppstr::csurl`），用于读取网页与调用 API
+> **6.1.0**：新增 `csurl.h` / `csurl.cpp`（`CESL::csurl`），用于读取网页与调用 API
 > 的轻量同步 HTTP/HTTPS 客户端。Windows 使用系统内置 WinHTTP（HTTP + HTTPS），
 > 其他平台使用精简的 POSIX socket 客户端（HTTP）。不依赖 curl 或任何第三方库。
-> URL 解析复用 `cppstr::url`；`get()` 返回 `Response`（状态码 / 正文 / Content-Type /
+> URL 解析复用 `CESL::url`；`get()` 返回 `Response`（状态码 / 正文 / Content-Type /
 > 最终 URL / 错误），传输失败不抛异常；`fetch()` 在 2xx 时返回正文，否则抛异常。
 > 支持重定向、超时、正文大小上限与自定义 User-Agent。新增 21 项断言（共 1279 项）。
 >
@@ -533,8 +552,8 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > 断言与辅助宏。所有宏自包含，无 `macro.cpp`、无额外链接依赖。新增 49 项断言
 > （共 1258 项）。
 >
-> **5.7.0** — adds `toml.h` / `toml.cpp` (`cppstr::toml`), a TOML 1.0 core-subset
-> reader and deterministic writer built on the existing `cppstr::json::Value` tree.
+> **5.7.0** — adds `toml.h` / `toml.cpp` (`CESL::toml`), a TOML 1.0 core-subset
+> reader and deterministic writer built on the existing `CESL::json::Value` tree.
 > It handles comments, bare / quoted / dotted keys, `[table]` headers, basic /
 > literal / multiline strings (including unicode escapes), decimal / hex /
 > octal / binary integers, floats, `inf` / `nan`, booleans, arrays and inline
@@ -542,7 +561,7 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > and integers beyond double precision are refused rather than silently rounded.
 > 57 new assertions (1209 total).
 >
-> **5.7.0**：新增 `toml.h` / `toml.cpp`（`cppstr::toml`），基于已有 `cppstr::json::Value`
+> **5.7.0**：新增 `toml.h` / `toml.cpp`（`CESL::toml`），基于已有 `CESL::json::Value`
 > 数据模型实现 TOML 1.0 核心子集的解析与确定性序列化。支持注释、裸键 /
 > 引号键 / 点分键、`[table]` 表头、基本 / 字面 / 多行字符串（含 unicode 转义）、
 > 十进制 / 十六进制 / 八进制 / 二进制整数、浮点数、`inf` / `nan`、布尔、
@@ -569,10 +588,10 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 >
 > **5.6.7**：修复 5.6.6 遗留缺陷：`startsWith` / `endsWith` 在前缀或后缀长于原串时抛 `Invalid_Argument`（char 重载对空串也抛异常），与标准字符串语义相反，调用方极易误触发。 新增 8 项回归断言（共 1143 项）。
 >
-> **5.6.6** — fixes inherited from 5.6.5: `cppString::at` / `substr` leaked `std::out_of_range` from the underlying string while every other range-checked API in the library throws `cppstr::Index_Out_Of_Range`.
+> **5.6.6** — fixes inherited from 5.6.5: `cppString::at` / `substr` leaked `std::out_of_range` from the underlying string while every other range-checked API in the library throws `CESL::Index_Out_Of_Range`.
 > 3 regression assertions were added (1135 total).
 >
-> **5.6.6**：修复 5.6.5 遗留缺陷：`cppString::at` / `substr` 把底层字符串的 `std::out_of_range` 直接抛给调用方，而库内其它越界接口统一抛 `cppstr::Index_Out_Of_Range`。 新增 3 项回归断言（共 1135 项）。
+> **5.6.6**：修复 5.6.5 遗留缺陷：`cppString::at` / `substr` 把底层字符串的 `std::out_of_range` 直接抛给调用方，而库内其它越界接口统一抛 `CESL::Index_Out_Of_Range`。 新增 3 项回归断言（共 1135 项）。
 >
 > **5.6.5** — fixes inherited from 5.6.4: `utf8::sub(s, start, len)` tested `start + len > count`; an enormous length wrapped the addition, bypassed the bounds check and produced a wrong substring instead of the documented `Index_Out_Of_Range`.
 > 3 regression assertions were added (1132 total).
@@ -611,23 +630,23 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > 拒绝 `/01`、`/00` 这类带前导零的掩码；同时修正 `csv::parse` 头文件注释，
 > 明确引号字段内的 CRLF 是原样保留的。新增 17 项回归断言（共 1120 项）。
 >
-> **5.6.0** — the published tree is split into `include/cppString/*.h`
+> **5.6.0** — the published tree is split into `include/CESL/String/*.h`
 > (headers only — the only thing users include) and `src/*.cpp`
-> (implementations, never installed). `cppstr::exec` gains `execute(command)` /
+> (implementations, never installed). `CESL::exec` gains `execute(command)` /
 > `execute(Actuator, command)`, returning a bool, and `getExecResult(command)` /
 > `getExecResult(Actuator, command)`, returning the merged execution transcript.
 > The default actuator is cmd.exe on Windows (/bin/sh on POSIX). C++ forbids a
 > defaulted parameter in front of a non-defaulted one, so two overloads keep the
 > actuator-first calling style. 14 new assertions (1103 total).
 >
-> **5.6.0**：发布目录拆分为 `include/cppString/*.h`（只放头文件，用户只需包含它）
-> 与 `src/*.cpp`（实现文件，不安装）。`cppstr::exec` 新增 `execute(command)` /
+> **5.6.0**：发布目录拆分为 `include/CESL/String/*.h`（只放头文件，用户只需包含它）
+> 与 `src/*.cpp`（实现文件，不安装）。`CESL::exec` 新增 `execute(command)` /
 > `execute(Actuator, command)` 返回 bool，以及 `getExecResult(command)` /
 > `getExecResult(Actuator, command)` 返回合并后的执行过程输出。默认执行器在
 > Windows 为 cmd.exe（POSIX 为 /bin/sh）；因 C++ 不允许默认参数位于非默认参数
 > 之前，改用两个重载保留「执行器在前」的调用方式。新增 14 项断言（共 1103 项）。
 >
-> **5.5.0** — adds `exec.h` / `exec.cpp` (`cppstr::exec`): execute external
+> **5.5.0** — adds `exec.h` / `exec.cpp` (`CESL::exec`): execute external
 > commands and capture raw stdout, stderr and the exit code. `run` / `cmd` /
 > `powershell` go through a shell, `invoke(argv)` starts a program directly.
 > `Options` covers shell choice, working directory, timeout (on Windows a job
@@ -635,7 +654,7 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > `capture`, `exists`, `quote` and `build_command`. No third-party dependency,
 > 21 new assertions (1089 total).
 >
-> **5.5.0**：新增 `exec.h` / `exec.cpp`（`cppstr::exec`），用于执行 cmd / PowerShell /
+> **5.5.0**：新增 `exec.h` / `exec.cpp`（`CESL::exec`），用于执行 cmd / PowerShell /
 > shell 命令并捕获原始 stdout、stderr 与退出码。`run` / `cmd` / `powershell` 经
 > shell 执行，`invoke(argv)` 不经 shell 直接启动程序；`Options` 支持选择 shell、
 > 工作目录、超时（Windows 用 Job Object 终止整棵进程树）与 stderr 合并，
@@ -655,7 +674,7 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > CRLF 被折叠成 LF、空行往返不一致，以及 `datetime::duration` /
 > `relative` 在 `INT64_MIN` 下的有符号溢出。新增 23 项回归断言（共 1068 项）。
 >
-> **5.4.1** — all library sources now live in `include/cppString/`; CMake
+> **5.4.1** — all library sources now live in `include/CESL/String/`; CMake
 > install/export rules and a sample vcpkg portfile were added; the export macro
 > no longer hardcodes `__declspec` (so non-MSVC toolchains work), include guards
 > use project-owned identifiers and every file carries an SPDX header. The
@@ -664,14 +683,14 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 > `ljust / rjust / repeat`, `validate::is_slug / is_ipv4_cidr`.
 > Source provenance: [ORIGINALITY.md](ORIGINALITY.md).
 >
-> **5.4.1**：库源码统一移入 `include/cppString/`；新增 CMake 安装/导出与 vcpkg
+> **5.4.1**：库源码统一移入 `include/CESL/String/`；新增 CMake 安装/导出与 vcpkg
 > 端口示例；修正跨平台导出宏、include guard 与 SPDX 版权头；日期换算算法独立重写。
 > 新增函数（不新增模块）：UTF-8 BOM 处理、左右对齐与重复、slug / IPv4 CIDR 校验。
 > 源码来源说明见 `ORIGINALITY.md`。
 
 ## Features
 
-### Core class — `cppstr::cppString` (`cppString.h`)
+### Core class — `CESL::cppString` (`cppString.h`)
 
 - Full `std::string` parity interface: `append` / `insert` / `erase` / `assign` /
   `resize` / `compare` / `rfind` / `find_first_of` / `find_first_not_of` / `substr` …
@@ -683,20 +702,20 @@ std::basic_string_view 构造；完整的观测器（`size`/`empty`/`data`/`at`�
 - Typed exception hierarchy (`String_Error`, `Invalid_Argument`,
   `Index_Out_Of_Range`, `Empty_String`, `Invalid_Conversion`, `Invalid_Operation`)
 
-### `utf8.h` — `cppstr::utf8`
+### `utf8.h` — `CESL::utf8`
 
 Strict validation (rejects truncation, overlongs, surrogates, > U+10FFFF),
 codepoint-length, char-indexed substring, per-character split, codepoint
 encode/decode, char-aware reverse, terminal `display_width` (CJK = 2 columns),
 plus `truncate_by_width` / `pad_by_width` that never split a character.
 
-### `coding.h` — `cppstr::coding`
+### `coding.h` — `CESL::coding`
 
 Base64 / Base32 / Base58 (Bitcoin alphabet) / Base64URL (RFC 4648), hex,
 binary, octal, URL percent-encoding, integer radix 2–36, ROT13 / Caesar
 cipher, Morse code.
 
-### `json.h` — `cppstr::json`
+### `json.h` — `CESL::json`
 
 Full JSON (RFC 8259): a `Value` variant type (null / bool / number / string /
 array / object, insertion-ordered objects), a strict recursive-descent
@@ -705,7 +724,7 @@ pretty-printed form. Round-trip safe: `parse(x.dump()) == x`.
 Also RFC 6901 JSON Pointer (`pointer` / `set_pointer`), RFC 7386 JSON
 Merge Patch (`merge`) and RFC 6902 JSON Patch (`patch`, all six operations).
 
-### `csv.h` — `cppstr::csv`
+### `csv.h` — `CESL::csv`
 
 Full RFC 4180 documents: `Document` with an optional header row, named
 column access, `parse` (quoted separators, doubled quotes, embedded
@@ -714,21 +733,21 @@ auto-detection, and `write` with configurable quoting and line endings. Extends 
 `csv::escape` / `csv::split` helpers in `method.h`. `to_json` / `from_json`
 convert between documents and JSON object/array forms (lossless round trip).
 
-### `ini.h` — `cppstr::ini`
+### `ini.h` — `CESL::ini`
 
 INI / configuration files: ordered sections and keys, `;` / `#` comments
 (including inline), quoted values with escapes, typed getters
 (`get_int` / `get_double` / `get_bool`), `set` / `erase` / `erase_section`,
 and a `dump` serializer. The unnamed global section uses `*_global` helpers.
 
-### `csurl.h` — `cppstr::csurl`
+### `csurl.h` — `CESL::csurl`
 
 Small synchronous web reader with no curl and no third-party dependency.
 `get(url, options)` returns a `Response` with `status`, `body`, `content_type`,
 `final_url` and `error`; transport problems produce `status == 0` and a
 non-empty `error()` rather than an exception. `fetch(url, options)` returns
 the body for 2xx responses and throws `Invalid_Operation` otherwise. URLs are
-parsed with `cppstr::url`; only http/https are accepted, malformed URLs or options
+parsed with `CESL::url`; only http/https are accepted, malformed URLs or options
 throw `Invalid_Argument`. Redirects, per-operation timeout, a body byte cap
 and a custom user-agent are configurable via `Options`. Windows uses the
 system WinHTTP API (HTTP + HTTPS, https detected by `supports_https()`);
@@ -748,9 +767,9 @@ and `CPPSTRING_VERSION_AT_LEAST` / `LESS_THAN` / `EQ` for `#if` and
 (`CPPSTRING_COUNT_OF`, `CPPSTRING_STATIC_ASSERT`, `CPPSTRING_ASSERT_ALWAYS`,
 `CPPSTRING_LIT`). No `macro.cpp` exists — include the header and go.
 
-### `toml.h` — `cppstr::toml`
+### `toml.h` — `CESL::toml`
 
-TOML 1.0 core subset on top of `cppstr::json::Value`: `parse` reads comments,
+TOML 1.0 core subset on top of `CESL::json::Value`: `parse` reads comments,
 bare / quoted / dotted keys, `[table]` headers, basic / literal / multiline
 strings, decimal / hex / octal / binary integers, floats, booleans, arrays
 and inline tables; `dump` emits a deterministic document that preserves key
@@ -758,14 +777,14 @@ insertion order across a round trip. Malformed input throws `Invalid_Format`
 with line and byte position, out-of-range numbers throw `Invalid_Conversion`.
 Date-time literals are preserved as strings and array-of-tables is rejected.
 
-### `url.h` — `cppstr::url`
+### `url.h` — `CESL::url`
 
 RFC 3986 URI handling: `Url` parses and rebuilds scheme / userinfo / host /
 port / path / query / fragment (including IPv6 authorities), exposes decoded
 query parameters, and resolves relative references with `resolve()`
 (dot-segment removal included). `encode` / `decode` wrap percent-encoding.
 
-### `unicode.h` — `cppstr::unicode`
+### `unicode.h` — `CESL::unicode`
 
 Code-point level internationalization: `fold_case` (ASCII, Latin-1,
 Latin Extended-A, Greek, Cyrillic), `to_fullwidth` / `to_halfwidth`,
@@ -773,7 +792,7 @@ Latin Extended-A, Greek, Cyrillic), `to_fullwidth` / `to_halfwidth`,
 and `decompose` / `compose` (NFD-like / NFC-like for precomposed Latin).
 Curated tables, not a full UCD implementation.
 
-### `fmt.h` — `cppstr::fmt`
+### `fmt.h` — `CESL::fmt`
 
 Type-safe `format("{} / {1} / {{escaped}}", ...)` with positional and indexed
 arguments, alignment / fill / zero-padding, integer bases (`d`, `x`, `X`, `b`,
@@ -781,15 +800,15 @@ arguments, alignment / fill / zero-padding, integer bases (`d`, `x`, `X`, `b`,
 precision (UTF-8 aware). Bad syntax or a mismatched spec throws a typed
 exception. Argument conversion is header-only; parsing lives in the library.
 
-### `ansi.h` — `cppstr::ansi`
+### `ansi.h` — `CESL::ansi`
 
 Terminal escape-sequence helpers: `strip`, `has_ansi`, `visible_width`
 (CJK-aware), width-based `truncate` / `pad` that preserve SGR codes, and
 `style` / `fg` / `rgb` / `bold` / `underline` / `inverse` / `reset` builders.
 
-### `binary.h` — `cppstr::binary`
+### `binary.h` — `CESL::binary`
 
-Raw byte parsing built around `cppstr::String` buffers (embedded NUL bytes are
+Raw byte parsing built around `CESL::String` buffers (embedded NUL bytes are
 safe). `to_hex` / `from_hex` (with `0x`, `:` and whitespace tolerant input),
 `to_bits` / `from_bits`, a classic `hex_dump` with ASCII sidebar, `printable`,
 bit-level helpers (`get_bit` / `set_bit` / `popcount` / `reverse_bits`,
@@ -803,13 +822,13 @@ either byte order (per-call override supported), `peek` / `bytes` / `rest`,
 Out-of-bounds reads throw `Index_Out_Of_Range`, malformed data throws
 `Invalid_Conversion`.
 
-原始字节解析，缓冲区用 `cppstr::String`（可含 `\0`）：hex / bit 文本互转、
+原始字节解析，缓冲区用 `CESL::String`（可含 `\0`）：hex / bit 文本互转、
 `hex_dump`、可见化、位运算与字节序交换、模式查找与切片、二进制文件读写。
 `Reader` 提供大小端整数 / 浮点、varint / svarint、C 字符串、行读取、
 签名匹配、对齐与越界检查；`Writer` 可链式写回，`pack<T>()` 打包单个值。
 越界抛 `Index_Out_Of_Range`，格式错误抛 `Invalid_Conversion`。
 
-### `file.h` — `cppstr::file`
+### `file.h` — `CESL::file`
 
 Full file-system layer on top of `std::filesystem` (UTF-8 paths survive the
 round trip). Queries: `exists` / `is_regular_file` / `is_directory` /
@@ -833,28 +852,28 @@ fnv1a64). Queries never throw; filesystem failures are reported as
 以及复用 checksum 模块的文件哈希。查询函数不抛异常；文件系统错误统一为
 `Invalid_Operation`（生命周期类函数返回 `false`）。
 
-### `regex.h` — `cppstr::regex`
+### `regex.h` — `CESL::regex`
 
-`cppString`-friendly ECMAScript regular expressions (POSIX ERE grammar is
+`CESL`-friendly ECMAScript regular expressions (POSIX ERE grammar is
 available via `Option::extended`). `escape` quotes metacharacters;
 `is_match` / `search` / `match` / `find_all` / `count` cover matching, with
 `Match` exposing the whole match, byte offset, length and numbered capture
 groups. `replace` / `replace_all` expand `$0..$9`, `${n}`, `$&`, `$$` and
 `\1`-style references, plus a callback overload; `split` preserves trailing
 empty fields. `Option::icase` enables case-insensitive matching. Use the fully
-qualified `cppstr::regex::` prefix if you also have `using namespace std;`.
+qualified `CESL::regex::` prefix if you also have `using namespace std;`.
 Invalid patterns throw `Invalid_Argument`, a bad group reference throws
 `Invalid_Format`, and a bad group index throws `Index_Out_Of_Range`.
 
-面向 `cppString` 的 ECMAScript 正则封装（也可用 `Option::extended` 切换 POSIX
+面向 `CESL` 的 ECMAScript 正则封装（也可用 `Option::extended` 切换 POSIX
 ERE 语法）：`escape` 转义元字符；`is_match` / `search` / `match` / `find_all` /
 `count` 做匹配，`Match` 提供完整匹配、字节偏移、长度与编号捕获组；`replace` /
 `replace_all` 支持 `$1`、`${1}`、`$&`、`$$`、`\1` 反向引用及回调重载；
 `split` 保留尾部空字段；`Option::icase` 忽略大小写。无效正则抛
 `Invalid_Argument`，无效组引用抛 `Invalid_Format`，组下标越界抛
-`Index_Out_Of_Range`。与 `std::regex` 同名，建议始终写 `cppstr::regex::` 全限定。
+`Index_Out_Of_Range`。与 `std::regex` 同名，建议始终写 `CESL::regex::` 全限定。
 
-### `datetime.h` — `cppstr::datetime`
+### `datetime.h` — `CESL::datetime`
 
 Timezone-aware date/time on the proleptic Gregorian calendar, with no
 time-zone database dependency. `DateTime` carries date, time, milliseconds
@@ -879,7 +898,7 @@ Unix 时间戳互转（支持 1970 年以前），另有闰年、月天数、星
 日期加减与差值、`utc_now` / `local_now` / `unix_now`、相对时间与时长格式化。
 无效日期抛 `Invalid_Conversion`，越界时区偏移抛 `Invalid_Argument`。
 
-### `exec.h` — `cppstr::exec`
+### `exec.h` — `CESL::exec`
 
 Run external commands and capture raw stdout / stderr plus the exit code.
 `run` / `cmd` / `powershell` go through a shell (cmd.exe, PowerShell via
@@ -930,7 +949,7 @@ true）；`getExecResult(command)` 返回合并了 stderr 的完整执行过程�
 **安全提示**：不要把不可信输入拼进 shell 命令，应改用 `invoke()` 传 argv。
 捕获内容是原始字节：Windows 控制台程序通常输出系统 OEM 代码页而非 UTF-8。
 
-### `cppString/langcvt/` — `cppstr::pycvt` / `cppstr::javacvt` / `cppstr::jscvt` and friends
+### `cppString/langcvt/` — `CESL::pycvt` / `CESL::javacvt` / `CESL::jscvt` and friends
 
 Public headers: `<cppString/langcvt/langcvt.h>`, `<cppString/langcvt/pycvt.h>`,
 `<cppString/langcvt/Javacvt.h>`, `<cppString/langcvt/jscvt.h>`,
@@ -938,7 +957,7 @@ Public headers: `<cppString/langcvt/langcvt.h>`, `<cppString/langcvt/pycvt.h>`,
 `<cppString/langcvt/rustcvt.h>` and `<cppString/langcvt/c#cvt.h>`. They live under
 the same `cppString/` include root as every other header, so adding only
 `<prefix>/include` to the include path is enough. All adapters return
-`cppstr::langcvt::Result`, an alias of `cppstr::exec::Result`, so callers get
+`CESL::langcvt::Result`, an alias of `CESL::exec::Result`, so callers get
 `exit_code`, `out`, `err`, `started`, `timed_out`, `ok()` and `output()`.
 `eval()` is the throw-on-failure variant that returns stdout only.
 
@@ -969,7 +988,7 @@ interpolated into a shell command, so quotes and newlines survive unchanged.
 A missing interpreter is reported through `Result`, not by throwing.
 
 ```cpp
-#include <cppString/langcvt/pycvt.h>
+#include <CESL/String/langcvt/pycvt.h>
 
 cppstr::pycvt::Options options;
 options.timeout = std::chrono::seconds{ 5 };
@@ -980,8 +999,8 @@ if (result.ok())
 
 公开头文件为 `<cppString/langcvt/langcvt.h>`、`<cppString/langcvt/pycvt.h>`、`<cppString/langcvt/Javacvt.h>`、
 `<cppString/langcvt/jscvt.h>`、`<cppString/langcvt/ccvt.h>`、`<cppString/langcvt/cppcvt.h>`、
-`<cppString/langcvt/rustcvt.h>` 与 `<cppString/langcvt/c#cvt.h>`。适配器统一返回 `cppstr::langcvt::Result`（即
-`cppstr::exec::Result` 的别名），可读取退出码、stdout、stderr、`started`、
+`<cppString/langcvt/rustcvt.h>` 与 `<cppString/langcvt/c#cvt.h>`。适配器统一返回 `CESL::langcvt::Result`（即
+`CESL::exec::Result` 的别名），可读取退出码、stdout、stderr、`started`、
 `timed_out`，并调用 `ok()` / `output()`；`eval()` 只返回 stdout，失败时抛异常。
 
 - `pycvt`：执行 `<interpreter> -c <code>`，可附加参数；自动选择 `python3` / `python`。
@@ -1002,18 +1021,18 @@ if (result.ok())
 源码始终作为 argv 参数经 `exec::invoke()` 传递，不拼接进 shell 命令，引号与换行
 不会被破坏。解释器缺失通过 `Result` 报告，不抛异常。
 
-### `table.h` — `cppstr::table`
+### `table.h` — `CESL::table`
 
 ASCII table rendering with per-column alignment. Column widths use
 `utf8::display_width`, so CJK text stays aligned in a terminal.
 
-### `argparse.h` — `cppstr::ArgParser`
+### `argparse.h` — `CESL::ArgParser`
 
 Small command-line parser: `--long` / `-s` options, `--key=value`, combined
 short flags (`-abc`), `--` terminator, positionals and an auto-generated
 `help()` text.
 
-### `method.h` — `cppstr::`
+### `method.h` — `CESL::`
 
 Everyday text tools: `join`, `split_lines`, `split_by_any`, `pad_left/right`,
 `center`, `capitalize`, `title_case`, `swap_case`, `snake/kebab/camel/pascal
@@ -1028,31 +1047,31 @@ case-insensitive `icontains` / `istarts_with` / `iends_with`,
 `json::escape/unescape`, `csv::escape/split`, `html::escape/unescape`,
 plus simple file I/O (`read_file` / `read_lines` / `write_file`).
 
-### `path.h` — `cppstr::path`
+### `path.h` — `CESL::path`
 
 Pure-string path handling (no filesystem access, normalized to `/`):
 `join`, `normalize` (drive letters, UNC, `.`, `..`), `filename`, `stem`,
 `extension`, `parent`, `is_absolute`, `relative`.
 
-### `checksum.h` — `cppstr::checksum`
+### `checksum.h` — `CESL::checksum`
 
 CRC-32 (compile-time table), FNV-1a 64, Adler-32, MD5 (legacy, cache keys
 only), SHA-256 and HMAC-SHA-256 — raw bytes and hex forms.
 
-### `validate.h` — `cppstr::validate`
+### `validate.h` — `CESL::validate`
 
 `is_ipv4`, `is_ipv6` (with `::` compression and embedded IPv4 tails),
 `is_email`, `is_uuid`, `is_url`, `is_mac_address`, `is_hex_color`,
 `is_luhn`, `is_ascii`, `is_strong_password`, `is_iban` (mod-97),
 `is_jwt`, `is_base64`, `is_hostname`, `is_json`, `is_date` (calendar-valid).
 
-### `semver.h` — `cppstr::semver`
+### `semver.h` — `CESL::semver`
 
 Strict semver 2.0.0 validation and precedence comparison
 (numeric identifiers, prerelease rules, build metadata ignored),
 plus `bump_major` / `bump_minor` / `bump_patch`.
 
-### `algorithm.h` — `cppstr::algorithm`
+### `algorithm.h` — `CESL::algorithm`
 
 Classic string & sequence algorithms (byte-level unless noted; nothing here
 duplicates `method.h`):
@@ -1070,13 +1089,13 @@ duplicates `method.h`):
   `run_length_decode`, and the Boyer-Moore `majority_byte` vote.
 
 ```cpp
-#include <cppString/algorithm.h>
+#include <CESL/String/algorithm.h>
 
 const auto hits = cppstr::algorithm::kmp_find_all("aabaab", "aab");
 // hits == { 0, 3 }
 ```
 
-### `strcct.h` — `cppstr::strcct`
+### `strcct.h` — `CESL::strcct`
 
 Compile-time concepts and traits describing string-like types, plus small
 generic helpers constrained by them (header-heavy; the `.cpp` only holds the
@@ -1099,19 +1118,19 @@ shared slow paths):
   ownership / conversion semantics.
 - Helpers: `concat(parts...)`, `join(sep, parts...)`, `to_view(s)`,
   `byte_size(s)` and `is_empty(s)` — all accept any `string_like` argument
-  (`std::string`, `std::string_view`, `cppString`, `std::vector<char>`,
+  (`std::string`, `std::string_view`, `CESL`, `std::vector<char>`,
   `std::array<char, N>`, string literals); wide characters are outside the
   byte-oriented domain.
 
 ```cpp
-#include <cppString/strcct.h>
+#include <CESL/String/strcct.h>
 
-cppstr::cppString s = cppstr::strcct::join(", ", "a", std::string{"b"},
-    cppstr::cppString{"c"});
+CESL::String s = cppstr::strcct::join(", ", "a", std::string{"b"},
+    CESL::String{"c"});
 // s == "a, b, c"
 ```
 
-### `excel.h` — `cppstr::excel`
+### `excel.h` — `CESL::excel`
 
 Dependency-free Excel `.xlsx` support (OOXML core subset):
 
@@ -1128,7 +1147,7 @@ Dependency-free Excel `.xlsx` support (OOXML core subset):
 - Out of scope: ZIP64, encrypted packages, charts and macros.
 
 ```cpp
-#include <cppString/excel.h>
+#include <CESL/String/excel.h>
 
 cppstr::excel::Workbook wb;
 wb.add_sheet("Data");
@@ -1137,7 +1156,7 @@ wb.sheet("Data").set("B1", cppstr::excel::Cell::numeric(42));
 wb.save("data.xlsx");
 ```
 
-### `wpsword.h` — `cppstr::wpsword`
+### `wpsword.h` — `CESL::wpsword`
 
 Dependency-free input support for WPS Writer / Word documents (OOXML
 WordprocessingML core subset):
@@ -1154,14 +1173,14 @@ WordprocessingML core subset):
   with `Invalid_Format`.
 
 ```cpp
-#include <cppString/wpsword.h>
+#include <CESL/String/wpsword.h>
 
 auto doc = cppstr::wpsword::Document::load("notes.docx");
 String text = static_cast<String>(doc.to_text());
 String md = static_cast<String>(doc.to_markdown());
 ```
 
-### `markdown.h` — `cppstr::markdown`
+### `markdown.h` — `CESL::markdown`
 
 Dependency-free Markdown reading and rendering (CommonMark-flavoured):
 
@@ -1171,17 +1190,17 @@ Dependency-free Markdown reading and rendering (CommonMark-flavoured):
   images, backslash escapes and soft line breaks.
 - `Block` and `Inline` expose `plain()`, `html()` and `markdown()`; the
   document offers `to_text()`, `to_html()` and `to_markdown()`.
-- `Document::from_wpsword` converts a `cppstr::wpsword::Document` into this
+- `Document::from_wpsword` converts a `CESL::wpsword::Document` into this
   model, preserving headings, emphasis, lists, code and tables.
 
 ```cpp
-#include <cppString/markdown.h>
+#include <CESL/String/markdown.h>
 
 auto doc = cppstr::markdown::Document::parse(cppString("# Title\n\nText *em*."));
 String html = static_cast<String>(doc.to_html());
 ```
 
-### `translate.h` — `cppstr::translate`
+### `translate.h` — `CESL::translate`
 
 Offline dictionary translation with language detection and extensible pairs:
 
@@ -1200,7 +1219,7 @@ Offline dictionary translation with language detection and extensible pairs:
   attaches it to a `Translator` with dictionary fallback.
 
 ```cpp
-#include <cppString/translate.h>
+#include <CESL/String/translate.h>
 
 cppstr::translate::Translator tr;
 String en = static_cast<String>(tr.to_english("你好，世界！"));  // Hello, world!
@@ -1209,17 +1228,17 @@ cppstr::translate::enable_online(tr);  // full sentences via public API
 String sentence = static_cast<String>(tr.to_english("今天天气很好，我们去公园吧。"));
 ```
 
-### `cppString.h` — `cppstr::basic_cppString`
+### `cppString.h` — `CESL::basic_cppString`
 
 ```cpp
-#include <cppString/cppString.h>
+#include <CESL/String/cppString.h>
 
-cppstr::cppString s = "hello";          // basic_cppString<char>
+CESL::String s = "hello";          // basic_cppString<char>
 cppstr::wcppString w(L"hello");         // basic_cppString<wchar_t>
 w += L" world";
 cppstr::u16cppString u(u"abc");         // basic_cppString<char16_t>
 
-static_assert(std::is_same_v<cppstr::cppString,
+static_assert(std::is_same_v<CESL::String,
                              cppstr::basic_cppString<char>>);
 ```
 
@@ -1228,7 +1247,7 @@ UTF-8, encoding, predicates, ...). Other character types get the portable
 core; instantiate `basic_cppString<CharT, Traits, Allocator>` directly when a
 custom traits or allocator type is needed.
 
-### `coloroutput.h` — `cppstr::coloroutput`
+### `coloroutput.h` — `CESL::coloroutput`
 
 ANSI SGR colour helpers for console output (`\033[...m`):
 
@@ -1243,7 +1262,7 @@ ANSI SGR colour helpers for console output (`\033[...m`):
   visible width and padding CJK-aware coloured text.
 
 ```cpp
-#include <cppString/coloroutput.h>
+#include <CESL/String/coloroutput.h>
 
 cppstr::coloroutput::enable_windows_virtual_terminal();
 std::cout << cppstr::coloroutput::red("error") << '\n';
@@ -1252,22 +1271,22 @@ std::cout << cppstr::coloroutput::red("error") << '\n';
 ## Quick start
 
 ```cpp
-#include <cppString/cppString.h>
-#include <cppString/method.h>
-#include <cppString/coding.h>
-#include <cppString/utf8.h>
-#include <cppString/json.h>
-#include <cppString/csv.h>
-#include <cppString/url.h>
-#include <cppString/fmt.h>
-#include <cppString/ansi.h>
-#include <cppString/binary.h>
-#include <cppString/file.h>
-#include <cppString/regex.h>
-#include <cppString/datetime.h>
-#include <cppString/toml.h>
-#include <cppString/macro.h>
-#include <cppString/csurl.h>
+#include <CESL/String/cppString.h>
+#include <CESL/String/method.h>
+#include <CESL/String/coding.h>
+#include <CESL/String/utf8.h>
+#include <CESL/String/json.h>
+#include <CESL/String/csv.h>
+#include <CESL/String/url.h>
+#include <CESL/String/fmt.h>
+#include <CESL/String/ansi.h>
+#include <CESL/String/binary.h>
+#include <CESL/String/file.h>
+#include <CESL/String/regex.h>
+#include <CESL/String/datetime.h>
+#include <CESL/String/toml.h>
+#include <CESL/String/macro.h>
+#include <CESL/String/csurl.h>
 
 using namespace cppstr;
 
@@ -1333,11 +1352,11 @@ target_link_libraries(my_app PRIVATE cppString::cppString)
 ```
 
 ```cpp
-#include <cppString/cppString.h>
-#include <cppString/json.h>
+#include <CESL/String/cppString.h>
+#include <CESL/String/json.h>
 ```
 
-Install places headers in `<prefix>/include/cppString/` (and no `.cpp` files),
+Install places headers in `<prefix>/include/CESL/String/` (and no `.cpp` files),
 the library in `<prefix>/lib/`, the package config in
 `<prefix>/lib/cmake/cppString/` and the license in
 `<prefix>/share/cppString/copyright`. The `src/` tree is used only to build the
@@ -1351,7 +1370,7 @@ An overlay / upstream port can use `vcpkg_cmake_config_fixup`:
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Xiaosunhub/cppString
-    REF v10.0.1
+    REF v11.0.0
     SHA512 <sha512 of the release tarball>
 )
 vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
@@ -1365,24 +1384,24 @@ Port names must be lowercase (for example `cppstring`). Reviewers usually ask
 about licensing and provenance — see [ORIGINALITY.md](ORIGINALITY.md).
 
 构建需要 C++23 编译器与 CMake 3.20+，无第三方依赖；安装后用
-`#include <cppString/xxx.h>`，链接 `cppString::cppString`。
-1780 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
+`#include <CESL/String/xxx.h>`，链接 `cppString::cppString`。
+1821 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
 （不入库），由本地 `release.bat` 门禁脚本在每次发布前编译运行。
 
 ## Repository layout
 
-Public headers live in `include/cppString/`, implementations in `src/`. The
+Public headers live in `include/CESL/String/`, implementations in `src/`. The
 public include tree contains **only `.h` files**: consumers add just
-`<prefix>/include` and write `#include <cppString/cppString.h>`; no `.cpp` is
+`<prefix>/include` and write `#include <CESL/String/cppString.h>`; no `.cpp` is
 installed or visible to them. The local `Project1/` Visual Studio workspace
 (project/solution, IDE settings, test harness, `release.bat`) is **never
-committed**; the release script mirrors headers into `include/cppString/` and
+committed**; the release script mirrors headers into `include/CESL/String/` and
 implementations into `src/` before each push. The local workspace itself uses
 the same split.
 
-头文件统一放在 `include/cppString/`，实现文件统一放在 `src/`。公开 include
+头文件统一放在 `include/CESL/String/`，实现文件统一放在 `src/`。公开 include
 目录**只含 `.h`**：用户只需把 `<prefix>/include` 加入搜索路径并写
-`#include <cppString/cppString.h>`，无需（也不会）看到任何 `.cpp`。
+`#include <CESL/String/cppString.h>`，无需（也不会）看到任何 `.cpp`。
 本地 `Project1/`（VS 工程、测试文件、`release.bat`）不入库，本地工程同样按
 头文件 / 实现分目录，`release.bat` 发布前分别镜像到两个目录。
 
@@ -1390,7 +1409,7 @@ the same split.
 ├── CMakeLists.txt                  # build, install, package export
 ├── cmake/
 │   └── cppStringConfig.cmake.in
-├── include/cppString/             # public headers only (44 × .h, 8 in langcvt/)
+├── include/CESL/String/             # public headers only (44 × .h, 8 in langcvt/)
 │   ├── cppString.h                # core class, version macros, exceptions
 │   ├── utf8.h                     # UTF-8, display width, BOM helpers
 │   ├── algorithm.h                # KMP/Rabin-Karp search, LCS, permutations, RLE
@@ -1443,7 +1462,7 @@ the same split.
 └── .gitignore
 ```
 
-The 1780-assertion test suite (`testCppString.cpp`) is used by the local build
+The 1821-assertion test suite (`testCppString.cpp`) is used by the local build
 gate but is intentionally kept out of the published repository.
 
 ## License / 许可

@@ -3,12 +3,12 @@
 
 #include "strcct.h"
 
-namespace cppstr::strcct
+namespace CESL::strcct
 {
 	namespace detail
 	{
 		// Shared slow path for concat(): one append per part.
-		void append_bytes(cppString& out, std::string_view bytes) noexcept
+		void append_bytes(String& out, std::string_view bytes) noexcept
 		{
 			if (!bytes.empty())
 				out.append(bytes.data(), bytes.size());
@@ -16,7 +16,7 @@ namespace cppstr::strcct
 
 		// Shared slow path for join(): insert sep before every part
 		// except the first.
-		void append_separator(cppString& out, std::string_view sep, bool& first) noexcept
+		void append_separator(String& out, std::string_view sep, bool& first) noexcept
 		{
 			if (first)
 			{

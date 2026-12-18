@@ -13,11 +13,11 @@
 #include <locale>
 #include <sstream>
 
-namespace cppstr::excel
+namespace CESL::excel
 {
 	namespace
 	{
-		using Bytes = String;
+		using Bytes = StdString;
 
 		void require(bool condition, const char* message)
 		{
@@ -27,7 +27,7 @@ namespace cppstr::excel
 
 		// ---- minimal XML helpers ----
 
-		Bytes xml_escape(const cppString& text)
+		Bytes xml_escape(const String& text)
 		{
 			Bytes out;
 			const Bytes& value = text.s_str();
@@ -297,7 +297,7 @@ namespace cppstr::excel
 
 	// ---- A1 reference helpers ----
 
-	cppString column_name(std::size_t column)
+	String column_name(std::size_t column)
 	{
 		if (column > 16383)
 			throw Invalid_Argument("excel: column out of range");
@@ -311,10 +311,10 @@ namespace cppstr::excel
 			column /= 26;
 		}
 		std::reverse(name.begin(), name.end());
-		return cppString(name);
+		return String(name);
 	}
 
-	std::size_t column_index(const cppString& name)
+	std::size_t column_index(const String& name)
 	{
 		const Bytes& value = name.s_str();
 		if (value.empty() || value.size() > 3)
@@ -339,7 +339,7 @@ namespace cppstr::excel
 		return result - 1;
 	}
 
-	CellRef parse_ref(const cppString& ref)
+	CellRef parse_ref(const String& ref)
 	{
 		const Bytes& value = ref.s_str();
 		std::size_t at = 0;
@@ -374,21 +374,21 @@ namespace cppstr::excel
 		if (row == 0)
 			throw Invalid_Argument("excel: row must be positive");
 
-		return CellRef{ row - 1, column_index(cppString(column)) };
+		return CellRef{ row - 1, column_index(String(column)) };
 	}
 
-	cppString format_ref(std::size_t row, std::size_t column)
+	String format_ref(std::size_t row, std::size_t column)
 	{
-		return cppString(column_name(column).s_str() +
+		return String(column_name(column).s_str() +
 			std::to_string(row + 1));
 	}
 
 	// ---- Cell ----
 
-	Cell Cell::string(const cppString& value)
+	Cell Cell::string(const String& value)
 	{
 		Cell cell;
-		cell.type = CellType::String;
+		cell.type = CellType::StdString;
 		cell.text = value;
 		return cell;
 	}
@@ -409,7 +409,7 @@ namespace cppstr::excel
 		return cell;
 	}
 
-	Cell Cell::formula_cell(const cppString& source, double cached)
+	Cell Cell::formula_cell(const String& source, double cached)
 	{
 		Cell cell;
 		cell.type = CellType::Formula;
@@ -419,25 +419,25 @@ namespace cppstr::excel
 		return cell;
 	}
 
-	cppString Cell::display() const
+	String Cell::display() const
 	{
 		switch (type)
 		{
-		case CellType::String: return text;
-		case CellType::Number: return cppString(number_to_text(number));
-		case CellType::Boolean: return cppString(boolean ? "TRUE" : "FALSE");
-		case CellType::Formula: return cppString(number_to_text(number));
-		default: return cppString{};
+		case CellType::StdString: return text;
+		case CellType::Number: return String(number_to_text(number));
+		case CellType::Boolean: return String(boolean ? "TRUE" : "FALSE");
+		case CellType::Formula: return String(number_to_text(number));
+		default: return String{};
 		}
 	}
 
 	// ---- Sheet ----
 
-	Sheet::Sheet(cppString name) : m_name(std::move(name))
+	Sheet::Sheet(String name) : m_name(std::move(name))
 	{
 	}
 
-	void Sheet::set_name(cppString name)
+	void Sheet::set_name(String name)
 	{
 		if (name.s_str().empty())
 			throw Invalid_Argument("excel: sheet name cannot be empty");
@@ -455,7 +455,7 @@ namespace cppstr::excel
 		return get(ref.row, ref.column);
 	}
 
-	Cell Sheet::get(const cppString& ref) const
+	Cell Sheet::get(const String& ref) const
 	{
 		return get(parse_ref(ref));
 	}
@@ -505,11 +505,11 @@ namespace cppstr::excel
 		return last + 1;
 	}
 
-	cppString Sheet::to_csv(char delimiter) const
+	String Sheet::to_csv(char delimiter) const
 	{
 		const std::size_t rows = row_count();
 		const std::size_t columns = column_count();
-		std::vector<std::vector<cppString>> table;
+		std::vector<std::vector<String>> table;
 		table.reserve(rows);
 
 		// The cell map is ordered row-major, so one linear walk covers the
@@ -517,7 +517,7 @@ namespace cppstr::excel
 		auto it = m_cells.begin();
 		for (std::size_t row = 0; row < rows; ++row)
 		{
-			std::vector<cppString> line(columns);
+			std::vector<String> line(columns);
 			while (it != m_cells.end() && it->first.first == row)
 			{
 				if (it->first.second < columns)
@@ -530,7 +530,7 @@ namespace cppstr::excel
 		return csv::write_rows(table, delimiter);
 	}
 
-	Sheet Sheet::from_csv(const cppString& name, const cppString& text,
+	Sheet Sheet::from_csv(const String& name, const String& text,
 		char delimiter)
 	{
 		Sheet sheet(name);
@@ -545,7 +545,7 @@ namespace cppstr::excel
 
 	// ---- Workbook ----
 
-	std::size_t Workbook::add_sheet(const cppString& name)
+	std::size_t Workbook::add_sheet(const String& name)
 	{
 		if (name.s_str().empty())
 			throw Invalid_Argument("excel: sheet name cannot be empty");
@@ -570,7 +570,7 @@ namespace cppstr::excel
 		return m_sheets[index];
 	}
 
-	Sheet& Workbook::sheet(const cppString& name)
+	Sheet& Workbook::sheet(const String& name)
 	{
 		const std::size_t index = sheet_index(name);
 		if (index == static_cast<std::size_t>(-1))
@@ -578,7 +578,7 @@ namespace cppstr::excel
 		return m_sheets[index];
 	}
 
-	const Sheet& Workbook::sheet(const cppString& name) const
+	const Sheet& Workbook::sheet(const String& name) const
 	{
 		const std::size_t index = sheet_index(name);
 		if (index == static_cast<std::size_t>(-1))
@@ -586,7 +586,7 @@ namespace cppstr::excel
 		return m_sheets[index];
 	}
 
-	std::size_t Workbook::sheet_index(const cppString& name) const noexcept
+	std::size_t Workbook::sheet_index(const String& name) const noexcept
 	{
 		for (std::size_t i = 0; i < m_sheets.size(); ++i)
 			if (m_sheets[i].name() == name)
@@ -594,7 +594,7 @@ namespace cppstr::excel
 		return static_cast<std::size_t>(-1);
 	}
 
-	Workbook Workbook::parse(const cppString& bytes)
+	Workbook Workbook::parse(const String& bytes)
 	{
 		const Bytes& data = bytes.s_str();
 		const std::vector<zip::Entry> entries = zip::entries(data);
@@ -614,7 +614,7 @@ namespace cppstr::excel
 			throw Invalid_Format("excel: workbook.xml missing");
 
 		// Shared strings: concatenate all <t> runs inside every <si>.
-		std::vector<cppString> shared;
+		std::vector<String> shared;
 		if (const Bytes* shared_xml = find_part("xl/sharedStrings.xml"))
 		{
 			for (const Bytes& si : xml_elements(*shared_xml, "si"))
@@ -658,7 +658,7 @@ namespace cppstr::excel
 			if (name.empty())
 				name = "Sheet" + std::to_string(index + 1);
 
-			Sheet sheet{ cppString(name) };
+			Sheet sheet{ String(name) };
 			const Bytes id = xml_attribute(sheets[index], "r:id");
 			Bytes part_name;
 			const auto rel = relationships.find(id);
@@ -675,7 +675,7 @@ namespace cppstr::excel
 					if (ref.empty())
 						continue;
 
-					const CellRef cell_ref = parse_ref(cppString(ref));
+					const CellRef cell_ref = parse_ref(String(ref));
 					const Bytes type = xml_attribute(element, "t");
 					const Bytes raw_value = xml_text(element, "v");
 					const Bytes formula_text = xml_text(element, "f");
@@ -686,7 +686,7 @@ namespace cppstr::excel
 						const double cached = raw_value.empty()
 							? 0.0
 							: parse_number(raw_value);
-						cell = Cell::formula_cell(cppString(formula_text), cached);
+						cell = Cell::formula_cell(String(formula_text), cached);
 					}
 					else if (type == "inlineStr")
 					{
@@ -698,7 +698,7 @@ namespace cppstr::excel
 							if (gt != Bytes::npos && close != Bytes::npos && close > gt)
 								text += xml_unescape(t.substr(gt + 1, close - gt - 1));
 						}
-						cell = Cell::string(cppString(text));
+						cell = Cell::string(String(text));
 					}
 					else if (type == "s")
 					{
@@ -714,7 +714,7 @@ namespace cppstr::excel
 					}
 					else if (type == "str" || type == "e")
 					{
-						cell = Cell::string(cppString(raw_value));
+						cell = Cell::string(String(raw_value));
 					}
 					else if (!raw_value.empty())
 					{
@@ -734,7 +734,7 @@ namespace cppstr::excel
 		return result;
 	}
 
-	cppString Workbook::dump() const
+	String Workbook::dump() const
 	{
 		if (m_sheets.empty())
 			throw Invalid_Operation("excel: cannot dump an empty workbook");
@@ -851,7 +851,7 @@ namespace cppstr::excel
 
 					switch (cell.type)
 					{
-					case CellType::String:
+					case CellType::StdString:
 						row_xml += " t=\"inlineStr\"><is><t>";
 						row_xml += xml_escape(cell.text);
 						row_xml += "</t></is>";
@@ -888,17 +888,17 @@ namespace cppstr::excel
 			zip::write_entry(zip, name, xml, central);
 		}
 
-		return cppString(zip::finish(std::move(zip), central));
+		return String(zip::finish(std::move(zip), central));
 	}
 
-	Workbook Workbook::load(const String& path)
+	Workbook Workbook::load(const StdString& path)
 	{
-		return parse(cppString(file::read_bytes(path)));
+		return parse(String(file::read_bytes(path)));
 	}
 
-	void Workbook::save(const String& path) const
+	void Workbook::save(const StdString& path) const
 	{
-		const cppString bytes = dump();
+		const String bytes = dump();
 		file::write_bytes(path, bytes.s_str());
 	}
 }

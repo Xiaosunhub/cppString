@@ -25,9 +25,9 @@
 
 namespace
 {
-	cppstr::cppString escape_field(const cppstr::cppString& field, char delimiter, bool always)
+	CESL::String escape_field(const CESL::String& field, char delimiter, bool always)
 	{
-		const String& src = field.s_str();
+		const StdString& src = field.s_str();
 		bool quoted = always;
 
 		if (!quoted)
@@ -45,7 +45,7 @@ namespace
 		if (!quoted)
 			return field;
 
-		String out;
+		StdString out;
 		out.reserve(src.size() + 2);
 		out += '"';
 
@@ -58,39 +58,39 @@ namespace
 		}
 
 		out += '"';
-		return cppstr::cppString(std::move(out));
+		return CESL::String(std::move(out));
 	}
 }
 
-cppstr::csv::Document::Document(Row header)
+CESL::csv::Document::Document(Row header)
 	: m_header(std::move(header)), m_has_header(true)
 {
 }
 
-const cppstr::csv::Document::Row& cppstr::csv::Document::header() const noexcept
+const CESL::csv::Document::Row& CESL::csv::Document::header() const noexcept
 {
 	static const Row empty{};
 	return m_has_header ? m_header : empty;
 }
 
-void cppstr::csv::Document::set_header(Row header)
+void CESL::csv::Document::set_header(Row header)
 {
 	m_header = std::move(header);
 	m_has_header = true;
 }
 
-void cppstr::csv::Document::clear_header() noexcept
+void CESL::csv::Document::clear_header() noexcept
 {
 	m_header.clear();
 	m_has_header = false;
 }
 
-void cppstr::csv::Document::add_row(Row row)
+void CESL::csv::Document::add_row(Row row)
 {
 	m_rows.push_back(std::move(row));
 }
 
-std::size_t cppstr::csv::Document::column_count() const noexcept
+std::size_t CESL::csv::Document::column_count() const noexcept
 {
 	std::size_t width = m_has_header ? m_header.size() : 0;
 
@@ -100,29 +100,29 @@ std::size_t cppstr::csv::Document::column_count() const noexcept
 	return width;
 }
 
-const cppstr::csv::Document::Row& cppstr::csv::Document::operator[](std::size_t row) const
+const CESL::csv::Document::Row& CESL::csv::Document::operator[](std::size_t row) const
 {
 	if (row >= m_rows.size())
-		throw cppstr::Index_Out_Of_Range("CSV row index out of range in Document::operator[].");
+		throw CESL::Index_Out_Of_Range("CSV row index out of range in Document::operator[].");
 
 	return m_rows[row];
 }
 
-cppstr::cppString cppstr::csv::Document::at(std::size_t row, std::size_t column) const
+CESL::String CESL::csv::Document::at(std::size_t row, std::size_t column) const
 {
 	if (row >= m_rows.size())
-		throw cppstr::Index_Out_Of_Range("CSV row index out of range in Document::at.");
+		throw CESL::Index_Out_Of_Range("CSV row index out of range in Document::at.");
 
 	if (column >= m_rows[row].size())
-		return cppString{};
+		return String{};
 
 	return m_rows[row][column];
 }
 
-std::size_t cppstr::csv::Document::column_index(const cppString& column) const noexcept
+std::size_t CESL::csv::Document::column_index(const String& column) const noexcept
 {
 	if (!m_has_header)
-		return String::npos;
+		return StdString::npos;
 
 	for (std::size_t i = 0; i < m_header.size(); ++i)
 	{
@@ -130,26 +130,26 @@ std::size_t cppstr::csv::Document::column_index(const cppString& column) const n
 			return i;
 	}
 
-	return String::npos;
+	return StdString::npos;
 }
 
-cppstr::cppString cppstr::csv::Document::get(std::size_t row, const cppString& column) const
+CESL::String CESL::csv::Document::get(std::size_t row, const String& column) const
 {
 	if (!m_has_header)
-		throw cppstr::Invalid_Argument("CSV Document has no header in Document::get.");
+		throw CESL::Invalid_Argument("CSV Document has no header in Document::get.");
 
 	const std::size_t index = column_index(column);
 
-	if (index == String::npos)
-		throw cppstr::Invalid_Argument("Unknown CSV column in Document::get: " + column.s_str());
+	if (index == StdString::npos)
+		throw CESL::Invalid_Argument("Unknown CSV column in Document::get: " + column.s_str());
 
 	return at(row, index);
 }
 
-char cppstr::csv::sniff_delimiter(const cppString& text) noexcept
+char CESL::csv::sniff_delimiter(const String& text) noexcept
 {
 	constexpr char candidates[] = { ',', ';', '\t', '|' };
-	const String& src = text.s_str();
+	const StdString& src = text.s_str();
 
 	std::size_t counts[4] = { 0, 0, 0, 0 };
 	bool in_quotes = false;
@@ -194,16 +194,16 @@ char cppstr::csv::sniff_delimiter(const cppString& text) noexcept
 	return counts[best] == 0 ? ',' : candidates[best];
 }
 
-cppstr::csv::Document cppstr::csv::parse(const cppString& text, char delimiter, bool has_header)
+CESL::csv::Document CESL::csv::parse(const String& text, char delimiter, bool has_header)
 {
 	if (delimiter == '\0')
 		delimiter = sniff_delimiter(text);
 
-	const String& src = text.s_str();
+	const StdString& src = text.s_str();
 
 	std::vector<Document::Row> records;
 	Document::Row current;
-	String field;
+	StdString field;
 	bool in_quotes = false;
 	// A completely blank line is a record with zero fields, while a line
 	// containing anything (even a single `""`) has at least one field.
@@ -212,7 +212,7 @@ cppstr::csv::Document cppstr::csv::parse(const cppString& text, char delimiter, 
 
 	auto end_field = [&]()
 	{
-		current.push_back(cppString(std::move(field)));
+		current.push_back(String(std::move(field)));
 		field.clear();
 	};
 
@@ -247,7 +247,7 @@ cppstr::csv::Document cppstr::csv::parse(const cppString& text, char delimiter, 
 					{
 						const char next = src[i + 1];
 						if (next != delimiter && next != '\r' && next != '\n')
-							throw cppstr::Invalid_Conversion("Unexpected character after closing quote in csv::parse.");
+							throw CESL::Invalid_Conversion("Unexpected character after closing quote in csv::parse.");
 					}
 				}
 			}
@@ -292,7 +292,7 @@ cppstr::csv::Document cppstr::csv::parse(const cppString& text, char delimiter, 
 	}
 
 	if (in_quotes)
-		throw cppstr::Invalid_Conversion("Unterminated quoted field in csv::parse.");
+		throw CESL::Invalid_Conversion("Unterminated quoted field in csv::parse.");
 
 	// A trailing line break already closed the last record.
 	if (record_started)
@@ -310,10 +310,10 @@ cppstr::csv::Document cppstr::csv::parse(const cppString& text, char delimiter, 
 	return doc;
 }
 
-cppstr::cppString cppstr::csv::write(const Document& doc, char delimiter,
-	bool always_quote, const cppString& line_ending)
+CESL::String CESL::csv::write(const Document& doc, char delimiter,
+	bool always_quote, const String& line_ending)
 {
-	String out;
+	StdString out;
 
 	auto write_row = [&](const Document::Row& row)
 	{
@@ -334,17 +334,17 @@ cppstr::cppString cppstr::csv::write(const Document& doc, char delimiter,
 	for (const auto& row : doc.rows())
 		write_row(row);
 
-	return cppString(std::move(out));
+	return String(std::move(out));
 }
 
-std::vector<cppstr::csv::Document::Row> cppstr::csv::parse_rows(const cppString& text, char delimiter)
+std::vector<CESL::csv::Document::Row> CESL::csv::parse_rows(const String& text, char delimiter)
 {
 	Document doc = parse(text, delimiter, false);
 	return std::move(doc.rows());
 }
 
-cppstr::cppString cppstr::csv::write_rows(const std::vector<Document::Row>& rows,
-	char delimiter, const cppString& line_ending)
+CESL::String CESL::csv::write_rows(const std::vector<Document::Row>& rows,
+	char delimiter, const String& line_ending)
 {
 	Document doc;
 	doc.rows() = rows;
@@ -355,10 +355,10 @@ cppstr::cppString cppstr::csv::write_rows(const std::vector<Document::Row>& rows
 
 namespace
 {
-	cppstr::cppString cell_of(const cppstr::json::Value& value)
+	CESL::String cell_of(const CESL::json::Value& value)
 	{
 		if (value.is_null())
-			return cppstr::cppString{};
+			return CESL::String{};
 
 		if (value.is_string())
 			return value.as_string();
@@ -367,22 +367,22 @@ namespace
 	}
 }
 
-cppstr::json::Value cppstr::csv::to_json(const Document& doc, bool named)
+CESL::json::Value CESL::csv::to_json(const Document& doc, bool named)
 {
-	cppstr::json::Value result;
+	CESL::json::Value result;
 	auto& array = result.array_items();
 
 	if (named && doc.has_header())
 	{
 		for (const auto& row : doc.rows())
 		{
-			cppstr::json::Value record;
+			CESL::json::Value record;
 			auto& object = record.object_items();
 
 			for (std::size_t i = 0; i < doc.header().size(); ++i)
 			{
-				const cppString cell = i < row.size() ? row[i] : cppString{};
-				object.emplace_back(doc.header()[i], cppstr::json::Value{ cell });
+				const String cell = i < row.size() ? row[i] : String{};
+				object.emplace_back(doc.header()[i], CESL::json::Value{ cell });
 			}
 
 			array.push_back(std::move(record));
@@ -392,19 +392,19 @@ cppstr::json::Value cppstr::csv::to_json(const Document& doc, bool named)
 	}
 
 	if (doc.has_header())
-		array.push_back(cppstr::json::Value{ cppstr::json::Value::array_t{
+		array.push_back(CESL::json::Value{ CESL::json::Value::array_t{
 			doc.header().begin(), doc.header().end() } });
 
 	for (const auto& row : doc.rows())
-		array.push_back(cppstr::json::Value{ cppstr::json::Value::array_t{ row.begin(), row.end() } });
+		array.push_back(CESL::json::Value{ CESL::json::Value::array_t{ row.begin(), row.end() } });
 
 	return result;
 }
 
-cppstr::csv::Document cppstr::csv::from_json(const cppstr::json::Value& value, bool named)
+CESL::csv::Document CESL::csv::from_json(const CESL::json::Value& value, bool named)
 {
 	if (!value.is_array())
-		throw cppstr::Invalid_Conversion("csv::from_json expects a JSON array.");
+		throw CESL::Invalid_Conversion("csv::from_json expects a JSON array.");
 
 	Document doc;
 
@@ -416,7 +416,7 @@ cppstr::csv::Document cppstr::csv::from_json(const cppstr::json::Value& value, b
 		for (const auto& record : value.as_array())
 		{
 			if (!record.is_object())
-				throw cppstr::Invalid_Conversion("csv::from_json(named) expects an array of objects.");
+				throw CESL::Invalid_Conversion("csv::from_json(named) expects an array of objects.");
 
 			for (const auto& entry : record.as_object())
 			{
@@ -448,7 +448,7 @@ cppstr::csv::Document cppstr::csv::from_json(const cppstr::json::Value& value, b
 	for (const auto& row_value : value.as_array())
 	{
 		if (!row_value.is_array())
-			throw cppstr::Invalid_Conversion("csv::from_json expects an array of arrays.");
+			throw CESL::Invalid_Conversion("csv::from_json expects an array of arrays.");
 
 		Document::Row row;
 

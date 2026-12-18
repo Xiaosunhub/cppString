@@ -25,9 +25,9 @@ namespace
 
 	constexpr Crc32Table CRC32_TABLE{};
 
-	String hex_string(std::uint64_t value, int digits)
+	StdString hex_string(std::uint64_t value, int digits)
 	{
-		String out(static_cast<std::size_t>(digits), '0');
+		StdString out(static_cast<std::size_t>(digits), '0');
 
 		for (int i = digits - 1; i >= 0; --i)
 		{
@@ -39,7 +39,7 @@ namespace
 	}
 }
 
-std::uint32_t cppstr::checksum::crc32(const cppString& data) noexcept
+std::uint32_t CESL::checksum::crc32(const String& data) noexcept
 {
 	std::uint32_t crc = 0xFFFFFFFFu;
 
@@ -52,12 +52,12 @@ std::uint32_t cppstr::checksum::crc32(const cppString& data) noexcept
 	return crc ^ 0xFFFFFFFFu;
 }
 
-cppstr::cppString cppstr::checksum::crc32_hex(const cppString& data)
+CESL::String CESL::checksum::crc32_hex(const String& data)
 {
-	return cppString{ hex_string(crc32(data), 8) };
+	return String{ hex_string(crc32(data), 8) };
 }
 
-std::uint64_t cppstr::checksum::fnv1a64(const cppString& data) noexcept
+std::uint64_t CESL::checksum::fnv1a64(const String& data) noexcept
 {
 	std::uint64_t hash = 0xCBF29CE484222325ull;
 
@@ -70,12 +70,12 @@ std::uint64_t cppstr::checksum::fnv1a64(const cppString& data) noexcept
 	return hash;
 }
 
-cppstr::cppString cppstr::checksum::fnv1a64_hex(const cppString& data)
+CESL::String CESL::checksum::fnv1a64_hex(const String& data)
 {
-	return cppString{ hex_string(fnv1a64(data), 16) };
+	return String{ hex_string(fnv1a64(data), 16) };
 }
 
-std::uint32_t cppstr::checksum::adler32(const cppString& data) noexcept
+std::uint32_t CESL::checksum::adler32(const String& data) noexcept
 {
 	constexpr std::uint32_t MOD_ADLER = 65521u;
 
@@ -91,9 +91,9 @@ std::uint32_t cppstr::checksum::adler32(const cppString& data) noexcept
 	return (b << 16) | a;
 }
 
-cppstr::cppString cppstr::checksum::adler32_hex(const cppString& data)
+CESL::String CESL::checksum::adler32_hex(const String& data)
 {
-	return cppString{ hex_string(adler32(data), 8) };
+	return String{ hex_string(adler32(data), 8) };
 }
 
 namespace
@@ -134,12 +134,12 @@ namespace
 	}
 }
 
-cppstr::cppString cppstr::checksum::md5(const cppString& data)
+CESL::String CESL::checksum::md5(const String& data)
 {
-	const String& src = data.s_str();
+	const StdString& src = data.s_str();
 
 	// Padded message: data + 0x80 + zeros + 64-bit little-endian bit length.
-	String msg = src;
+	StdString msg = src;
 	msg += static_cast<char>(0x80);
 
 	while (msg.size() % 64 != 56)
@@ -193,21 +193,21 @@ cppstr::cppString cppstr::checksum::md5(const cppString& data)
 		d0 += d;
 	}
 
-	String digest;
+	StdString digest;
 	digest.reserve(16);
 
 	for (const std::uint32_t word : { a0, b0, c0, d0 })
 		for (int i = 0; i < 4; ++i)
 			digest += static_cast<char>((word >> (i * 8)) & 0xFFu);
 
-	return cppString(std::move(digest));
+	return String(std::move(digest));
 }
 
-cppstr::cppString cppstr::checksum::md5_hex(const cppString& data)
+CESL::String CESL::checksum::md5_hex(const String& data)
 {
-	const String digest = md5(data).s_str();
+	const StdString digest = md5(data).s_str();
 
-	String out;
+	StdString out;
 	out.reserve(32);
 
 	for (const char ch : digest)
@@ -217,7 +217,7 @@ cppstr::cppString cppstr::checksum::md5_hex(const cppString& data)
 		out += "0123456789abcdef"[byte & 0xF];
 	}
 
-	return cppString(std::move(out));
+	return String(std::move(out));
 }
 
 namespace
@@ -248,12 +248,12 @@ namespace
 	}
 }
 
-cppstr::cppString cppstr::checksum::sha256(const cppString& data)
+CESL::String CESL::checksum::sha256(const String& data)
 {
-	const String& src = data.s_str();
+	const StdString& src = data.s_str();
 
 	// Padded message: data + 0x80 + zeros + 64-bit big-endian bit length.
-	String msg = src;
+	StdString msg = src;
 	msg += static_cast<char>(0x80);
 
 	while (msg.size() % 64 != 56)
@@ -316,21 +316,21 @@ cppstr::cppString cppstr::checksum::sha256(const cppString& data)
 		h[4] += e; h[5] += f; h[6] += g; h[7] += hh;
 	}
 
-	String digest;
+	StdString digest;
 	digest.reserve(32);
 
 	for (const std::uint32_t word : h)
 		for (int i = 3; i >= 0; --i)
 			digest += static_cast<char>((word >> (i * 8)) & 0xFFu);
 
-	return cppString(std::move(digest));
+	return String(std::move(digest));
 }
 
-cppstr::cppString cppstr::checksum::sha256_hex(const cppString& data)
+CESL::String CESL::checksum::sha256_hex(const String& data)
 {
-	const String digest = sha256(data).s_str();
+	const StdString digest = sha256(data).s_str();
 
-	String out;
+	StdString out;
 	out.reserve(64);
 
 	for (const char ch : digest)
@@ -340,22 +340,22 @@ cppstr::cppString cppstr::checksum::sha256_hex(const cppString& data)
 		out += "0123456789abcdef"[byte & 0xF];
 	}
 
-	return cppString(std::move(out));
+	return String(std::move(out));
 }
 
 // ---- HMAC-SHA-256 (RFC 2104) ----
 
-cppstr::cppString cppstr::checksum::hmac_sha256(const cppString& key, const cppString& message)
+CESL::String CESL::checksum::hmac_sha256(const String& key, const String& message)
 {
-	String k = key.s_str();
+	StdString k = key.s_str();
 
 	if (k.size() > 64)
-		k = sha256(cppString{ k }).s_str();
+		k = sha256(String{ k }).s_str();
 
 	k.resize(64, '\0');
 
-	String inner;
-	String outer;
+	StdString inner;
+	StdString outer;
 	inner.reserve(64 + message.s_str().size());
 	outer.reserve(64 + 32);
 
@@ -367,16 +367,16 @@ cppstr::cppString cppstr::checksum::hmac_sha256(const cppString& key, const cppS
 	}
 
 	inner += message.s_str();
-	outer += sha256(cppString{ inner }).s_str();
+	outer += sha256(String{ inner }).s_str();
 
-	return sha256(cppString{ outer });
+	return sha256(String{ outer });
 }
 
-cppstr::cppString cppstr::checksum::hmac_sha256_hex(const cppString& key, const cppString& message)
+CESL::String CESL::checksum::hmac_sha256_hex(const String& key, const String& message)
 {
-	const String digest = hmac_sha256(key, message).s_str();
+	const StdString digest = hmac_sha256(key, message).s_str();
 
-	String out;
+	StdString out;
 	out.reserve(64);
 
 	for (const char ch : digest)
@@ -386,5 +386,5 @@ cppstr::cppString cppstr::checksum::hmac_sha256_hex(const cppString& key, const 
 		out += "0123456789abcdef"[byte & 0xF];
 	}
 
-	return cppString(std::move(out));
+	return String(std::move(out));
 }

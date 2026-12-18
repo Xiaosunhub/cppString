@@ -191,7 +191,7 @@ namespace
 		return nullptr;
 	}
 
-	void append_cp(String& out, char32_t cp)
+	void append_cp(StdString& out, char32_t cp)
 	{
 		if (cp < 0x80)
 		{
@@ -217,25 +217,25 @@ namespace
 		}
 	}
 
-	std::vector<char32_t> points(const cppstr::cppString& s)
+	std::vector<char32_t> points(const CESL::String& s)
 	{
-		return cppstr::utf8::codepoints(s);
+		return CESL::utf8::codepoints(s);
 	}
 }
 
-cppstr::cppString cppstr::unicode::fold_case(const cppString& s)
+CESL::String CESL::unicode::fold_case(const String& s)
 {
-	String out;
+	StdString out;
 
 	for (const char32_t cp : points(s))
 		append_cp(out, fold_one(cp));
 
-	return cppString(std::move(out));
+	return String(std::move(out));
 }
 
-cppstr::cppString cppstr::unicode::to_fullwidth(const cppString& s)
+CESL::String CESL::unicode::to_fullwidth(const String& s)
 {
-	String out;
+	StdString out;
 
 	for (const char32_t cp : points(s))
 	{
@@ -247,12 +247,12 @@ cppstr::cppString cppstr::unicode::to_fullwidth(const cppString& s)
 			append_cp(out, cp);
 	}
 
-	return cppString(std::move(out));
+	return String(std::move(out));
 }
 
-cppstr::cppString cppstr::unicode::to_halfwidth(const cppString& s)
+CESL::String CESL::unicode::to_halfwidth(const String& s)
 {
-	String out;
+	StdString out;
 
 	for (const char32_t cp : points(s))
 	{
@@ -264,12 +264,12 @@ cppstr::cppString cppstr::unicode::to_halfwidth(const cppString& s)
 			append_cp(out, cp);
 	}
 
-	return cppString(std::move(out));
+	return String(std::move(out));
 }
 
-cppstr::cppString cppstr::unicode::transliterate(const cppString& s)
+CESL::String CESL::unicode::transliterate(const String& s)
 {
-	String out;
+	StdString out;
 
 	for (const char32_t cp : points(s))
 	{
@@ -297,7 +297,7 @@ cppstr::cppString cppstr::unicode::transliterate(const cppString& s)
 
 		if (const char* letter = find_letter(lower))
 		{
-			String mapped{ letter };
+			StdString mapped{ letter };
 
 			if (is_upper_letter(cp) && !mapped.empty()
 				&& mapped.front() >= 'a' && mapped.front() <= 'z')
@@ -312,12 +312,12 @@ cppstr::cppString cppstr::unicode::transliterate(const cppString& s)
 		// Combining marks and unmappable code points are dropped.
 	}
 
-	return cppString(std::move(out));
+	return String(std::move(out));
 }
 
-cppstr::cppString cppstr::unicode::decompose(const cppString& s)
+CESL::String CESL::unicode::decompose(const String& s)
 {
-	String out;
+	StdString out;
 
 	for (const char32_t cp : points(s))
 	{
@@ -334,13 +334,13 @@ cppstr::cppString cppstr::unicode::decompose(const cppString& s)
 		}
 	}
 
-	return cppString(std::move(out));
+	return String(std::move(out));
 }
 
-cppstr::cppString cppstr::unicode::compose(const cppString& s)
+CESL::String CESL::unicode::compose(const String& s)
 {
 	const auto cps = points(s);
-	String out;
+	StdString out;
 
 	for (std::size_t i = 0; i < cps.size(); ++i)
 	{
@@ -385,5 +385,5 @@ cppstr::cppString cppstr::unicode::compose(const cppString& s)
 		append_cp(out, cps[i]);
 	}
 
-	return cppString(std::move(out));
+	return String(std::move(out));
 }

@@ -19,8 +19,8 @@
 // OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 // SOFTWARE.
 
-#include <cppString/langcvt/Javacvt.h>
-#include <cppString/langcvt/langcvt.h>
+#include <CESL/String/langcvt/Javacvt.h>
+#include <CESL/String/langcvt/langcvt.h>
 #include <atomic>
 #include <chrono>
 #include <cctype>
@@ -31,15 +31,15 @@
 
 namespace
 {
-	cppstr::cppString detect_class_name(const cppstr::cppString& source)
+	CESL::String detect_class_name(const CESL::String& source)
 	{
 		const std::string& text = source.s_str();
 
-		auto name_after = [&text](const std::string& token) -> cppstr::cppString
+		auto name_after = [&text](const std::string& token) -> CESL::String
 		{
 			const std::size_t at = text.find(token);
 			if (at == std::string::npos)
-				return cppstr::cppString{};
+				return CESL::String{};
 
 			std::size_t i = at + token.size();
 			while (i < text.size() &&
@@ -53,8 +53,8 @@ namespace
 				++i;
 
 			if (i == begin)
-				return cppstr::cppString{};
-			return cppstr::cppString{ text.substr(begin, i - begin) };
+				return CESL::String{};
+			return CESL::String{ text.substr(begin, i - begin) };
 		};
 
 		const char* declarations[] = {
@@ -65,11 +65,11 @@ namespace
 		};
 		for (const char* declaration : declarations)
 		{
-			cppstr::cppString name = name_after(declaration);
+			CESL::String name = name_after(declaration);
 			if (!name.empty())
 				return name;
 		}
-		return cppstr::cppString{};
+		return CESL::String{};
 	}
 
 	std::filesystem::path unique_temp_dir()
@@ -95,28 +95,28 @@ namespace
 	};
 }
 
-namespace cppstr::javacvt
+namespace CESL::javacvt
 {
-	cppstr::cppString default_runtime()
+	CESL::String default_runtime()
 	{
 		const char* candidates[] = { "java" };
 		for (const char* candidate : candidates)
 		{
 			if (langcvt::interpreter_exists(candidate))
-				return cppstr::cppString{ candidate };
+				return CESL::String{ candidate };
 		}
-		return cppstr::cppString{ candidates[0] };
+		return CESL::String{ candidates[0] };
 	}
 
-	langcvt::Result run(const cppstr::cppString& source, const Options& options)
+	langcvt::Result run(const CESL::String& source, const Options& options)
 	{
-		const cppstr::cppString runtime = options.runtime.empty()
+		const CESL::String runtime = options.runtime.empty()
 			? default_runtime()
 			: options.runtime;
 		if (runtime.empty())
 			throw Invalid_Argument("javacvt: runtime must not be empty.");
 
-		const cppstr::cppString class_name = options.class_name.empty()
+		const CESL::String class_name = options.class_name.empty()
 			? detect_class_name(source)
 			: options.class_name;
 		if (class_name.empty())
@@ -128,8 +128,8 @@ namespace cppstr::javacvt
 		std::filesystem::create_directories(directory, error);
 		if (error)
 		{
-			const cppstr::cppString message =
-				cppstr::cppString("javacvt: cannot create temporary directory: ") +
+			const CESL::String message =
+				CESL::String("javacvt: cannot create temporary directory: ") +
 				error.message().c_str();
 			throw Invalid_Operation(message.s_str());
 		}
@@ -147,13 +147,13 @@ namespace cppstr::javacvt
 				throw Invalid_Operation("javacvt: cannot write temporary source file.");
 		}
 
-		std::vector<cppstr::cppString> argv;
+		std::vector<CESL::String> argv;
 		argv.push_back(runtime);
-		argv.push_back(cppstr::cppString{ source_file.generic_string() });
+		argv.push_back(CESL::String{ source_file.generic_string() });
 		return langcvt::run_argv(argv, options);
 	}
 
-	cppstr::cppString eval(const cppstr::cppString& source, const Options& options)
+	CESL::String eval(const CESL::String& source, const Options& options)
 	{
 		return langcvt::eval_result(run(source, options), "Java execution");
 	}

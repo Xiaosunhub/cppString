@@ -22,19 +22,19 @@
 #include "table.h"
 #include "utf8.h"
 
-using cppstr::cppString;
-using cppstr::table::Align;
+using CESL::String;
+using CESL::table::Align;
 
 namespace
 {
-	std::size_t width_of(const cppstr::cppString& cell)
+	std::size_t width_of(const CESL::String& cell)
 	{
-		return cppstr::utf8::display_width(cell);
+		return CESL::utf8::display_width(cell);
 	}
 
-	String pad_cell(const String& text, std::size_t width, Align align)
+	StdString pad_cell(const StdString& text, std::size_t width, Align align)
 	{
-		const std::size_t w = width_of(cppstr::cppString{ text });
+		const std::size_t w = width_of(CESL::String{ text });
 
 		if (w >= width)
 			return text;
@@ -44,35 +44,35 @@ namespace
 		switch (align)
 		{
 		case Align::Right:
-			return String(gap, ' ') + text;
+			return StdString(gap, ' ') + text;
 		case Align::Center:
 		{
 			const std::size_t left = gap / 2;
-			return String(left, ' ') + text + String(gap - left, ' ');
+			return StdString(left, ' ') + text + StdString(gap - left, ' ');
 		}
 		default:
-			return text + String(gap, ' ');
+			return text + StdString(gap, ' ');
 		}
 	}
 
-	String border_of(const std::vector<std::size_t>& widths)
+	StdString border_of(const std::vector<std::size_t>& widths)
 	{
-		String border = "+";
+		StdString border = "+";
 
 		for (const std::size_t w : widths)
-			border += String(w + 2, '-') + "+";
+			border += StdString(w + 2, '-') + "+";
 
 		return border;
 	}
 
-	void append_row(String& out, const std::vector<String>& cells,
+	void append_row(StdString& out, const std::vector<StdString>& cells,
 		const std::vector<std::size_t>& widths, const std::vector<Align>& aligns)
 	{
 		out += '|';
 
 		for (std::size_t i = 0; i < widths.size(); ++i)
 		{
-			const String cell = i < cells.size() ? cells[i] : String{};
+			const StdString cell = i < cells.size() ? cells[i] : StdString{};
 			out += ' ';
 			out += pad_cell(cell, widths[i], i < aligns.size() ? aligns[i] : Align::Left);
 			out += " |";
@@ -82,8 +82,8 @@ namespace
 	}
 }
 
-cppString cppstr::table::render(const std::vector<std::vector<cppString>>& rows,
-	const std::vector<cppString>& header,
+String CESL::table::render(const std::vector<std::vector<String>>& rows,
+	const std::vector<String>& header,
 	const std::vector<Align>& aligns)
 {
 	// Column count: the widest of header and rows.
@@ -93,11 +93,11 @@ cppString cppstr::table::render(const std::vector<std::vector<cppString>>& rows,
 		cols = (std::max)(cols, row.size());
 
 	if (cols == 0)
-		return cppString{};
+		return String{};
 
 	std::vector<std::size_t> widths(cols, 0);
 
-	auto measure = [&](const std::vector<cppString>& cells)
+	auto measure = [&](const std::vector<String>& cells)
 	{
 		for (std::size_t i = 0; i < cells.size() && i < cols; ++i)
 			widths[i] = (std::max)(widths[i], width_of(cells[i]));
@@ -108,9 +108,9 @@ cppString cppstr::table::render(const std::vector<std::vector<cppString>>& rows,
 	for (const auto& row : rows)
 		measure(row);
 
-	const String border = border_of(widths);
+	const StdString border = border_of(widths);
 
-	String out;
+	StdString out;
 	out.reserve(border.size() * (rows.size() + 3));
 
 	out += border;
@@ -118,7 +118,7 @@ cppString cppstr::table::render(const std::vector<std::vector<cppString>>& rows,
 
 	if (!header.empty())
 	{
-		std::vector<String> cells;
+		std::vector<StdString> cells;
 
 		for (const auto& h : header)
 			cells.push_back(h.s_str());
@@ -130,7 +130,7 @@ cppString cppstr::table::render(const std::vector<std::vector<cppString>>& rows,
 
 	for (const auto& row : rows)
 	{
-		std::vector<String> cells;
+		std::vector<StdString> cells;
 
 		for (const auto& c : row)
 			cells.push_back(c.s_str());
@@ -140,5 +140,5 @@ cppString cppstr::table::render(const std::vector<std::vector<cppString>>& rows,
 
 	out += border;
 
-	return cppString(std::move(out));
+	return String(std::move(out));
 }

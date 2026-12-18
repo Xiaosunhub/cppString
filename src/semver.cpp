@@ -12,7 +12,7 @@ namespace
 		return std::isalnum(uc) || c == '-';
 	}
 
-	bool is_numeric(const String& s) noexcept
+	bool is_numeric(const StdString& s) noexcept
 	{
 		return !s.empty() && std::all_of(s.begin(), s.end(), [](char c) {
 			return std::isdigit(static_cast<unsigned char>(c)) != 0;
@@ -20,14 +20,14 @@ namespace
 	}
 
 	// "0" or a number without leading zeros.
-	bool is_valid_number(const String& s) noexcept
+	bool is_valid_number(const StdString& s) noexcept
 	{
 		return is_numeric(s) && (s.size() == 1 || s[0] != '0');
 	}
 
 	// Dot-separated identifiers, each [0-9A-Za-z-]+. require no leading zeros
 	// on purely numeric identifiers (prerelease) unless allow_leading_zero (build).
-	bool valid_idents(const String& s, bool allow_leading_zero) noexcept
+	bool valid_idents(const StdString& s, bool allow_leading_zero) noexcept
 	{
 		if (s.empty())
 			return false;
@@ -37,8 +37,8 @@ namespace
 		while (true)
 		{
 			const std::size_t dot = s.find('.', start);
-			const String ident = s.substr(start,
-				dot == String::npos ? String::npos : dot - start);
+			const StdString ident = s.substr(start,
+				dot == StdString::npos ? StdString::npos : dot - start);
 
 			if (ident.empty())
 				return false;
@@ -52,7 +52,7 @@ namespace
 				return false;
 			}
 
-			if (dot == String::npos)
+			if (dot == StdString::npos)
 				break;
 
 			start = dot + 1;
@@ -66,20 +66,20 @@ namespace
 		long long major = 0;
 		long long minor = 0;
 		long long patch = 0;
-		std::vector<String> prerelease; // empty when there is none
+		std::vector<StdString> prerelease; // empty when there is none
 	};
 
 	// Split off "+build", validate core + prerelease, parse into Version.
 	// Returns false when the string is not valid semver.
-	bool parse(const String& src, Version& out) noexcept
+	bool parse(const StdString& src, Version& out) noexcept
 	{
-		String s = src;
+		StdString s = src;
 
 		const std::size_t plus = s.find('+');
 
-		if (plus != String::npos)
+		if (plus != StdString::npos)
 		{
-			if (s.find('+', plus + 1) != String::npos)
+			if (s.find('+', plus + 1) != StdString::npos)
 				return false;
 
 			if (!valid_idents(s.substr(plus + 1), true))
@@ -90,12 +90,12 @@ namespace
 
 		const std::size_t dash = s.find('-');
 
-		if (dash != String::npos)
+		if (dash != StdString::npos)
 		{
 			if (!valid_idents(s.substr(dash + 1), false))
 				return false;
 
-			String pre = s.substr(dash + 1);
+			StdString pre = s.substr(dash + 1);
 			s = s.substr(0, dash);
 
 			// Split prerelease into identifiers.
@@ -105,9 +105,9 @@ namespace
 			{
 				const std::size_t dot = pre.find('.', start);
 				out.prerelease.push_back(pre.substr(start,
-					dot == String::npos ? String::npos : dot - start));
+					dot == StdString::npos ? StdString::npos : dot - start));
 
-				if (dot == String::npos)
+				if (dot == StdString::npos)
 					break;
 
 				start = dot + 1;
@@ -117,17 +117,17 @@ namespace
 		// Core: exactly three dot-separated numbers.
 		const std::size_t d1 = s.find('.');
 
-		if (d1 == String::npos)
+		if (d1 == StdString::npos)
 			return false;
 
 		const std::size_t d2 = s.find('.', d1 + 1);
 
-		if (d2 == String::npos || s.find('.', d2 + 1) != String::npos)
+		if (d2 == StdString::npos || s.find('.', d2 + 1) != StdString::npos)
 			return false;
 
-		const String major = s.substr(0, d1);
-		const String minor = s.substr(d1 + 1, d2 - d1 - 1);
-		const String patch = s.substr(d2 + 1);
+		const StdString major = s.substr(0, d1);
+		const StdString minor = s.substr(d1 + 1, d2 - d1 - 1);
+		const StdString patch = s.substr(d2 + 1);
 
 		if (!is_valid_number(major) || !is_valid_number(minor) || !is_valid_number(patch))
 			return false;
@@ -146,7 +146,7 @@ namespace
 		return true;
 	}
 
-	int compare_idents(const String& a, const String& b) noexcept
+	int compare_idents(const StdString& a, const StdString& b) noexcept
 	{
 		const bool a_num = is_numeric(a);
 		const bool b_num = is_numeric(b);
@@ -166,21 +166,21 @@ namespace
 	}
 }
 
-bool cppstr::semver::is_valid(const cppString& s) noexcept
+bool CESL::semver::is_valid(const String& s) noexcept
 {
 	Version version{};
 	return parse(s.s_str(), version);
 }
 
-int cppstr::semver::compare(const cppString& a, const cppString& b)
+int CESL::semver::compare(const String& a, const String& b)
 {
 	Version lhs{}, rhs{};
 
 	if (!parse(a.s_str(), lhs))
-		throw cppstr::Invalid_Format("Left operand is not valid semver: " + a.s_str());
+		throw CESL::Invalid_Format("Left operand is not valid semver: " + a.s_str());
 
 	if (!parse(b.s_str(), rhs))
-		throw cppstr::Invalid_Format("Right operand is not valid semver: " + b.s_str());
+		throw CESL::Invalid_Format("Right operand is not valid semver: " + b.s_str());
 
 	if (lhs.major != rhs.major) return lhs.major < rhs.major ? -1 : 1;
 	if (lhs.minor != rhs.minor) return lhs.minor < rhs.minor ? -1 : 1;
@@ -208,12 +208,12 @@ int cppstr::semver::compare(const cppString& a, const cppString& b)
 
 namespace
 {
-	cppstr::cppString bump(const cppstr::cppString& s, int component)
+	CESL::String bump(const CESL::String& s, int component)
 	{
 		Version v{};
 
 		if (!parse(s.s_str(), v))
-			throw cppstr::Invalid_Format("Not valid semver in bump: " + s.s_str());
+			throw CESL::Invalid_Format("Not valid semver in bump: " + s.s_str());
 
 		// Parsed components are capped at LLONG_MAX by std::stoll; bumping
 		// that value would be a signed overflow (undefined behaviour).
@@ -222,7 +222,7 @@ namespace
 			|| (component == 1 && v.minor == limit)
 			|| (component == 2 && v.patch == limit))
 		{
-			throw cppstr::Invalid_Operation("Version component overflow in semver bump.");
+			throw CESL::Invalid_Operation("Version component overflow in semver bump.");
 		}
 
 		switch (component)
@@ -232,22 +232,22 @@ namespace
 		default: ++v.patch; break;
 		}
 
-		return cppstr::cppString(std::to_string(v.major) + "."
+		return CESL::String(std::to_string(v.major) + "."
 			+ std::to_string(v.minor) + "." + std::to_string(v.patch));
 	}
 }
 
-cppstr::cppString cppstr::semver::bump_major(const cppString& s)
+CESL::String CESL::semver::bump_major(const String& s)
 {
 	return bump(s, 0);
 }
 
-cppstr::cppString cppstr::semver::bump_minor(const cppString& s)
+CESL::String CESL::semver::bump_minor(const String& s)
 {
 	return bump(s, 1);
 }
 
-cppstr::cppString cppstr::semver::bump_patch(const cppString& s)
+CESL::String CESL::semver::bump_patch(const String& s)
 {
 	return bump(s, 2);
 }

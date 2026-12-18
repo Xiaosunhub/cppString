@@ -33,9 +33,9 @@
 
 namespace
 {
-	using cppstr::cppString;
-	using cppstr::json::Type;
-	using cppstr::json::Value;
+	using CESL::String;
+	using CESL::json::Type;
+	using CESL::json::Value;
 	using object_t = Value::object_t;
 	using array_t = Value::array_t;
 
@@ -127,7 +127,7 @@ namespace
 
 		[[noreturn]] void fail(const std::string& message) const
 		{
-			throw cppstr::Invalid_Format("toml: " + message + " at line " +
+			throw CESL::Invalid_Format("toml: " + message + " at line " +
 				std::to_string(line) + ", byte " + std::to_string(p));
 		}
 
@@ -572,7 +572,7 @@ namespace
 
 		[[noreturn]] void fail_number_range() const
 		{
-			throw cppstr::Invalid_Conversion(
+			throw CESL::Invalid_Conversion(
 				"toml: number is outside the exactly representable double range");
 		}
 
@@ -580,15 +580,15 @@ namespace
 		{
 			if (eof()) fail("expected a value");
 			const char c = peek();
-			if (c == '"') return Value(cppString(basic_string(true)));
-			if (c == '\'') return Value(cppString(literal_string(true)));
+			if (c == '"') return Value(String(basic_string(true)));
+			if (c == '\'') return Value(String(literal_string(true)));
 			if (c == '[') return array();
 			if (c == '{') return inline_table();
 
 			const std::string token = bare_token();
 			if (token == "true") return Value(true);
 			if (token == "false") return Value(false);
-			if (looks_like_datetime(token)) return Value(cppString(token));
+			if (looks_like_datetime(token)) return Value(String(token));
 			return number(token);
 		}
 
@@ -653,12 +653,12 @@ namespace
 			if (index + 1 == keys.size())
 			{
 				if (it != obj.end()) fail("duplicate key");
-				obj.emplace_back(cppString(keys[index]), std::move(val));
+				obj.emplace_back(String(keys[index]), std::move(val));
 				return;
 			}
 			if (it == obj.end())
 			{
-				obj.emplace_back(cppString(keys[index]), Value(object_t{}));
+				obj.emplace_back(String(keys[index]), Value(object_t{}));
 				it = obj.end() - 1;
 			}
 			if (!it->second.is_object()) fail("dotted key crosses a non-table value");
@@ -671,7 +671,7 @@ namespace
 			auto it = find_key(obj, path[index]);
 			if (it == obj.end())
 			{
-				obj.emplace_back(cppString(path[index]), Value(object_t{}));
+				obj.emplace_back(String(path[index]), Value(object_t{}));
 				it = obj.end() - 1;
 			}
 			if (!it->second.is_object()) fail("table header conflicts with a value");
@@ -797,12 +797,12 @@ namespace
 		switch (val.type())
 		{
 		case Type::Null:
-			throw cppstr::Invalid_Conversion("toml: null has no TOML representation");
+			throw CESL::Invalid_Conversion("toml: null has no TOML representation");
 		case Type::Bool:
 			return val.as_bool() ? "true" : "false";
 		case Type::Number:
 			return number_text(val.as_number());
-		case Type::String:
+		case Type::StdString:
 			return quote_basic(val.as_string().s_str());
 		case Type::Array:
 		{
@@ -833,7 +833,7 @@ namespace
 			return out;
 		}
 		}
-		throw cppstr::Invalid_Conversion("toml: unsupported value type");
+		throw CESL::Invalid_Conversion("toml: unsupported value type");
 	}
 
 	// At document level, only a table that contains another table needs its
@@ -885,20 +885,20 @@ namespace
 	}
 }
 
-namespace cppstr
+namespace CESL
 {
 	namespace toml
 	{
-		json::Value parse(const cppString& text)
+		json::Value parse(const String& text)
 		{
 			Parser parser(text.s_str());
 			return parser.document();
 		}
 
-		cppString dump(const json::Value& root)
+		String dump(const json::Value& root)
 		{
 			if (!root.is_object())
-				throw cppstr::Invalid_Conversion("toml::dump requires a table as the root");
+				throw CESL::Invalid_Conversion("toml::dump requires a table as the root");
 
 			std::string out;
 			for (const auto& kv : root.as_object())
@@ -918,7 +918,7 @@ namespace cppstr
 				out += "]\n";
 				write_table(kv.second, path, out);
 			}
-			return cppString(out);
+			return String(out);
 		}
 	}
 }

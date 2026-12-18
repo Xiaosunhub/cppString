@@ -14,11 +14,11 @@
 #include <utility>
 #include <vector>
 
-namespace cppstr::pdf
+namespace CESL::pdf
 {
 	namespace
 	{
-		using Bytes = String;
+		using Bytes = StdString;
 
 		constexpr std::size_t kMaxInflate = 256u * 1024u * 1024u; // 256 MiB guard
 
@@ -36,15 +36,15 @@ namespace cppstr::pdf
 
 		// Dictionary keys are stored with a leading '/'; callers may pass
 		// either form.
-		String norm_key(const cppString& key)
+		StdString norm_key(const String& key)
 		{
-			String text = static_cast<String>(key);
+			StdString text = static_cast<StdString>(key);
 			if (text.empty() || text[0] != '/')
 				return "/" + text;
 			return text;
 		}
 
-		String strip_slash(const String& name)
+		StdString strip_slash(const StdString& name)
 		{
 			return !name.empty() && name[0] == '/' ? name.substr(1) : name;
 		}
@@ -137,7 +137,7 @@ namespace cppstr::pdf
 		// UTF-8 helpers
 		// ------------------------------------------------------------------
 
-		void append_utf8(String& out, unsigned int code)
+		void append_utf8(StdString& out, unsigned int code)
 		{
 			if (code < 0x80)
 			{
@@ -163,9 +163,9 @@ namespace cppstr::pdf
 			}
 		}
 
-		String utf16be_to_utf8(const Bytes& bytes)
+		StdString utf16be_to_utf8(const Bytes& bytes)
 		{
-			String out;
+			StdString out;
 			std::size_t at = 0;
 			if (bytes.size() >= 2 &&
 				static_cast<unsigned char>(bytes[0]) == 0xFE &&
@@ -205,9 +205,9 @@ namespace cppstr::pdf
 			"\xC5\x93", nullptr, "\xC5\xBE", "\xC5\xB8"
 		};
 
-		String latin1_to_utf8(const Bytes& bytes)
+		StdString latin1_to_utf8(const Bytes& bytes)
 		{
-			String out;
+			StdString out;
 			for (const char raw : bytes)
 			{
 				const unsigned char ch = static_cast<unsigned char>(raw);
@@ -223,7 +223,7 @@ namespace cppstr::pdf
 
 		// ------------------------------------------------------------------
 		// ------------------------------------------------------------------
-		// Inflate (RFC 1951): delegated to the shared cppstr::zip module,
+		// Inflate (RFC 1951): delegated to the shared CESL::zip module,
 		// with the zlib (RFC 1950) wrapper detection PDF FlateDecode needs.
 		// ------------------------------------------------------------------
 
@@ -236,11 +236,11 @@ namespace cppstr::pdf
 		// Token parsing (names, strings, numbers, objects)
 		// ------------------------------------------------------------------
 
-		String parse_name_raw(const Bytes& data, std::size_t& at)
+		StdString parse_name_raw(const Bytes& data, std::size_t& at)
 		{
 			require(at < data.size() && data[at] == '/', "pdf: expected a name");
 			++at;
-			String out;
+			StdString out;
 			while (at < data.size() && is_regular(data[at]))
 			{
 				const char ch = data[at];
@@ -261,11 +261,11 @@ namespace cppstr::pdf
 			return out;
 		}
 
-		String parse_literal(const Bytes& data, std::size_t& at)
+		StdString parse_literal(const Bytes& data, std::size_t& at)
 		{
 			require(at < data.size() && data[at] == '(', "pdf: expected a literal string");
 			++at;
-			String out;
+			StdString out;
 			int depth = 1;
 			while (at < data.size())
 			{
@@ -328,11 +328,11 @@ namespace cppstr::pdf
 			throw Invalid_Format("pdf: unterminated literal string");
 		}
 
-		String parse_hex(const Bytes& data, std::size_t& at)
+		StdString parse_hex(const Bytes& data, std::size_t& at)
 		{
 			require(at < data.size() && data[at] == '<', "pdf: expected a hex string");
 			++at;
-			String out;
+			StdString out;
 			int pending = -1;
 			while (at < data.size())
 			{
@@ -435,7 +435,7 @@ namespace cppstr::pdf
 					at += 2;
 					return dict;
 				}
-				cppString key = cppString("/" + parse_name_raw(data, at));
+				String key = String("/" + parse_name_raw(data, at));
 				Object value = parse_value(data, at);
 				dict[key] = std::move(value);
 			}
@@ -466,14 +466,14 @@ namespace cppstr::pdf
 			require(at < data.size(), "pdf: unexpected end of object data");
 			const char ch = data[at];
 			if (ch == '/')
-				return Object::name(cppString("/" + parse_name_raw(data, at)));
+				return Object::name(String("/" + parse_name_raw(data, at)));
 			if (ch == '(')
-				return Object::string(cppString(parse_literal(data, at)));
+				return Object::string(String(parse_literal(data, at)));
 			if (ch == '<')
 			{
 				if (at + 1 < data.size() && data[at + 1] == '<')
 					return parse_dictionary(data, at);
-				return Object::string(cppString(parse_hex(data, at)));
+				return Object::string(String(parse_hex(data, at)));
 			}
 			if (ch == '[')
 				return parse_array(data, at);
@@ -575,7 +575,7 @@ namespace cppstr::pdf
 					if (stop > at && data[stop - 1] == '\r') --stop;
 					payload = data.substr(at, stop - at);
 				}
-				value = Object::stream(std::move(value), cppString(std::move(payload)));
+				value = Object::stream(std::move(value), String(std::move(payload)));
 			}
 			return Raw_Object{ static_cast<int>(number),
 				static_cast<int>(generation), std::move(value) };
@@ -585,9 +585,9 @@ namespace cppstr::pdf
 		// Serialization helpers
 		// ------------------------------------------------------------------
 
-		String escape_string(const String& text)
+		StdString escape_string(const StdString& text)
 		{
-			String out;
+			StdString out;
 			for (const char raw : text)
 			{
 				const unsigned char ch = static_cast<unsigned char>(raw);
@@ -608,10 +608,10 @@ namespace cppstr::pdf
 			return out;
 		}
 
-		String escape_name(String name)
+		StdString escape_name(StdString name)
 		{
 			name = strip_slash(name);
-			String out;
+			StdString out;
 			for (const char raw : name)
 			{
 				const unsigned char ch = static_cast<unsigned char>(raw);
@@ -627,14 +627,14 @@ namespace cppstr::pdf
 			return out;
 		}
 
-		String format_real(double value)
+		StdString format_real(double value)
 		{
 			char buffer[64];
 			std::snprintf(buffer, sizeof buffer, "%g", value);
 			return buffer;
 		}
 
-		String serialize(const Object& value)
+		StdString serialize(const Object& value)
 		{
 			switch (value.kind())
 			{
@@ -646,11 +646,11 @@ namespace cppstr::pdf
 				return std::to_string(value.as_integer());
 			case Object::Kind::Real:
 				return format_real(value.as_real());
-			case Object::Kind::String:
+			case Object::Kind::StdString:
 				return "(" +
-					escape_string(static_cast<String>(value.as_string())) + ")";
+					escape_string(static_cast<StdString>(value.as_string())) + ")";
 			case Object::Kind::Name:
-				return "/" + escape_name(static_cast<String>(value.as_name()));
+				return "/" + escape_name(static_cast<StdString>(value.as_name()));
 			case Object::Kind::Reference:
 			{
 				const Ref ref = value.as_reference();
@@ -659,7 +659,7 @@ namespace cppstr::pdf
 			}
 			case Object::Kind::Array:
 			{
-				String out = "[";
+				StdString out = "[";
 				bool first = true;
 				for (const Object& item : value.array())
 				{
@@ -672,13 +672,13 @@ namespace cppstr::pdf
 			case Object::Kind::Dictionary:
 			case Object::Kind::Stream:
 			{
-				String out = "<<";
+				StdString out = "<<";
 				bool first = true;
 				for (const auto& entry : value.entries())
 				{
 					if (!first) out += ' ';
 					first = false;
-					out += "/" + escape_name(static_cast<String>(entry.first)) +
+					out += "/" + escape_name(static_cast<StdString>(entry.first)) +
 						' ' + serialize(entry.second);
 				}
 				return out + ">>";
@@ -718,15 +718,15 @@ namespace cppstr::pdf
 		return result;
 	}
 
-	Object Object::string(cppString value)
+	Object Object::string(String value)
 	{
 		Object result;
-		result.kind_ = Kind::String;
+		result.kind_ = Kind::StdString;
 		result.text_ = std::move(value);
 		return result;
 	}
 
-	Object Object::name(cppString value)
+	Object Object::name(String value)
 	{
 		Object result;
 		result.kind_ = Kind::Name;
@@ -748,7 +748,7 @@ namespace cppstr::pdf
 		return result;
 	}
 
-	Object Object::stream(Object dict, cppString data)
+	Object Object::stream(Object dict, String data)
 	{
 		Object result;
 		result.kind_ = Kind::Stream;
@@ -775,7 +775,7 @@ namespace cppstr::pdf
 	{
 		return kind_ == Kind::Integer || kind_ == Kind::Real;
 	}
-	bool Object::is_string() const noexcept { return kind_ == Kind::String; }
+	bool Object::is_string() const noexcept { return kind_ == Kind::StdString; }
 	bool Object::is_name() const noexcept { return kind_ == Kind::Name; }
 	bool Object::is_array() const noexcept { return kind_ == Kind::Array; }
 	bool Object::is_dictionary() const noexcept
@@ -809,14 +809,14 @@ namespace cppstr::pdf
 		throw Invalid_Operation("pdf: object is not a number");
 	}
 
-	const cppString& Object::as_string() const
+	const String& Object::as_string() const
 	{
-		if (kind_ != Kind::String)
+		if (kind_ != Kind::StdString)
 			throw Invalid_Operation("pdf: object is not a string");
 		return text_;
 	}
 
-	const cppString& Object::as_name() const
+	const String& Object::as_name() const
 	{
 		if (kind_ != Kind::Name)
 			throw Invalid_Operation("pdf: object is not a name");
@@ -865,33 +865,33 @@ namespace cppstr::pdf
 		items_.push_back(std::move(value));
 	}
 
-	const Object* Object::find(const cppString& key) const
+	const Object* Object::find(const String& key) const
 	{
 		if (kind_ != Kind::Dictionary && kind_ != Kind::Stream) return nullptr;
-		const String needle = norm_key(key);
+		const StdString needle = norm_key(key);
 		for (const auto& entry : entries_)
-			if (static_cast<String>(entry.first) == needle) return &entry.second;
+			if (static_cast<StdString>(entry.first) == needle) return &entry.second;
 		return nullptr;
 	}
 
-	Object& Object::operator[](const cppString& key)
+	Object& Object::operator[](const String& key)
 	{
 		if (kind_ != Kind::Dictionary && kind_ != Kind::Stream)
 			throw Invalid_Operation("pdf: object is not a dictionary");
-		const String needle = norm_key(key);
+		const StdString needle = norm_key(key);
 		for (auto& entry : entries_)
-			if (static_cast<String>(entry.first) == needle) return entry.second;
-		entries_.emplace_back(cppString(needle), Object());
+			if (static_cast<StdString>(entry.first) == needle) return entry.second;
+		entries_.emplace_back(String(needle), Object());
 		return entries_.back().second;
 	}
 
-	bool Object::erase(const cppString& key)
+	bool Object::erase(const String& key)
 	{
 		if (kind_ != Kind::Dictionary && kind_ != Kind::Stream) return false;
-		const String needle = norm_key(key);
+		const StdString needle = norm_key(key);
 		for (std::size_t i = 0; i < entries_.size(); ++i)
 		{
-			if (static_cast<String>(entries_[i].first) == needle)
+			if (static_cast<StdString>(entries_[i].first) == needle)
 			{
 				entries_.erase(entries_.begin() + static_cast<long long>(i));
 				return true;
@@ -908,12 +908,12 @@ namespace cppstr::pdf
 		return 0;
 	}
 
-	bool Object::contains(const cppString& key) const
+	bool Object::contains(const String& key) const
 	{
 		return find(key) != nullptr;
 	}
 
-	const std::vector<std::pair<cppString, Object>>& Object::entries() const
+	const std::vector<std::pair<String, Object>>& Object::entries() const
 	{
 		if (kind_ != Kind::Dictionary && kind_ != Kind::Stream)
 			throw Invalid_Operation("pdf: object is not a dictionary");
@@ -934,14 +934,14 @@ namespace cppstr::pdf
 		return *this;
 	}
 
-	const cppString& Object::stream_data() const
+	const String& Object::stream_data() const
 	{
 		if (kind_ != Kind::Stream)
 			throw Invalid_Operation("pdf: object is not a stream");
 		return text_;
 	}
 
-	void Object::set_stream_data(cppString data)
+	void Object::set_stream_data(String data)
 	{
 		if (kind_ != Kind::Stream)
 			throw Invalid_Operation("pdf: object is not a stream");
@@ -967,7 +967,7 @@ namespace cppstr::pdf
 	{
 		bool has_cmap = false;
 		int width = 1;
-		std::map<long long, String> table{};
+		std::map<long long, StdString> table{};
 	};
 
 	const Object* Document::resolve(const Ref& ref) const
@@ -1027,33 +1027,33 @@ namespace cppstr::pdf
 			next_number_ = number + 1;
 	}
 
-	cppString Document::decoded_stream(const Object& stream) const
+	String Document::decoded_stream(const Object& stream) const
 	{
-		const Bytes raw = static_cast<String>(stream.stream_data());
+		const Bytes raw = static_cast<StdString>(stream.stream_data());
 		const Object* filter = stream.stream_dict().find("/Filter");
-		if (filter == nullptr || filter->is_null()) return cppString(raw);
+		if (filter == nullptr || filter->is_null()) return String(raw);
 		auto flate_name = [](const Object& value)
 		{
 			return value.is_name() &&
-				strip_slash(static_cast<String>(value.as_name())) == "FlateDecode";
+				strip_slash(static_cast<StdString>(value.as_name())) == "FlateDecode";
 		};
 		if (filter->is_name())
 		{
 			require(flate_name(*filter), "pdf: unsupported stream filter");
-			return cppString(inflate_bytes(raw));
+			return String(inflate_bytes(raw));
 		}
 		if (filter->is_string())
 		{
-			require(static_cast<String>(filter->as_string()) == "FlateDecode",
+			require(static_cast<StdString>(filter->as_string()) == "FlateDecode",
 				"pdf: unsupported stream filter");
-			return cppString(inflate_bytes(raw));
+			return String(inflate_bytes(raw));
 		}
 		if (filter->is_array())
 		{
-			if (filter->array().empty()) return cppString(raw);
+			if (filter->array().empty()) return String(raw);
 			require(filter->array().size() == 1 && flate_name(filter->array()[0]),
 				"pdf: unsupported stream filter chain");
-			return cppString(inflate_bytes(raw));
+			return String(inflate_bytes(raw));
 		}
 		throw Invalid_Format("pdf: unsupported stream filter");
 	}
@@ -1068,7 +1068,7 @@ namespace cppstr::pdf
 			"pdf: malformed object stream");
 		const long long objects = count->as_integer();
 		const long long first_offset = first->as_integer();
-		const Bytes data = static_cast<String>(decoded_stream(stream));
+		const Bytes data = static_cast<StdString>(decoded_stream(stream));
 		std::vector<std::pair<int, int>> headers;
 		std::size_t at = 0;
 		for (long long i = 0; i < objects; ++i)
@@ -1097,9 +1097,9 @@ namespace cppstr::pdf
 		}
 	}
 
-	Document Document::parse(const cppString& bytes)
+	Document Document::parse(const String& bytes)
 	{
-		const Bytes data = static_cast<String>(bytes);
+		const Bytes data = static_cast<StdString>(bytes);
 		require(data.size() >= 8, "pdf: file too small to be a PDF");
 		const std::size_t header = data.find("%PDF-");
 		require(header != Bytes::npos && header <= 1024,
@@ -1168,7 +1168,7 @@ namespace cppstr::pdf
 			const Object& dict = raw.value.stream_dict();
 			for (const char* key : { "/Root", "/Info", "/Size" })
 				if (const Object* value = dict.find(key))
-					trailer[cppString(key)] = *value;
+					trailer[String(key)] = *value;
 			require(!dict.contains("/Encrypt"),
 				"pdf: encrypted documents are not supported");
 
@@ -1214,9 +1214,9 @@ namespace cppstr::pdf
 
 			const Bytes payload =
 				dict.contains("/Filter")
-					? static_cast<String>(inflate_bytes(
-						static_cast<String>(raw.value.stream_data())))
-					: static_cast<String>(raw.value.stream_data());
+					? static_cast<StdString>(inflate_bytes(
+						static_cast<StdString>(raw.value.stream_data())))
+					: static_cast<StdString>(raw.value.stream_data());
 
 			const long long row_size = w[0] + w[1] + w[2];
 			require(row_size > 0, "pdf: xref stream row size is zero");
@@ -1310,10 +1310,10 @@ namespace cppstr::pdf
 	{
 		Document document;
 		Object catalog = Object::dictionary();
-		catalog["/Type"] = Object::name(cppString("/Catalog"));
+		catalog["/Type"] = Object::name(String("/Catalog"));
 		catalog["/Pages"] = Object::reference(Ref{ 2, 0 });
 		Object pages = Object::dictionary();
-		pages["/Type"] = Object::name(cppString("/Pages"));
+		pages["/Type"] = Object::name(String("/Pages"));
 		pages["/Kids"] = Object::make_array();
 		pages["/Count"] = Object::integer(0);
 		document.store_object(1, 0, std::move(catalog));
@@ -1356,7 +1356,7 @@ namespace cppstr::pdf
 		// dictionary whose /Resources carries the inherited entries merged
 		// with the page's own resources.
 		Object page = node;
-		page[cppString("/Resources")] = std::move(resources);
+		page[String("/Resources")] = std::move(resources);
 		out.emplace_back(ref, std::move(page));
 	}
 
@@ -1385,7 +1385,7 @@ namespace cppstr::pdf
 		{
 			enum class Kind { End, Name, Str, Num, Open, Op };
 			Kind kind = Kind::End;
-			String text{};
+			StdString text{};
 			double number = 0.0;
 			std::vector<Token> items{};
 		};
@@ -1465,7 +1465,7 @@ namespace cppstr::pdf
 			return token;
 		}
 
-		void flush_line(String& line, String& out)
+		void flush_line(StdString& line, StdString& out)
 		{
 			if (!line.empty())
 			{
@@ -1486,7 +1486,7 @@ namespace cppstr::pdf
 			? resolve(to_unicode->as_reference())
 			: to_unicode;
 		if (map_stream == nullptr || !map_stream->is_stream()) return cache;
-		const Bytes cmap = static_cast<String>(decoded_stream(*map_stream));
+		const Bytes cmap = static_cast<StdString>(decoded_stream(*map_stream));
 
 		auto read_hex_token = [&cmap](std::size_t& at, Bytes& nibbles) -> bool
 		{
@@ -1597,7 +1597,7 @@ namespace cppstr::pdf
 							static_cast<unsigned char>(dst_bytes[1]);
 						for (long long code = low; code <= high; ++code)
 						{
-							String text;
+							StdString text;
 							append_utf8(text, static_cast<unsigned int>(
 								base + (code - low)));
 							cache.table[code] = std::move(text);
@@ -1609,7 +1609,7 @@ namespace cppstr::pdf
 							static_cast<unsigned char>(dst_bytes[0]);
 						for (long long code = low; code <= high; ++code)
 						{
-							String text;
+							StdString text;
 							append_utf8(text, static_cast<unsigned int>(
 								base + (code - low)));
 							cache.table[code] = std::move(text);
@@ -1622,14 +1622,14 @@ namespace cppstr::pdf
 		return cache;
 	}
 
-	cppString Document::page_text(std::size_t index) const
+	String Document::page_text(std::size_t index) const
 	{
 		const std::vector<std::pair<Ref, Object>> list = pages();
 		arg_require(index < list.size(), "pdf: page index out of range");
 		const Object& page = list[index].second;
 
 		// Font map for this page.
-		std::map<cppString, Object> fonts;
+		std::map<String, Object> fonts;
 		if (const Object* resources = page.find("/Resources");
 			resources != nullptr)
 		{
@@ -1648,7 +1648,7 @@ namespace cppstr::pdf
 				}
 			}
 		}
-		std::map<cppString, Document::Font_Cache> cache;
+		std::map<String, Document::Font_Cache> cache;
 
 		// Gather content stream bytes.
 		Bytes content;
@@ -1658,7 +1658,7 @@ namespace cppstr::pdf
 			{
 				if (const Object* stream = resolve(contents->as_reference());
 					stream != nullptr && stream->is_stream())
-					content += static_cast<String>(decoded_stream(*stream));
+					content += static_cast<StdString>(decoded_stream(*stream));
 			}
 			else if (contents->is_array())
 			{
@@ -1668,7 +1668,7 @@ namespace cppstr::pdf
 					if (const Object* stream = resolve(item.as_reference());
 						stream != nullptr && stream->is_stream())
 					{
-						content += static_cast<String>(decoded_stream(*stream));
+						content += static_cast<StdString>(decoded_stream(*stream));
 						content.push_back('\n');
 					}
 				}
@@ -1676,14 +1676,14 @@ namespace cppstr::pdf
 		}
 
 		// Replay the text operators (Tj / TJ / ' / ").
-		String out;
-		String line;
-		String current_font;
+		StdString out;
+		StdString line;
+		StdString current_font;
 		double last_y = 0.0;
 		bool have_y = false;
 		std::vector<Token> pending;
 		std::size_t at = 0;
-		auto decode_bytes = [](const String& bytes,
+		auto decode_bytes = [](const StdString& bytes,
 			const Document::Font_Cache& font)
 		{
 			const bool bom = bytes.size() >= 2 &&
@@ -1693,7 +1693,7 @@ namespace cppstr::pdf
 			if (font.has_cmap &&
 				bytes.size() % static_cast<std::size_t>(font.width) == 0)
 			{
-				String decoded;
+				StdString decoded;
 				for (std::size_t pos = 0; pos < bytes.size();
 					pos += static_cast<std::size_t>(font.width))
 				{
@@ -1711,17 +1711,17 @@ namespace cppstr::pdf
 			}
 			return latin1_to_utf8(bytes);
 		};
-		auto pick_font = [this, &cache, &fonts](const String& name) ->
+		auto pick_font = [this, &cache, &fonts](const StdString& name) ->
 			const Document::Font_Cache*
 		{
 			static Document::Font_Cache empty;
 			if (name.empty()) return &empty;
-			const auto cached = cache.find(cppString(name));
+			const auto cached = cache.find(String(name));
 			if (cached != cache.end()) return &cached->second;
-			const auto entry = fonts.find(cppString(name));
+			const auto entry = fonts.find(String(name));
 			if (entry == fonts.end()) return &empty;
-			cache[cppString(name)] = build_font(entry->second);
-			return &cache[cppString(name)];
+			cache[String(name)] = build_font(entry->second);
+			return &cache[String(name)];
 		};
 		for (Token token = next_content_token(content, at);
 			token.kind != Token::Kind::End;
@@ -1732,8 +1732,8 @@ namespace cppstr::pdf
 				pending.push_back(std::move(token));
 				continue;
 			}
-			const String& op = token.text;
-			auto last_of_kind = [&pending](Token::Kind kind) -> const String*
+			const StdString& op = token.text;
+			auto last_of_kind = [&pending](Token::Kind kind) -> const StdString*
 			{
 				for (auto it = pending.rbegin(); it != pending.rend(); ++it)
 					if (it->kind == kind) return &it->text;
@@ -1741,13 +1741,13 @@ namespace cppstr::pdf
 			};
 			if (op == "Tf")
 			{
-				if (const String* name = last_of_kind(Token::Kind::Name))
+				if (const StdString* name = last_of_kind(Token::Kind::Name))
 					current_font = *name;
 			}
 			else if (op == "Tj" || op == "'" || op == "\"")
 			{
 				if (op != "Tj") flush_line(line, out);
-				if (const String* text = last_of_kind(Token::Kind::Str))
+				if (const StdString* text = last_of_kind(Token::Kind::Str))
 					line += decode_bytes(*text,
 						*pick_font(current_font));
 			}
@@ -1794,7 +1794,7 @@ namespace cppstr::pdf
 			pending.clear();
 		}
 		flush_line(line, out);
-		return cppString(std::move(out));
+		return String(std::move(out));
 	}
 
 	Object& Document::info()
@@ -1807,7 +1807,7 @@ namespace cppstr::pdf
 			if (Object* existing = resolve(info_ref_)) return *existing;
 		}
 		const Ref ref = add_object(Object::dictionary());
-		(*resolve(ref))["/Type"] = Object::name(cppString("/Info"));
+		(*resolve(ref))["/Type"] = Object::name(String("/Info"));
 		info_ref_ = ref;
 		trailer_["/Info"] = Object::reference(ref);
 		return *resolve(ref);
@@ -1818,20 +1818,20 @@ namespace cppstr::pdf
 		return resolve(info_ref_);
 	}
 
-	void Document::set_info(const cppString& key, const cppString& value)
+	void Document::set_info(const String& key, const String& value)
 	{
 		Object& dict = info();
-		dict[cppString(norm_key(key))] = Object::string(value);
+		dict[String(norm_key(key))] = Object::string(value);
 	}
 
-	cppString Document::info_value(const cppString& key) const
+	String Document::info_value(const String& key) const
 	{
 		const Object* dict = resolve(info_ref_);
-		if (dict == nullptr) return cppString();
-		if (const Object* value = dict->find(cppString(norm_key(key)));
+		if (dict == nullptr) return String();
+		if (const Object* value = dict->find(String(norm_key(key)));
 			value != nullptr && value->is_string())
 			return value->as_string();
-		return cppString();
+		return String();
 	}
 
 	Object& Document::catalog()
@@ -1847,12 +1847,12 @@ namespace cppstr::pdf
 		return resolve(catalog_ref_);
 	}
 
-	Ref Document::append_page(const cppString& text)
+	Ref Document::append_page(const String& text)
 	{
 		Object* tree = resolve(pages_ref_);
 		if (tree == nullptr || !tree->is_dictionary())
 			throw Invalid_Operation("pdf: document has no page tree");
-		Object& kids = (*tree)[cppString("/Kids")];
+		Object& kids = (*tree)[String("/Kids")];
 		if (!kids.is_array())
 			throw Invalid_Operation("pdf: page tree has no /Kids array");
 
@@ -1860,29 +1860,29 @@ namespace cppstr::pdf
 		if (resolve(body_font_ref_) == nullptr)
 		{
 			Object font = Object::dictionary();
-			font["/Type"] = Object::name(cppString("/Font"));
-			font["/Subtype"] = Object::name(cppString("/Type1"));
-			font["/BaseFont"] = Object::name(cppString("/Helvetica"));
-			font["/Encoding"] = Object::name(cppString("/WinAnsiEncoding"));
+			font["/Type"] = Object::name(String("/Font"));
+			font["/Subtype"] = Object::name(String("/Type1"));
+			font["/BaseFont"] = Object::name(String("/Helvetica"));
+			font["/Encoding"] = Object::name(String("/WinAnsiEncoding"));
 			body_font_ref_ = add_object(std::move(font));
 		}
 
 		// Build the content stream: one line per '\n'.
 		Bytes content = "BT\n/F1 24 Tf\n72 720 Td\n";
 		{
-			const String body = static_cast<String>(text);
+			const StdString body = static_cast<StdString>(text);
 			std::size_t start = 0;
 			bool first = true;
 			while (start <= body.size())
 			{
 				const std::size_t end = body.find('\n', start);
-				const String piece = end == String::npos
+				const StdString piece = end == StdString::npos
 					? body.substr(start)
 					: body.substr(start, end - start);
 				if (!first) content += "0 -28 Td\n";
 				first = false;
 				content += "(" + escape_string(piece) + ") Tj\n";
-				if (end == String::npos) break;
+				if (end == StdString::npos) break;
 				start = end + 1;
 			}
 		}
@@ -1892,10 +1892,10 @@ namespace cppstr::pdf
 		stream_dict["/Length"] = Object::integer(
 			static_cast<long long>(content.size()));
 		const Ref content_ref = add_object(Object::stream(
-			std::move(stream_dict), cppString(content)));
+			std::move(stream_dict), String(content)));
 
 		Object page = Object::dictionary();
-		page["/Type"] = Object::name(cppString("/Page"));
+		page["/Type"] = Object::name(String("/Page"));
 		page["/Parent"] = Object::reference(pages_ref_);
 		Object media = Object::make_array();
 		media.push_back(Object::integer(0));
@@ -1917,13 +1917,13 @@ namespace cppstr::pdf
 		return page_ref;
 	}
 
-	cppString Document::save() const
+	String Document::save() const
 	{
 		const Object* root = trailer_.find("/Root");
 		require(root != nullptr && root->is_reference(),
 			"pdf: document has no catalog reference");
 
-		String out = "%PDF-1.7\n%\xE2\xE3\xCF\xD3\n";
+		StdString out = "%PDF-1.7\n%\xE2\xE3\xCF\xD3\n";
 		std::map<int, std::size_t> offsets;
 		for (const auto& item : objects_)
 		{
@@ -1935,10 +1935,10 @@ namespace cppstr::pdf
 			if (entry.value.is_stream())
 			{
 				Object dict = entry.value; // copy to inject /Length
-				dict[cppString("/Length")] = Object::integer(
+				dict[String("/Length")] = Object::integer(
 					static_cast<long long>(entry.value.stream_data().size()));
 				out += serialize(dict) + "\nstream\n";
-				out += static_cast<String>(entry.value.stream_data());
+				out += static_cast<StdString>(entry.value.stream_data());
 				out += "\nendstream\n";
 			}
 			else
@@ -1976,11 +1976,11 @@ namespace cppstr::pdf
 		trailer["/Size"] = Object::integer(max_number + 1);
 		out += "trailer\n" + serialize(trailer) + "\n";
 		out += "startxref\n" + std::to_string(xref_offset) + "\n%%EOF\n";
-		return cppString(std::move(out));
+		return String(std::move(out));
 	}
 
-	cppString inflate(const cppString& packed)
+	String inflate(const String& packed)
 	{
-		return cppString(inflate_bytes(static_cast<String>(packed)));
+		return String(inflate_bytes(static_cast<StdString>(packed)));
 	}
 }

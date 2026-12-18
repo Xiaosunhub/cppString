@@ -25,7 +25,7 @@
 #include <algorithm>
 #include <array>
 
-namespace cppstr::zip {
+namespace CESL::zip {
 
 namespace
 {
@@ -420,7 +420,7 @@ Bytes read(const Bytes& data, const Entry& entry)
 
 	// Verify the recorded CRC-32 so corrupt entries fail loudly
 	// instead of silently returning damaged content.
-	require(checksum::crc32(cppString(result)) == entry.crc,
+	require(checksum::crc32(String(result)) == entry.crc,
 		"zip: ZIP entry CRC mismatch");
 	return result;
 }
@@ -438,7 +438,7 @@ Bytes read(const Bytes& data, const Bytes& name)
 void write_entry(Bytes& out, const Bytes& name, const Bytes& payload,
 	std::vector<Bytes>& central)
 {
-	const std::uint32_t crc = checksum::crc32(cppString(payload));
+	const std::uint32_t crc = checksum::crc32(String(payload));
 	const std::uint32_t size = static_cast<std::uint32_t>(payload.size());
 	const std::uint32_t offset = static_cast<std::uint32_t>(out.size());
 
@@ -498,4 +498,4 @@ Bytes finish(Bytes out, const std::vector<Bytes>& central)
 	return out;
 }
 
-} // namespace cppstr::zip
+} // namespace CESL::zip

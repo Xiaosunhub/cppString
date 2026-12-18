@@ -326,6 +326,17 @@ moved under the new name with an extended set of standard typedefs. No third-
 party code, STL implementation or generated source was copied. The published
 source total stays at 80 files (13 new runtime assertions, 1604 in total).
 
+11.0.0 renames the project to C++ Enhanced Support Library (CESL). The
+namespace, core class and module namespaces are now `CESL`, `CESL::String`
+and `CESL::xxx`; public headers moved to `include/CESL/String/` (with
+`langcvt/` underneath). Four new modules were written from scratch for this
+project: `async` (thread pool, futures, parallel_for, lambda combinators),
+`containers` (small_vector with inline storage, flat_map), `meta`
+(concepts, type_list, fixed_string, numeric helpers) and `utility` (seeded
+mt19937_64 RNG, FNV-1a hash, format/split/join, leveled logger). All build
+on the C++23 standard library only; no third-party source was copied. The
+published tree is 93 files (48 public headers + 45 implementations).
+
 10.0.1 is a small boundary-fix patch on the 10.0.0 sources: numeric character
 references in the XML unescape routine now accept zero padding and reject
 overflowing values, and forbidden XML 1.0 `Char` values (NUL, surrogates,

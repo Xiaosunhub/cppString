@@ -32,7 +32,7 @@ namespace
 		return c == ' ' || c == '\t' || c == '\r' || c == '\n';
 	}
 
-	String trim(const String& s)
+	StdString trim(const StdString& s)
 	{
 		std::size_t first = 0;
 
@@ -47,7 +47,7 @@ namespace
 		return s.substr(first, last - first);
 	}
 
-	String ascii_lower(String s)
+	StdString ascii_lower(StdString s)
 	{
 		for (char& c : s)
 		{
@@ -58,7 +58,7 @@ namespace
 		return s;
 	}
 
-	String decode_quoted(const String& raw)
+	StdString decode_quoted(const StdString& raw)
 	{
 		if (raw.size() < 2)
 			return raw;
@@ -71,7 +71,7 @@ namespace
 			return raw;
 		}
 
-		String out;
+		StdString out;
 
 		for (std::size_t i = 1; i + 1 < raw.size(); ++i)
 		{
@@ -99,7 +99,7 @@ namespace
 		return out;
 	}
 
-	bool needs_quotes(const String& value)
+	bool needs_quotes(const StdString& value)
 	{
 		if (value.empty() || is_space(value.front()) || is_space(value.back()))
 			return true;
@@ -116,12 +116,12 @@ namespace
 		return false;
 	}
 
-	String encode_value(const String& value)
+	StdString encode_value(const StdString& value)
 	{
 		if (!needs_quotes(value))
 			return value;
 
-		String out;
+		StdString out;
 		out += '"';
 
 		for (const char c : value)
@@ -142,12 +142,12 @@ namespace
 	}
 }
 
-cppstr::ini::Document::Document()
+CESL::ini::Document::Document()
 {
-	m_sections.emplace_back(cppString{}, Section{});
+	m_sections.emplace_back(String{}, Section{});
 }
 
-cppstr::ini::Document::Section* cppstr::ini::Document::find_section(const cppString& name) noexcept
+CESL::ini::Document::Section* CESL::ini::Document::find_section(const String& name) noexcept
 {
 	for (auto& entry : m_sections)
 	{
@@ -158,7 +158,7 @@ cppstr::ini::Document::Section* cppstr::ini::Document::find_section(const cppStr
 	return nullptr;
 }
 
-const cppstr::ini::Document::Section* cppstr::ini::Document::find_section(const cppString& name) const noexcept
+const CESL::ini::Document::Section* CESL::ini::Document::find_section(const String& name) const noexcept
 {
 	for (const auto& entry : m_sections)
 	{
@@ -169,7 +169,7 @@ const cppstr::ini::Document::Section* cppstr::ini::Document::find_section(const 
 	return nullptr;
 }
 
-cppstr::ini::Document::Section& cppstr::ini::Document::make_section(const cppString& name)
+CESL::ini::Document::Section& CESL::ini::Document::make_section(const String& name)
 {
 	if (Section* existing = find_section(name))
 		return *existing;
@@ -178,9 +178,9 @@ cppstr::ini::Document::Section& cppstr::ini::Document::make_section(const cppStr
 	return m_sections.back().second;
 }
 
-std::vector<cppstr::cppString> cppstr::ini::Document::sections() const
+std::vector<CESL::String> CESL::ini::Document::sections() const
 {
-	std::vector<cppString> result;
+	std::vector<String> result;
 
 	for (const auto& entry : m_sections)
 	{
@@ -191,27 +191,27 @@ std::vector<cppstr::cppString> cppstr::ini::Document::sections() const
 	return result;
 }
 
-bool cppstr::ini::Document::has_section(const cppString& name) const noexcept
+bool CESL::ini::Document::has_section(const String& name) const noexcept
 {
 	return find_section(name) != nullptr;
 }
 
-cppstr::ini::Document::Section cppstr::ini::Document::entries(const cppString& name) const
+CESL::ini::Document::Section CESL::ini::Document::entries(const String& name) const
 {
 	const Section* section = find_section(name);
 
 	if (!section)
-		throw cppstr::Invalid_Argument("Unknown INI section in Document::entries: " + name.s_str());
+		throw CESL::Invalid_Argument("Unknown INI section in Document::entries: " + name.s_str());
 
 	return *section;
 }
 
-bool cppstr::ini::Document::has(const cppString& key) const noexcept
+bool CESL::ini::Document::has(const String& key) const noexcept
 {
-	return has(cppString{}, key);
+	return has(String{}, key);
 }
 
-bool cppstr::ini::Document::has(const cppString& section, const cppString& key) const noexcept
+bool CESL::ini::Document::has(const String& section, const String& key) const noexcept
 {
 	const Section* s = find_section(section);
 
@@ -227,13 +227,13 @@ bool cppstr::ini::Document::has(const cppString& section, const cppString& key) 
 	return false;
 }
 
-cppstr::cppString cppstr::ini::Document::get_global(const cppString& key, const cppString& fallback) const
+CESL::String CESL::ini::Document::get_global(const String& key, const String& fallback) const
 {
-	return get(cppString{}, key, fallback);
+	return get(String{}, key, fallback);
 }
 
-cppstr::cppString cppstr::ini::Document::get(const cppString& section, const cppString& key,
-	const cppString& fallback) const
+CESL::String CESL::ini::Document::get(const String& section, const String& key,
+	const String& fallback) const
 {
 	const Section* s = find_section(section);
 
@@ -249,68 +249,68 @@ cppstr::cppString cppstr::ini::Document::get(const cppString& section, const cpp
 	return fallback;
 }
 
-long long cppstr::ini::Document::get_int_global(const cppString& key, long long fallback) const
+long long CESL::ini::Document::get_int_global(const String& key, long long fallback) const
 {
-	return get_int(cppString{}, key, fallback);
+	return get_int(String{}, key, fallback);
 }
 
-long long cppstr::ini::Document::get_int(const cppString& section, const cppString& key,
+long long CESL::ini::Document::get_int(const String& section, const String& key,
 	long long fallback) const
 {
-	const cppString value = get(section, key, cppString{});
+	const String value = get(section, key, String{});
 
 	if (value.empty())
 		return fallback;
 
-	const String& s = value.s_str();
+	const StdString& s = value.s_str();
 	char* end = nullptr;
 	errno = 0;
 	const long long result = std::strtoll(s.c_str(), &end, 10);
 
 	if (errno == ERANGE || end != s.c_str() + s.size())
-		throw cppstr::Invalid_Conversion("Not an integer in INI value: " + s);
+		throw CESL::Invalid_Conversion("Not an integer in INI value: " + s);
 
 	return result;
 }
 
-double cppstr::ini::Document::get_double_global(const cppString& key, double fallback) const
+double CESL::ini::Document::get_double_global(const String& key, double fallback) const
 {
-	return get_double(cppString{}, key, fallback);
+	return get_double(String{}, key, fallback);
 }
 
-double cppstr::ini::Document::get_double(const cppString& section, const cppString& key,
+double CESL::ini::Document::get_double(const String& section, const String& key,
 	double fallback) const
 {
-	const cppString value = get(section, key, cppString{});
+	const String value = get(section, key, String{});
 
 	if (value.empty())
 		return fallback;
 
-	const String& s = value.s_str();
+	const StdString& s = value.s_str();
 	char* end = nullptr;
 	errno = 0;
 	const double result = std::strtod(s.c_str(), &end);
 
 	if (errno == ERANGE || end != s.c_str() + s.size())
-		throw cppstr::Invalid_Conversion("Not a number in INI value: " + s);
+		throw CESL::Invalid_Conversion("Not a number in INI value: " + s);
 
 	return result;
 }
 
-bool cppstr::ini::Document::get_bool_global(const cppString& key, bool fallback) const
+bool CESL::ini::Document::get_bool_global(const String& key, bool fallback) const
 {
-	return get_bool(cppString{}, key, fallback);
+	return get_bool(String{}, key, fallback);
 }
 
-bool cppstr::ini::Document::get_bool(const cppString& section, const cppString& key,
+bool CESL::ini::Document::get_bool(const String& section, const String& key,
 	bool fallback) const
 {
-	const cppString value = get(section, key, cppString{});
+	const String value = get(section, key, String{});
 
 	if (value.empty())
 		return fallback;
 
-	const String s = ascii_lower(value.s_str());
+	const StdString s = ascii_lower(value.s_str());
 
 	if (s == "1" || s == "true" || s == "yes" || s == "on" || s == "y" || s == "t")
 		return true;
@@ -318,16 +318,16 @@ bool cppstr::ini::Document::get_bool(const cppString& section, const cppString& 
 	if (s == "0" || s == "false" || s == "no" || s == "off" || s == "n" || s == "f")
 		return false;
 
-	throw cppstr::Invalid_Conversion("Not a boolean in INI value: " + s);
+	throw CESL::Invalid_Conversion("Not a boolean in INI value: " + s);
 }
 
-void cppstr::ini::Document::set(const cppString& key, const cppString& value)
+void CESL::ini::Document::set(const String& key, const String& value)
 {
-	set(cppString{}, key, value);
+	set(String{}, key, value);
 }
 
-void cppstr::ini::Document::set(const cppString& section, const cppString& key,
-	const cppString& value)
+void CESL::ini::Document::set(const String& section, const String& key,
+	const String& value)
 {
 	Section& s = make_section(section);
 
@@ -343,12 +343,12 @@ void cppstr::ini::Document::set(const cppString& section, const cppString& key,
 	s.emplace_back(key, value);
 }
 
-bool cppstr::ini::Document::erase(const cppString& key)
+bool CESL::ini::Document::erase(const String& key)
 {
-	return erase(cppString{}, key);
+	return erase(String{}, key);
 }
 
-bool cppstr::ini::Document::erase(const cppString& section, const cppString& key)
+bool CESL::ini::Document::erase(const String& section, const String& key)
 {
 	Section* s = find_section(section);
 
@@ -363,7 +363,7 @@ bool cppstr::ini::Document::erase(const cppString& section, const cppString& key
 	return s->size() != old_size;
 }
 
-bool cppstr::ini::Document::erase_section(const cppString& name)
+bool CESL::ini::Document::erase_section(const String& name)
 {
 	if (name.empty())
 		return false; // the global section always exists
@@ -371,15 +371,15 @@ bool cppstr::ini::Document::erase_section(const cppString& name)
 	const auto old_size = m_sections.size();
 
 	m_sections.erase(std::remove_if(m_sections.begin(), m_sections.end(),
-		[&](const std::pair<cppString, Section>& entry) { return entry.first == name; }),
+		[&](const std::pair<String, Section>& entry) { return entry.first == name; }),
 		m_sections.end());
 
 	return m_sections.size() != old_size;
 }
 
-cppstr::cppString cppstr::ini::Document::dump() const
+CESL::String CESL::ini::Document::dump() const
 {
-	String out;
+	StdString out;
 
 	for (const auto& section : m_sections)
 	{
@@ -402,28 +402,28 @@ cppstr::cppString cppstr::ini::Document::dump() const
 		}
 	}
 
-	return cppString(std::move(out));
+	return String(std::move(out));
 }
 
-cppstr::ini::Document cppstr::ini::parse(const cppString& text)
+CESL::ini::Document CESL::ini::parse(const String& text)
 {
 	Document doc;
-	const String& src = text.s_str();
-	cppString current_section{};
+	const StdString& src = text.s_str();
+	String current_section{};
 	std::size_t line_no = 0;
 	std::size_t pos = 0;
 
 	while (pos <= src.size())
 	{
 		const std::size_t end = src.find('\n', pos);
-		String line = src.substr(pos, end == String::npos ? String::npos : end - pos);
+		StdString line = src.substr(pos, end == StdString::npos ? StdString::npos : end - pos);
 
 		if (!line.empty() && line.back() == '\r')
 			line.pop_back();
 
 		++line_no;
 
-		const String trimmed = trim(line);
+		const StdString trimmed = trim(line);
 
 		if (!trimmed.empty() && trimmed.front() != ';' && trimmed.front() != '#')
 		{
@@ -431,29 +431,29 @@ cppstr::ini::Document cppstr::ini::parse(const cppString& text)
 			{
 				const std::size_t close = trimmed.find(']');
 
-				if (close == String::npos)
-					throw cppstr::Invalid_Format("Unterminated INI section at line "
+				if (close == StdString::npos)
+					throw CESL::Invalid_Format("Unterminated INI section at line "
 						+ std::to_string(line_no));
 
-				current_section = cppString{ trim(trimmed.substr(1, close - 1)) };
-				doc.set(current_section, cppString{}, cppString{}); // placeholder handled below
+				current_section = String{ trim(trimmed.substr(1, close - 1)) };
+				doc.set(current_section, String{}, String{}); // placeholder handled below
 				// Remove the placeholder key: a section with no keys still exists.
-				doc.erase(current_section, cppString{});
+				doc.erase(current_section, String{});
 			}
 			else
 			{
 				std::size_t sep = trimmed.find('=');
 				const std::size_t colon = trimmed.find(':');
 
-				if (colon != String::npos && (sep == String::npos || colon < sep))
+				if (colon != StdString::npos && (sep == StdString::npos || colon < sep))
 					sep = colon;
 
-				if (sep == String::npos)
-					throw cppstr::Invalid_Format("INI line without '=' or ':' at line "
+				if (sep == StdString::npos)
+					throw CESL::Invalid_Format("INI line without '=' or ':' at line "
 						+ std::to_string(line_no));
 
-				const String key = trim(trimmed.substr(0, sep));
-				String value = trim(trimmed.substr(sep + 1));
+				const StdString key = trim(trimmed.substr(0, sep));
+				StdString value = trim(trimmed.substr(sep + 1));
 
 				if (!value.empty() && (value.front() == '"' || value.front() == '\''))
 				{
@@ -492,12 +492,12 @@ cppstr::ini::Document cppstr::ini::parse(const cppString& text)
 					value = trim(value);
 				}
 
-				doc.set(current_section, cppString{ key },
-					cppString{ decode_quoted(value) });
+				doc.set(current_section, String{ key },
+					String{ decode_quoted(value) });
 			}
 		}
 
-		if (end == String::npos)
+		if (end == StdString::npos)
 			break;
 
 		pos = end + 1;
