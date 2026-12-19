@@ -19,9 +19,28 @@ views, ZIP container handling, XML parsing, and everyday text work.
 WPS 文字 / Word（.docx）文档解析、Markdown 读写、离线翻译、PDF 读取编辑、
 与 `std::string_view` 对齐的非拥有字符串视图、ZIP 压缩包、XML 解析、文本处理等一系列独立模块。
 
-当前版本：`11.0.0`（CESL 品牌重构 + 4 个新功能模块）。
-Current release: **11.0.0** — CESL brand refactor + 4 new feature modules.
+当前版本：`12.0.0`（主题化头文件树 + 各模块功能扩充）。
+Current release: **12.0.0** — thematic header tree + enriched modules.
 
+> **12.0.0** — the header tree is reorganised into ten thematic directories
+> (`String/`, `Thread/`, `Container/`, `Algorithm/`, `Data/`, `Text/`, `IO/`,
+> `Document/`, `Meta/`, `Interop/`). Every header keeps a compatibility
+> forwarding shim at its old `<CESL/String/xxx.h>` path, so existing includes
+> keep working. New `CESL::thread` module (spin lock, latch, barrier,
+> semaphore, scoped thread, parallel_invoke). `containers` gains `flat_set`
+> and `ring_buffer`; `meta` gains concepts, traits and compile-time helpers;
+> `utility` gains a timer, random strings and validation helpers; `async`
+> gains `parallel_transform`. All public interfaces stay backward compatible.
+>
+> **12.0.0** — 头文件树重组为十个主题目录（`String/`、`Thread/`、
+> `Container/`、`Algorithm/`、`Data/`、`Text/`、`IO/`、`Document/`、
+> `Meta/`、`Interop/`）。每个头文件在原 `<CESL/String/xxx.h>` 路径保留
+> 兼容转发头，旧 include 继续可用。新增 `CESL::thread` 模块（自旋锁、
+> 闩、屏障、信号量、作用域线程、parallel_invoke）；`containers` 增加
+> `flat_set` 与 `ring_buffer`；`meta` 增加 concepts、traits 与编译期工具；
+> `utility` 增加计时器、随机字符串与校验助手；`async` 增加
+> `parallel_transform`。所有公开接口保持向后兼容。
+>
 > **11.0.0** — project renamed to **C++ Enhanced Support Library (CESL)**.
 > The library, namespace and core class are now `CESL` / `CESL::String`;
 > all modules are `CESL::xxx`. Public headers moved to
@@ -1358,7 +1377,7 @@ target_link_libraries(my_app PRIVATE cppString::cppString)
 
 Install places headers in `<prefix>/include/CESL/String/` (and no `.cpp` files),
 the library in `<prefix>/lib/`, the package config in
-`<prefix>/lib/cmake/cppString/` and the license in
+`<prefix>/lib/cmake/CESL/` and the license in
 `<prefix>/share/cppString/copyright`. The `src/` tree is used only to build the
 library and is not part of the installed package.
 
@@ -1370,12 +1389,12 @@ An overlay / upstream port can use `vcpkg_cmake_config_fixup`:
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Xiaosunhub/cppString
-    REF v11.0.0
+    REF v12.0.0
     SHA512 <sha512 of the release tarball>
 )
 vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
 vcpkg_cmake_install()
-vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/cppString)
+vcpkg_cmake_config_fixup(CONFIG_PATH lib/cmake/CESL)
 vcpkg_install_copyright(FILE_LIST "${SOURCE_PATH}/LICENSE")
 file(REMOVE_RECURSE "${CURRENT_PACKAGES_DIR}/debug/include")
 ```
@@ -1384,32 +1403,44 @@ Port names must be lowercase (for example `cppstring`). Reviewers usually ask
 about licensing and provenance — see [ORIGINALITY.md](ORIGINALITY.md).
 
 构建需要 C++23 编译器与 CMake 3.20+，无第三方依赖；安装后用
-`#include <CESL/String/xxx.h>`，链接 `cppString::cppString`。
-1821 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
+`#include <CESL/String/xxx.h>`，链接 `CESL::CESL`。
+1860 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
 （不入库），由本地 `release.bat` 门禁脚本在每次发布前编译运行。
 
 ## Repository layout
 
-Public headers live in `include/CESL/String/`, implementations in `src/`. The
-public include tree contains **only `.h` files**: consumers add just
-`<prefix>/include` and write `#include <CESL/String/cppString.h>`; no `.cpp` is
-installed or visible to them. The local `Project1/` Visual Studio workspace
+Public headers live in ten thematic directories under `include/CESL/`
+(`String/`, `Thread/`, `Container/`, `Algorithm/`, `Data/`, `Text/`, `IO/`,
+`Document/`, `Meta/`, `Interop/`); implementations live in `src/`. The public
+include tree contains **only `.h` files**: consumers add just `<prefix>/include`
+and write `#include <CESL/String/cppString.h>` (a compatibility shim) or
+`#include <CESL/Thread/thread.h>` directly. No `.cpp` is installed. The local `Project1/` Visual Studio workspace
 (project/solution, IDE settings, test harness, `release.bat`) is **never
-committed**; the release script mirrors headers into `include/CESL/String/` and
-implementations into `src/` before each push. The local workspace itself uses
-the same split.
+committed**; the release script mirrors the full `include/CESL/` tree and
+`src/` before each push. The local workspace uses the same split.
 
-头文件统一放在 `include/CESL/String/`，实现文件统一放在 `src/`。公开 include
-目录**只含 `.h`**：用户只需把 `<prefix>/include` 加入搜索路径并写
-`#include <CESL/String/cppString.h>`，无需（也不会）看到任何 `.cpp`。
+头文件统一放在 `include/CESL/` 下的十个主题目录中，实现文件统一放在 `src/`。
+公开 include 目录**只含 `.h`**：用户只需把 `<prefix>/include` 加入搜索路径，
+写 `#include <CESL/String/cppString.h>`（兼容转发）或直接写
+`#include <CESL/Thread/thread.h>`，无需（也不会）看到任何 `.cpp`。
 本地 `Project1/`（VS 工程、测试文件、`release.bat`）不入库，本地工程同样按
-头文件 / 实现分目录，`release.bat` 发布前分别镜像到两个目录。
+头文件 / 实现分目录，`release.bat` 发布前镜像整个 `include/CESL/` 与 `src/`。
 
 ```
 ├── CMakeLists.txt                  # build, install, package export
 ├── cmake/
-│   └── cppStringConfig.cmake.in
-├── include/CESL/String/             # public headers only (44 × .h, 8 in langcvt/)
+│   └── CESLConfig.cmake.in
+├── include/CESL/                    # 82 public headers in 10 thematic dirs
+│   ├── String/                      # core + 40 compatibility forwarding shims
+│   ├── Thread/                      # spin lock, latch, barrier, semaphore
+│   ├── Container/                   # small_vector, flat_map, flat_set, ring_buffer
+│   ├── Algorithm/                   # search, checksum, binary parsing
+│   ├── Data/                        # json, toml, csv, ini, xml, zip
+│   ├── Text/                        # datetime, markdown, translate
+│   ├── IO/                          # file, path, exec, url, csurl
+│   ├── Document/                    # excel, wpsword, pdf
+│   ├── Meta/                        # concepts, type traits, utility
+│   └── Interop/                     # langcvt family (py/js/java/c/c++/rust/c#)
 │   ├── cppString.h                # core class, version macros, exceptions
 │   ├── utf8.h                     # UTF-8, display width, BOM helpers
 │   ├── algorithm.h                # KMP/Rabin-Karp search, LCS, permutations, RLE
@@ -1462,7 +1493,7 @@ the same split.
 └── .gitignore
 ```
 
-The 1821-assertion test suite (`testCppString.cpp`) is used by the local build
+The 1860-assertion test suite (`testCppString.cpp`) is used by the local build
 gate but is intentionally kept out of the published repository.
 
 ## License / 许可

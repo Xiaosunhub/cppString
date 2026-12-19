@@ -4,7 +4,7 @@
 cmake_minimum_required(VERSION 3.20)
 
 project(CESL
-    VERSION 11.0.0
+    VERSION 12.0.0
     DESCRIPTION "C++ Enhanced Support Library - modern C++23 utility modules"
     HOMEPAGE_URL "https://github.com/Xiaosunhub/cppString"
     LANGUAGES CXX)
@@ -12,16 +12,15 @@ project(CESL
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
-# Public headers live in include/CESL/String/ (including langcvt/),
-# implementations in src/. Only headers are installed, so consumers add just
-# <prefix>/include and write #include <CESL/String/xxx.h> or
-# #include <CESL/String/langcvt/pycvt.h>.
+# Public headers are grouped by theme under include/CESL/<Category>/:
+# String, Thread, Container, Algorithm, Data, Text, IO, Document, Meta,
+# Interop. Old <CESL/String/xxx.h> paths remain as forwarding shims.
+# Implementations live in src/. Consumers add <prefix>/include and write
+# #include <CESL/Category/xxx.h>.
 file(GLOB CESL_SOURCES CONFIGURE_DEPENDS
     "${CMAKE_CURRENT_SOURCE_DIR}/src/*.cpp")
-file(GLOB CESL_HEADERS CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/String/*.h")
-file(GLOB CESL_LANGCVT_HEADERS CONFIGURE_DEPENDS
-    "${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/String/langcvt/*.h")
+file(GLOB_RECURSE CESL_HEADERS CONFIGURE_DEPENDS
+    "${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/*.h")
 
 if(NOT CESL_SOURCES)
     message(FATAL_ERROR "No CESL sources found in src/")
@@ -37,7 +36,16 @@ target_include_directories(CESL
         $<INSTALL_INTERFACE:${CMAKE_INSTALL_INCLUDEDIR}>
     PRIVATE
         # Implementation files include their own headers by bare name.
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/String>)
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/String>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/Thread>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/Container>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/Algorithm>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/Data>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/Text>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/IO>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/Document>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/Meta>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/Interop>)
 
 if(BUILD_SHARED_LIBS)
     target_compile_definitions(CESL PUBLIC CESL_BUILD_SHARED)
@@ -78,11 +86,9 @@ install(TARGETS CESL
     RUNTIME  DESTINATION ${CMAKE_INSTALL_BINDIR}
     INCLUDES DESTINATION ${CMAKE_INSTALL_INCLUDEDIR})
 
-install(FILES ${CESL_HEADERS}
-    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/CESL/String)
-
-install(FILES ${CESL_LANGCVT_HEADERS}
-    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}/CESL/String/langcvt)
+install(DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/include/CESL"
+    DESTINATION ${CMAKE_INSTALL_INCLUDEDIR}
+    FILES_MATCHING PATTERN "*.h")
 
 install(FILES "${CMAKE_CURRENT_SOURCE_DIR}/LICENSE"
     DESTINATION ${CMAKE_INSTALL_DATADIR}/CESL

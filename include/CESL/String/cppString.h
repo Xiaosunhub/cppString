@@ -36,10 +36,10 @@
 #ifndef CESL_STRING_H_
 #define CESL_STRING_H_
 
-#define CESL_VERSION_MAJOR 11
+#define CESL_VERSION_MAJOR 12
 #define CESL_VERSION_MINOR 0
 #define CESL_VERSION_PATCH 0
-#define CESL_VERSION "11.0.0"
+#define CESL_VERSION "12.0.0"
 
 // Export control. A static library (the vcpkg default) needs no decoration;
 // shared builds opt in with CESL_BUILD_SHARED / CESL_EXPORTS.

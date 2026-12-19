@@ -68,6 +68,39 @@ void Random::shuffle(std::vector<std::uint64_t>& items)
     std::shuffle(items.begin(), items.end(), m_engine);
 }
 
+CESL::String Random::string(std::size_t n, const CESL::String& alphabet)
+{
+    if (alphabet.empty())
+        throw CESL::Invalid_Argument("utility: random alphabet is empty");
+    CESL::String result;
+    result.reserve(n);
+    for (std::size_t i = 0; i < n; ++i)
+        result += alphabet[static_cast<std::size_t>(between(0, alphabet.size() - 1))];
+    return result;
+}
+
+Stopwatch::Stopwatch() noexcept
+    : m_start(std::chrono::steady_clock::now())
+{
+}
+
+void Stopwatch::reset() noexcept
+{
+    m_start = std::chrono::steady_clock::now();
+}
+
+double Stopwatch::elapsed_ms() const noexcept
+{
+    const auto now = std::chrono::steady_clock::now();
+    return std::chrono::duration<double, std::milli>(now - m_start).count();
+}
+
+double Stopwatch::elapsed_s() const noexcept
+{
+    const auto now = std::chrono::steady_clock::now();
+    return std::chrono::duration<double>(now - m_start).count();
+}
+
 std::uint64_t hash64(const CESL::String& text)
 {
     std::uint64_t hash = 14695981039346656037ULL;

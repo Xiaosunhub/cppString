@@ -326,6 +326,17 @@ moved under the new name with an extended set of standard typedefs. No third-
 party code, STL implementation or generated source was copied. The published
 source total stays at 80 files (13 new runtime assertions, 1604 in total).
 
+12.0.0 reorganises the public header tree into ten thematic directories
+(`String`, `Thread`, `Container`, `Algorithm`, `Data`, `Text`, `IO`,
+`Document`, `Meta`, `Interop`). Canonical headers live in their category
+directory; the old `<CESL/String/xxx.h>` paths remain as one-line forwarding
+shims so no public include breaks. New code written for this release: the
+`CESL::thread` header-only module (spin lock, latch, barrier, semaphore,
+scoped thread, parallel_invoke) plus new APIs in `async` (parallel_transform),
+`containers` (flat_set, ring_buffer), `meta` (more concepts/traits/compile-time
+helpers) and `utility` (timer, random strings, validation helpers). Every
+file still carries the SPDX MIT header; no third-party source was copied.
+
 11.0.0 renames the project to C++ Enhanced Support Library (CESL). The
 namespace, core class and module namespaces are now `CESL`, `CESL::String`
 and `CESL::xxx`; public headers moved to `include/CESL/String/` (with
@@ -335,7 +346,7 @@ project: `async` (thread pool, futures, parallel_for, lambda combinators),
 (concepts, type_list, fixed_string, numeric helpers) and `utility` (seeded
 mt19937_64 RNG, FNV-1a hash, format/split/join, leveled logger). All build
 on the C++23 standard library only; no third-party source was copied. The
-published tree is 93 files (48 public headers + 45 implementations).
+published tree is 127 files (82 public headers in ten thematic directories + 45 implementations).
 
 10.0.1 is a small boundary-fix patch on the 10.0.0 sources: numeric character
 references in the XML unescape routine now accept zero padding and reject
