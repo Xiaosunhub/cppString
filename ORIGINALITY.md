@@ -326,6 +326,23 @@ moved under the new name with an extended set of standard typedefs. No third-
 party code, STL implementation or generated source was copied. The published
 source total stays at 80 files (13 new runtime assertions, 1604 in total).
 
+13.0.0 completes the thematic public header tree with sixteen modules
+(`String`, `Thread`, `Container`, `Algorithm`, `Memory`, `IO`, `Data`, `Meta`,
+`Utility`, `Network`, `Math`, `Time`, `System`, `Encoding`, `Crypto`, `Test`)
+and four root-level headers (`CESL.h`, `Version.h`, `Config.h`, `Export.h`).
+All 130 requested header paths plus four root headers are present, alongside
+the v12 canonical/forwarding headers. Newly written header-only code includes
+string/case/numeric/format helpers, thread synchronisation and task queues,
+fixed/intrusive/LRU/pool/slot containers, arena allocators and scope guards,
+binary and memory streams, YAML/JSON utilities, concepts/type_list/reflection,
+UUID/Result/event/command-line utilities, RAII sockets and URL parsing, vector
+and quaternion math, duration parsing/formatting, process/environment/dynamic-
+library helpers, base64/hex/URL encoding, independently implemented MD5/SHA-1/
+SHA-256/CRC-32 hashing, and a lightweight test runner. Every file carries the
+SPDX MIT header; no third-party source was copied. The published tree is 254
+files (209 public headers + 45 implementations) and the runtime suite has 1931
+assertions, all passing.
+
 12.0.0 reorganises the public header tree into ten thematic directories
 (`String`, `Thread`, `Container`, `Algorithm`, `Data`, `Text`, `IO`,
 `Document`, `Meta`, `Interop`). Canonical headers live in their category

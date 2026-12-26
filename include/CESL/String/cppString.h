@@ -36,31 +36,9 @@
 #ifndef CESL_STRING_H_
 #define CESL_STRING_H_
 
-#define CESL_VERSION_MAJOR 12
-#define CESL_VERSION_MINOR 0
-#define CESL_VERSION_PATCH 0
-#define CESL_VERSION "12.0.0"
-
-// Export control. A static library (the vcpkg default) needs no decoration;
-// shared builds opt in with CESL_BUILD_SHARED / CESL_EXPORTS.
-// Earlier releases hardcoded __declspec, which fails on non-MSVC toolchains.
-#if defined(CESL_EXPORT)
-    // A caller-supplied definition always wins.
-#elif defined(CESL_BUILD_SHARED)
-#   if defined(_WIN32)
-#       if defined(CESL_EXPORTS)
-#           define CESL_EXPORT __declspec(dllexport)
-#       else
-#           define CESL_EXPORT __declspec(dllimport)
-#       endif
-#   elif defined(__GNUC__) || defined(__clang__)
-#       define CESL_EXPORT __attribute__((visibility("default")))
-#   else
-#       define CESL_EXPORT
-#   endif
-#else
-#   define CESL_EXPORT
-#endif
+// Version and export macros are defined once in the root headers.
+#include <CESL/Version.h>
+#include <CESL/Export.h>
 
 #include <iostream>
 #include <string>

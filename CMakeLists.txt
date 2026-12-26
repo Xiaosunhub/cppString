@@ -4,7 +4,7 @@
 cmake_minimum_required(VERSION 3.20)
 
 project(CESL
-    VERSION 12.0.0
+    VERSION 13.0.0
     DESCRIPTION "C++ Enhanced Support Library - modern C++23 utility modules"
     HOMEPAGE_URL "https://github.com/Xiaosunhub/cppString"
     LANGUAGES CXX)
@@ -12,9 +12,11 @@ project(CESL
 include(GNUInstallDirs)
 include(CMakePackageConfigHelpers)
 
-# Public headers are grouped by theme under include/CESL/<Category>/:
-# String, Thread, Container, Algorithm, Data, Text, IO, Document, Meta,
-# Interop. Old <CESL/String/xxx.h> paths remain as forwarding shims.
+# Root headers (CESL.h, Version.h, Config.h, Export.h) plus 19 thematic
+# directories under include/CESL/<Category>/: String, Thread, Container,
+# Algorithm, Memory, IO, Data, Meta, Utility, Network, Math, Time, System,
+# Encoding, Crypto, Test, Text, Document, Interop. Old <CESL/String/xxx.h>
+# paths remain as forwarding shims.
 # Implementations live in src/. Consumers add <prefix>/include and write
 # #include <CESL/Category/xxx.h>.
 file(GLOB CESL_SOURCES CONFIGURE_DEPENDS
@@ -45,7 +47,16 @@ target_include_directories(CESL
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/IO>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/Document>
         $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/Meta>
-        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/Interop>)
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/Interop>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/Memory>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/Utility>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/Network>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/Math>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/Time>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/System>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/Encoding>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/Crypto>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/include/CESL/Test>)
 
 if(BUILD_SHARED_LIBS)
     target_compile_definitions(CESL PUBLIC CESL_BUILD_SHARED)
@@ -75,6 +86,8 @@ endif()
 # PUBLIC so consumers linking the static library also pick up the system lib.
 if(WIN32)
     target_link_libraries(CESL PUBLIC winhttp)
+    # Network/socket.h uses Winsock2 (MSVC also has #pragma comment(lib,...)).
+    target_link_libraries(CESL PUBLIC ws2_32)
 endif()
 
 # ---- installation / package config (vcpkg friendly) ----

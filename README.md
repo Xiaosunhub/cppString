@@ -19,9 +19,45 @@ views, ZIP container handling, XML parsing, and everyday text work.
 WPS 文字 / Word（.docx）文档解析、Markdown 读写、离线翻译、PDF 读取编辑、
 与 `std::string_view` 对齐的非拥有字符串视图、ZIP 压缩包、XML 解析、文本处理等一系列独立模块。
 
-当前版本：`12.0.0`（主题化头文件树 + 各模块功能扩充）。
-Current release: **12.0.0** — thematic header tree + enriched modules.
+当前版本：`13.0.0`（完整主题头文件树 + 16 大模块 + 根级入口）。
+Current release: **13.0.0** — full thematic header tree + 16 modules + root-level entry headers.
 
+> **13.0.0** — the public header tree is expanded to a complete set of 16
+> thematic modules (`String`, `Thread`, `Container`, `Algorithm`, `Memory`,
+> `IO`, `Data`, `Meta`, `Utility`, `Network`, `Math`, `Time`, `System`,
+> `Encoding`, `Crypto`, `Test`) plus four root-level headers
+> `<CESL/CESL.h>`, `<CESL/Version.h>`, `<CESL/Config.h>`, `<CESL/Export.h>`.
+> `<CESL/CESL.h>` is an on-demand aggregate entry controlled by
+> `CESL_WITH_ALL` / `CESL_WITH_<MODULE>`; `Version.h` is the single source of
+> truth for `CESL_VERSION_*` macros. New header-only facilities include
+> `String` view/format/case/numeric/UTF helpers, `Thread` task queue /
+> lazy value / atomic utilities, `Container` fixed_vector / intrusive_list /
+> lru_cache / object_pool / slot_map, `Algorithm` numeric & permutation
+> helpers, `Memory` arena & scope guard, `IO` binary & memory streams,
+> `Data` YAML/JSON helpers, `Meta` concepts / type_list / reflection,
+> `Utility` UUID / Result / event / command line, `Network` RAII sockets &
+> URL helpers, `Math` vectors / matrix / quaternion, `Time` duration helpers,
+> `System` process / environment / dynamic library, `Encoding` base64 / hex /
+> URL encoding, pure C++ `Crypto` MD5 / SHA-1 / SHA-256 / CRC-32, and a
+> lightweight `Test` runner. All v12 include paths remain compatible.
+> 71 new assertions (1931 total).
+>
+> **13.0.0** — 公开头文件树扩展为 16 个主题模块（`String`、`Thread`、
+> `Container`、`Algorithm`、`Memory`、`IO`、`Data`、`Meta`、`Utility`、
+> `Network`、`Math`、`Time`、`System`、`Encoding`、`Crypto`、`Test`），
+> 并新增四个根级头文件 `<CESL/CESL.h>`、`<CESL/Version.h>`、
+> `<CESL/Config.h>`、`<CESL/Export.h>`。`<CESL/CESL.h>` 为按需聚合入口，
+> 由 `CESL_WITH_ALL` / `CESL_WITH_<MODULE>` 控制；`Version.h` 统一定义
+> `CESL_VERSION_*` 版本宏。新增大量模块功能：String 视图/格式化/大小写/
+> 数值转换/UTF、Thread 任务队列/惰性值/原子工具、Container fixed_vector /
+> intrusive_list / lru_cache / object_pool / slot_map、Algorithm 数值与排列、
+> Memory arena 与作用域守卫、IO 二进制与内存流、Data YAML/JSON 工具、
+> Meta concepts / type_list / 反射、Utility UUID / Result / 事件 / 命令行、
+> Network RAII 套接字与 URL、Math 向量/矩阵/四元数、Time 时长工具、
+> System 进程/环境/动态库、Encoding base64 / hex / URL 编码、纯 C++ 实现的
+> Crypto MD5 / SHA-1 / SHA-256 / CRC-32，以及轻量 Test 运行器。
+> v12 的所有 include 路径继续兼容。新增 71 项断言（共 1931 项）。
+>
 > **12.0.0** — the header tree is reorganised into ten thematic directories
 > (`String/`, `Thread/`, `Container/`, `Algorithm/`, `Data/`, `Text/`, `IO/`,
 > `Document/`, `Meta/`, `Interop/`). Every header keeps a compatibility
@@ -1389,7 +1425,7 @@ An overlay / upstream port can use `vcpkg_cmake_config_fixup`:
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Xiaosunhub/cppString
-    REF v12.0.0
+    REF v13.0.0
     SHA512 <sha512 of the release tarball>
 )
 vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
@@ -1404,14 +1440,17 @@ about licensing and provenance — see [ORIGINALITY.md](ORIGINALITY.md).
 
 构建需要 C++23 编译器与 CMake 3.20+，无第三方依赖；安装后用
 `#include <CESL/String/xxx.h>`，链接 `CESL::CESL`。
-1860 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
+1931 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
 （不入库），由本地 `release.bat` 门禁脚本在每次发布前编译运行。
 
 ## Repository layout
 
-Public headers live in ten thematic directories under `include/CESL/`
-(`String/`, `Thread/`, `Container/`, `Algorithm/`, `Data/`, `Text/`, `IO/`,
-`Document/`, `Meta/`, `Interop/`); implementations live in `src/`. The public
+Public headers live in sixteen thematic directories under `include/CESL/`
+(`String/`, `Thread/`, `Container/`, `Algorithm/`, `Memory/`, `IO/`, `Data/`,
+`Meta/`, `Utility/`, `Network/`, `Math/`, `Time/`, `System/`, `Encoding/`,
+`Crypto/`, `Test/`) plus the legacy `Text/`, `Document/`, `Interop/` trees and
+four root headers (`CESL.h`, `Version.h`, `Config.h`, `Export.h`);
+implementations live in `src/`. The public
 include tree contains **only `.h` files**: consumers add just `<prefix>/include`
 and write `#include <CESL/String/cppString.h>` (a compatibility shim) or
 `#include <CESL/Thread/thread.h>` directly. No `.cpp` is installed. The local `Project1/` Visual Studio workspace
@@ -1493,7 +1532,7 @@ committed**; the release script mirrors the full `include/CESL/` tree and
 └── .gitignore
 ```
 
-The 1860-assertion test suite (`testCppString.cpp`) is used by the local build
+The 1931-assertion test suite (`testCppString.cpp`) is used by the local build
 gate but is intentionally kept out of the published repository.
 
 ## License / 许可
