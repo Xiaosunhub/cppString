@@ -4,7 +4,7 @@
 cmake_minimum_required(VERSION 3.20)
 
 project(CESL
-    VERSION 13.0.0
+    VERSION 13.1.0
     DESCRIPTION "C++ Enhanced Support Library - modern C++23 utility modules"
     HOMEPAGE_URL "https://github.com/Xiaosunhub/cppString"
     LANGUAGES CXX)

@@ -43,6 +43,7 @@
 #   include <CESL/String/case_convert.h>
 #   include <CESL/String/numeric_convert.h>
 #   include <CESL/String/encoding.h>
+#   include <CESL/String/wildcard.h>
 #endif
 
 #ifdef CESL_WITH_THREAD
@@ -56,6 +57,7 @@
 #   include <CESL/Container/flat_map.h>
 #   include <CESL/Container/flat_set.h>
 #   include <CESL/Container/ring_buffer.h>
+#   include <CESL/Container/bimap.h>
 #endif
 
 #ifdef CESL_WITH_ALGORITHM
@@ -94,6 +96,7 @@
 #   include <CESL/Utility/timer.h>
 #   include <CESL/Utility/random.h>
 #   include <CESL/Utility/result.h>
+#   include <CESL/Utility/rate_limiter.h>
 #endif
 
 #ifdef CESL_WITH_NETWORK

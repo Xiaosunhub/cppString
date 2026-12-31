@@ -326,6 +326,21 @@ moved under the new name with an extended set of standard typedefs. No third-
 party code, STL implementation or generated source was copied. The published
 source total stays at 80 files (13 new runtime assertions, 1604 in total).
 
+13.1.0 adds three independently written header-only facilities:
+`String/wildcard.h` (glob matching over `std::string_view` with the classic
+two-pointer star backtracking algorithm, case folding, `matches_any`,
+`is_pattern` and `base_path` helpers), `Container/bimap.h` (a one-to-one
+bidirectional map built on two unordered maps that keeps the bijection
+invariant when replacing either side) and `Utility/rate_limiter.h` (a
+thread-safe token bucket using `std::chrono::steady_clock` with a lazy
+refill calculation, a non-blocking `try_consume`, a condition-variable
+blocking `consume` and rate/reset controls). The commit also introduces
+`structure.txt`, a generated listing of the public include tree that is now
+kept in the repository. Every file carries the SPDX MIT header; no
+third-party source was copied. The published tree is 257 files (212 public
+headers + 45 implementations) and the runtime suite has 1955 assertions,
+all passing.
+
 13.0.0 completes the thematic public header tree with sixteen modules
 (`String`, `Thread`, `Container`, `Algorithm`, `Memory`, `IO`, `Data`, `Meta`,
 `Utility`, `Network`, `Math`, `Time`, `System`, `Encoding`, `Crypto`, `Test`)

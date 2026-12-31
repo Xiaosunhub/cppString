@@ -19,9 +19,25 @@ views, ZIP container handling, XML parsing, and everyday text work.
 WPS 文字 / Word（.docx）文档解析、Markdown 读写、离线翻译、PDF 读取编辑、
 与 `std::string_view` 对齐的非拥有字符串视图、ZIP 压缩包、XML 解析、文本处理等一系列独立模块。
 
-当前版本：`13.0.0`（完整主题头文件树 + 16 大模块 + 根级入口）。
-Current release: **13.0.0** — full thematic header tree + 16 modules + root-level entry headers.
+当前版本：`13.1.0`（通配符匹配、双向映射与令牌桶限流 + structure.txt 结构清单）。
+Current release: **13.1.0** — wildcard matching, bimap and token-bucket rate limiter + structure.txt manifest.
 
+> **13.1.0** — three new header-only facilities: `String/wildcard.h`
+> (`matches` / `matches_any` / `is_pattern` / `base_path` glob matching with
+> optional case folding), `Container/bimap.h` (one-to-one bidirectional map
+> that keeps the bijection invariant on replace) and
+> `Utility/rate_limiter.h` (thread-safe token bucket with
+> `try_consume` / blocking `consume` / refill / reset). The public header
+> tree is now documented in the committed `structure.txt` manifest.
+> 24 new assertions (1955 total).
+>
+> **13.1.0** — 新增三个纯头文件设施：`String/wildcard.h`
+> （`matches` / `matches_any` / `is_pattern` / `base_path` 通配符匹配，
+> 支持大小写折叠）、`Container/bimap.h`（一对一双向映射，替换时自动
+> 维持双射不变量）、`Utility/rate_limiter.h`（线程安全令牌桶，
+> `try_consume` / 阻塞 `consume` / 补充 / 重置）。公开头文件树现在由
+> 入库的 `structure.txt` 结构清单记录。新增 24 项断言（共 1955 项）。
+>
 > **13.0.0** — the public header tree is expanded to a complete set of 16
 > thematic modules (`String`, `Thread`, `Container`, `Algorithm`, `Memory`,
 > `IO`, `Data`, `Meta`, `Utility`, `Network`, `Math`, `Time`, `System`,
@@ -1425,7 +1441,7 @@ An overlay / upstream port can use `vcpkg_cmake_config_fixup`:
 vcpkg_from_github(
     OUT_SOURCE_PATH SOURCE_PATH
     REPO Xiaosunhub/cppString
-    REF v13.0.0
+    REF v13.1.0
     SHA512 <sha512 of the release tarball>
 )
 vcpkg_cmake_configure(SOURCE_PATH "${SOURCE_PATH}")
@@ -1440,7 +1456,7 @@ about licensing and provenance — see [ORIGINALITY.md](ORIGINALITY.md).
 
 构建需要 C++23 编译器与 CMake 3.20+，无第三方依赖；安装后用
 `#include <CESL/String/xxx.h>`，链接 `CESL::CESL`。
-1931 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
+1955 项断言的本地测试套件 `testCppString.cpp` 位于 `Project1/Project1/`
 （不入库），由本地 `release.bat` 门禁脚本在每次发布前编译运行。
 
 ## Repository layout
@@ -1453,7 +1469,9 @@ four root headers (`CESL.h`, `Version.h`, `Config.h`, `Export.h`);
 implementations live in `src/`. The public
 include tree contains **only `.h` files**: consumers add just `<prefix>/include`
 and write `#include <CESL/String/cppString.h>` (a compatibility shim) or
-`#include <CESL/Thread/thread.h>` directly. No `.cpp` is installed. The local `Project1/` Visual Studio workspace
+`#include <CESL/Thread/thread.h>` directly. No `.cpp` is installed. The full
+public tree is listed in the committed [structure.txt](structure.txt) manifest.
+The local `Project1/` Visual Studio workspace
 (project/solution, IDE settings, test harness, `release.bat`) is **never
 committed**; the release script mirrors the full `include/CESL/` tree and
 `src/` before each push. The local workspace uses the same split.
@@ -1526,13 +1544,14 @@ committed**; the release script mirrors the full `include/CESL/` tree and
 │       ├── rustcvt.h              # Rust compile-and-run
 │       └── c#cvt.h                # C# compile-and-run (namespace cppstr::csharpcvt)
 ├── src/                           # 43 implementation files (never installed)
+├── structure.txt                  # committed listing of the public include tree
 ├── ORIGINALITY.md                 # source provenance / 原创性声明
 ├── README.md
 ├── LICENSE
 └── .gitignore
 ```
 
-The 1931-assertion test suite (`testCppString.cpp`) is used by the local build
+The 1955-assertion test suite (`testCppString.cpp`) is used by the local build
 gate but is intentionally kept out of the published repository.
 
 ## License / 许可

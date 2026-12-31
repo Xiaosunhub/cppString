@@ -1,0 +1,247 @@
+CESL — C++ Enhanced Support Library
+Public include tree (structure.txt)
+Version: 13.1.0
+Generated: 2026-12-31
+
+include/
+  CESL/
+    |-- CESL.h
+    |-- Config.h
+    |-- Export.h
+    +-- Version.h
+    |-- Algorithm/ (10 files)
+    |     |-- algorithm.h
+    |     |-- algorithm_utils.h
+    |     |-- binary.h
+    |     |-- checksum.h
+    |     |-- hash_utils.h
+    |     |-- numeric_utils.h
+    |     |-- partition.h
+    |     |-- permutation.h
+    |     |-- search_utils.h
+    |     +-- sort_utils.h
+    |-- Container/ (13 files)
+    |     |-- bimap.h
+    |     |-- container_utils.h
+    |     |-- containers.h
+    |     |-- fixed_vector.h
+    |     |-- flat_map.h
+    |     |-- flat_set.h
+    |     |-- intrusive_list.h
+    |     |-- lru_cache.h
+    |     |-- object_pool.h
+    |     |-- ring_buffer.h
+    |     |-- slot_map.h
+    |     |-- small_vector.h
+    |     +-- table.h
+    |-- Crypto/ (5 files)
+    |     |-- crc.h
+    |     |-- crypto_utils.h
+    |     |-- hash_md5.h
+    |     |-- hash_sha1.h
+    |     +-- hash_sha256.h
+    |-- Data/ (11 files)
+    |     |-- csv.h
+    |     |-- data_utils.h
+    |     |-- ini.h
+    |     |-- json.h
+    |     |-- json_parser.h
+    |     |-- json_writer.h
+    |     |-- serialization.h
+    |     |-- toml.h
+    |     |-- xml.h
+    |     |-- yaml.h
+    |     +-- zip.h
+    |-- Document/ (3 files)
+    |     |-- excel.h
+    |     |-- pdf.h
+    |     +-- wpsword.h
+    |-- Encoding/ (4 files)
+    |     |-- base64.h
+    |     |-- encoding_utils.h
+    |     |-- hex.h
+    |     +-- url_encode.h
+    |-- IO/ (13 files)
+    |     |-- binary_reader.h
+    |     |-- binary_writer.h
+    |     |-- buffer_stream.h
+    |     |-- csurl.h
+    |     |-- exec.h
+    |     |-- file.h
+    |     |-- file_system.h
+    |     |-- io_utils.h
+    |     |-- memory_stream.h
+    |     |-- path.h
+    |     |-- path_utils.h
+    |     |-- stream_utils.h
+    |     +-- url.h
+    |-- Interop/ (8 files)
+    |     |-- Javacvt.h
+    |     |-- c#cvt.h
+    |     |-- ccvt.h
+    |     |-- cppcvt.h
+    |     |-- jscvt.h
+    |     |-- langcvt.h
+    |     |-- pycvt.h
+    |     +-- rustcvt.h
+    |-- Math/ (7 files)
+    |     |-- geometry.h
+    |     |-- math_utils.h
+    |     |-- matrix.h
+    |     |-- numeric.h
+    |     |-- quaternion.h
+    |     |-- vector2.h
+    |     +-- vector3.h
+    |-- Memory/ (7 files)
+    |     |-- allocator.h
+    |     |-- arena_allocator.h
+    |     |-- memory_utils.h
+    |     |-- pool_allocator.h
+    |     |-- scope_guard.h
+    |     |-- shared_ptr_utils.h
+    |     +-- unique_ptr_utils.h
+    |-- Meta/ (11 files)
+    |     |-- concepts.h
+    |     |-- constexpr_utils.h
+    |     |-- meta.h
+    |     |-- meta_utils.h
+    |     |-- optional_utils.h
+    |     |-- reflection.h
+    |     |-- tuple_utils.h
+    |     |-- type_list.h
+    |     |-- type_traits.h
+    |     |-- utility.h
+    |     +-- variant_utils.h
+    |-- Network/ (8 files)
+    |     |-- address.h
+    |     |-- http_client.h
+    |     |-- http_server.h
+    |     |-- network_utils.h
+    |     |-- socket.h
+    |     |-- tcp_socket.h
+    |     |-- udp_socket.h
+    |     +-- url.h
+    |-- String/ (47 files)
+    |     |-- algorithm.h
+    |     |-- ansi.h
+    |     |-- argparse.h
+    |     |-- async.h
+    |     |-- binary.h
+    |     |-- case_convert.h
+    |     |-- checksum.h
+    |     |-- coding.h
+    |     |-- coloroutput.h
+    |     |-- containers.h
+    |     |-- cppString.h
+    |     |-- cppString_view.h
+    |     |-- csurl.h
+    |     |-- csv.h
+    |     |-- datetime.h
+    |     |-- encoding.h
+    |     |-- excel.h
+    |     |-- exec.h
+    |     |-- file.h
+    |     |-- fmt.h
+    |     |-- format.h
+    |     |-- ini.h
+    |     |-- json.h
+    |     |-- macro.h
+    |     |-- markdown.h
+    |     |-- meta.h
+    |     |-- method.h
+    |     |-- numeric_convert.h
+    |     |-- path.h
+    |     |-- pdf.h
+    |     |-- regex.h
+    |     |-- semver.h
+    |     |-- strcct.h
+    |     |-- string_utils.h
+    |     |-- string_view_utils.h
+    |     |-- table.h
+    |     |-- toml.h
+    |     |-- translate.h
+    |     |-- unicode.h
+    |     |-- url.h
+    |     |-- utf8.h
+    |     |-- utility.h
+    |     |-- validate.h
+    |     |-- wildcard.h
+    |     |-- wpsword.h
+    |     |-- xml.h
+    |     +-- zip.h
+    |     |-- langcvt/ (8 files)
+    |     |     |-- Javacvt.h
+    |     |     |-- c#cvt.h
+    |     |     |-- ccvt.h
+    |     |     |-- cppcvt.h
+    |     |     |-- jscvt.h
+    |     |     |-- langcvt.h
+    |     |     |-- pycvt.h
+    |     |     +-- rustcvt.h
+    |-- System/ (6 files)
+    |     |-- cpu_info.h
+    |     |-- dynamic_library.h
+    |     |-- environment.h
+    |     |-- memory_info.h
+    |     |-- process.h
+    |     +-- system_utils.h
+    |-- Test/ (3 files)
+    |     |-- test_case.h
+    |     |-- test_macros.h
+    |     +-- test_runner.h
+    |-- Text/ (3 files)
+    |     |-- datetime.h
+    |     |-- markdown.h
+    |     +-- translate.h
+    |-- Thread/ (15 files)
+    |     |-- async.h
+    |     |-- async_task.h
+    |     |-- atomic_utils.h
+    |     |-- barrier.h
+    |     |-- condition_variable.h
+    |     |-- latch.h
+    |     |-- mutex.h
+    |     |-- once.h
+    |     |-- semaphore.h
+    |     |-- shared_mutex.h
+    |     |-- spin_lock.h
+    |     |-- task_queue.h
+    |     |-- thread.h
+    |     |-- thread_pool.h
+    |     +-- thread_utils.h
+    |-- Time/ (4 files)
+    |     |-- datetime.h
+    |     |-- duration.h
+    |     |-- time_utils.h
+    |     +-- timezone.h
+    |-- Utility/ (22 files)
+    |     |-- assert.h
+    |     |-- bit_utils.h
+    |     |-- clock_utils.h
+    |     |-- command_line.h
+    |     |-- endian.h
+    |     |-- env.h
+    |     |-- error.h
+    |     |-- event.h
+    |     |-- factory.h
+    |     |-- hash.h
+    |     |-- log_sink.h
+    |     |-- logger.h
+    |     |-- observer.h
+    |     |-- random.h
+    |     |-- rate_limiter.h
+    |     |-- result.h
+    |     |-- scope_exit.h
+    |     |-- singleton.h
+    |     |-- stopwatch.h
+    |     |-- timer.h
+    |     |-- utility_utils.h
+    |     +-- uuid.h
+
+Public headers total: 212
+Implementation files (src/): 45
+Published total: 257 files
+
+Include style: #include <CESL/<Category>/<name>.h>
+Root entry: <CESL/CESL.h> (aggregate on demand via CESL_WITH_*)
+Compatibility forwarding shims are kept at legacy <CESL/String/xxx.h> paths.

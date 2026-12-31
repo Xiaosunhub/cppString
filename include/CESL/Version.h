@@ -6,9 +6,9 @@
 #define CESL_VERSION_H_
 
 #define CESL_VERSION_MAJOR 13
-#define CESL_VERSION_MINOR 0
+#define CESL_VERSION_MINOR 1
 #define CESL_VERSION_PATCH 0
-#define CESL_VERSION "13.0.0"
+#define CESL_VERSION "13.1.0"
 
 // Numeric version code: MAJOR * 10000 + MINOR * 100 + PATCH.
 #define CESL_VERSION_CODE \
